@@ -297,8 +297,8 @@ button{letter-spacing:.01em}
 <section class="app-card" id="reliability-analysis" style="margin:42px 0">
  <div class="app-title-row"><div><h2>Arıza sıklığı ve güvenilirlik analizi</h2><p>Topluluk bildirimlerinden şeffaf özet · Sahte güvenilirlik puanı üretmez</p></div><span class="status">Veri temelli</span></div>
  <form id="reliabilityForm" class="app-form" style="grid-template-columns:repeat(3,minmax(0,1fr));align-items:end">
-  <label>Marka<input id="reliabilityMake" maxlength="60" required placeholder="Örn. Renault"></label>
-  <label>Model<input id="reliabilityModel" maxlength="80" required placeholder="Örn. Clio"></label>
+  <label>Marka<select id="reliabilityMake" required><option value="">Markalar yükleniyor...</option></select></label>
+  <label>Model<select id="reliabilityModel" required disabled><option value="">Önce marka seç</option></select></label>
   <label>Model yılı<input id="reliabilityYear" type="number" min="1900" max="2100" placeholder="İsteğe bağlı"></label>
   <button class="btn primary" type="submit">Bildirim analizini çalıştır</button>
  </form>
@@ -1008,4 +1008,63 @@ o.insertAdjacentHTML("beforeend",'<p class="app-muted">'+esc(d.note)+' <a class=
 }
 </style>
 
+
+<style>
+/* Responsive reliability analysis: prevent the three-column form overflowing on phones. */
+#reliability-analysis{min-width:0;overflow:hidden}
+#reliabilityForm{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px!important;align-items:end}
+#reliabilityForm label{min-width:0}
+#reliabilityForm input,#reliabilityForm select{width:100%;min-width:0;max-width:100%;height:52px}
+#reliabilityForm button{justify-self:start;max-width:100%;white-space:normal}
+#reliabilityResults{min-width:0;overflow-wrap:anywhere}
+#reliabilityResults .stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+#reliabilityResults .stat{min-width:0}
+@media(max-width:700px){
+ #reliabilityForm{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+ #reliabilityForm button{grid-column:1/-1;justify-self:stretch;width:100%;min-height:52px}
+}
+@media(max-width:440px){
+ #reliabilityForm{grid-template-columns:minmax(0,1fr)!important}
+ #reliabilityForm button{grid-column:auto}
+ #reliabilityResults .stats{grid-template-columns:1fr}
+ #reliability-analysis .app-title-row{align-items:flex-start;flex-direction:column}
+}
+</style>
+<script>
+/* Use the real vehicle catalogue for exact reliability-search make/model selection. */
+(() => {
+ const client=window.carpulseSupabase, make=document.getElementById("reliabilityMake"), model=document.getElementById("reliabilityModel");
+ if(!client||!make||!model)return;
+ const status=document.getElementById("reliabilityStatus");
+ const esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+ async function init(){
+  make.disabled=true;model.disabled=true;
+  try{
+   const {data,error}=await client.from("brands").select("id,name").order("name");
+   if(error)throw error;
+   make.innerHTML='<option value="">Marka seç</option>'+(data||[]).map(b=>'<option value="'+esc(b.name)+'" data-id="'+esc(b.id)+'">'+esc(b.name)+'</option>').join("");
+   make.disabled=false;
+  }catch(e){
+   make.innerHTML='<option value="">Markalar yüklenemedi</option>';
+   if(status)status.textContent="Marka listesi yüklenemedi: "+e.message;
+  }
+ }
+ make.addEventListener("change",async()=>{
+  const brandId=make.selectedOptions[0]?.dataset.id;
+  model.disabled=true;model.innerHTML='<option value="">Modeller yükleniyor...</option>';
+  if(!brandId){model.innerHTML='<option value="">Önce marka seç</option>';return;}
+  try{
+   const {data,error}=await client.from("vehicle_models").select("id,name").eq("brand_id",brandId).order("name").range(0,1999);
+   if(error)throw error;
+   model.innerHTML='<option value="">Model seç</option>'+(data||[]).map(m=>'<option value="'+esc(m.name)+'">'+esc(m.name)+'</option>').join("");
+   model.disabled=!(data||[]).length;
+   if(!(data||[]).length)model.innerHTML='<option value="">Model bulunamadı</option>';
+  }catch(e){
+   model.innerHTML='<option value="">Modeller yüklenemedi</option>';
+   if(status)status.textContent="Model listesi yüklenemedi: "+e.message;
+  }
+ });
+ init();
+})();
+</script>
 </body></html>
