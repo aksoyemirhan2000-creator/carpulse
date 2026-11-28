@@ -23,6 +23,9 @@ footer{border-top:1px solid var(--line);padding:25px 0;color:#8495aa;font-size:1
 .notice{display:none;margin:14px auto 0;max-width:760px;color:#ffd4a9;font-size:13px}
 @media(max-width:800px){.links{display:none}.grid{grid-template-columns:1fr 1fr}.two{grid-template-columns:1fr}.hero{padding:60px 0 45px}.cta{align-items:flex-start;flex-direction:column}}
 @media(max-width:540px){.wrap{padding:0 16px}.grid{grid-template-columns:1fr}.hero h1{letter-spacing:-1px}.search{flex-direction:column;background:transparent;gap:8px;box-shadow:none;padding:0}.search input{border-radius:10px;padding:16px}.search button{padding:15px}.actions .btn.primary{display:none}.sectionhead{align-items:flex-start;gap:10px}.cta{padding:21px}}
+
+.auth-section{margin:48px 0 0}.auth-panel{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:24px;max-width:680px;margin:auto}.auth-panel h2{margin:0 0 8px}.auth-panel>p{color:var(--muted);font-size:13px;margin:0 0 18px}.auth-tabs{display:flex;gap:8px;margin-bottom:16px}.auth-tabs button{flex:1}.auth-form{display:grid;gap:11px}.auth-form input{width:100%;background:#0b1420;border:1px solid var(--line);border-radius:9px;padding:13px;color:var(--text);outline:none}.auth-form input:focus{border-color:var(--orange)}.auth-message{font-size:13px;color:#ffd4a9;min-height:18px;margin-top:12px}.auth-user{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap}.auth-user strong{display:block}.auth-user small{color:var(--muted)}.auth-hidden{display:none!important}
+
 </style>
 </head>
 <body>
@@ -64,13 +67,37 @@ footer{border-top:1px solid var(--line);padding:25px 0;color:#8495aa;font-size:1
       </div>
     </section>
   </div>
+
+  <section class="auth-section" id="account">
+    <div class="auth-panel">
+      <h2 data-i="authTitle">CARPULSE hesabın</h2>
+      <p data-i="authIntro">Deneyim paylaşmak ve topluluğa katılmak için giriş yap veya hesap oluştur.</p>
+      <div id="authLoggedOut">
+        <div class="auth-tabs">
+          <button class="btn primary" id="loginTab" type="button" data-i="loginTab">Giriş yap</button>
+          <button class="btn" id="signupTab" type="button" data-i="signupTab">Kayıt ol</button>
+        </div>
+        <form class="auth-form" id="authForm">
+          <input id="displayName" class="auth-hidden" type="text" autocomplete="name" placeholder="Adın / görünen adın">
+          <input id="authEmail" type="email" autocomplete="email" required placeholder="E-posta adresin">
+          <input id="authPassword" type="password" autocomplete="current-password" required minlength="6" placeholder="Şifren (en az 6 karakter)">
+          <button class="btn primary" id="authSubmit" type="submit">Giriş yap</button>
+        </form>
+      </div>
+      <div id="authLoggedIn" class="auth-hidden">
+        <div class="auth-user"><div><strong id="authUserName">Hoş geldin</strong><small id="authUserEmail"></small></div><button class="btn" id="logoutBtn" type="button" data-i="logout">Çıkış yap</button></div>
+      </div>
+      <div class="auth-message" id="authMessage" role="status" aria-live="polite"></div>
+    </div>
+  </section>
+
   <section class="cta"><div><h2 data-i="ctaTitle">Senin aracında neler yaşandı?</h2><p data-i="ctaText">Deneyimini paylaş. Başka sürücülerin daha bilinçli karar vermesine yardımcı ol.</p></div><button class="btn primary" id="share2" data-i="share">Deneyimini paylaş</button></section>
 </main>
 <footer><div class="wrap foot"><span>© 2026 CARPULSE · <span data-i="tagline">Real Drivers. Real Problems.</span></span><span data-i="disclaimer">Bu prototipteki tüm sayılar ve gönderiler temsili demo veridir.</span></div></footer>
 <script>
 const copy={
-tr:{navVehicles:"Araçları keşfet",navIssues:"Sorunlar",navCommunity:"Topluluk",share:"Deneyimini paylaş",eyebrow:"Sürücü deneyiminin yeni merkezi",headline:'Aracını almadan önce <em>gerçekleri</em> öğren.',intro:"Gerçek sürücü deneyimlerini keşfet. Yaygın sorunları incele, çözümleri karşılaştır ve kendi deneyimini paylaş.",searchPlaceholder:"Marka, model, motor veya yıl ara...",searchButton:"Araç ara",searchHint:"Örnek aramalar",popularTitle:"Popüler araç araştırmaları",popularSub:"Toplulukta incelenen araçlardan örnekler",viewAll:"Tüm araçlar →",reports:"örnek bildirim",topics:"sorun başlığı",sample:"Demo veri",issuesTitle:"Öne çıkan sorun başlıkları",issuesSub:"Örnek arayüz — doğrulanmış arıza istatistiği değildir",sampleReports:"örnek bildirim",unverified:"• Doğrulama bekliyor",investigating:"İnceleniyor",issue1:"Soğuk çalıştırmada ses",issue2:"Multimedya bağlantı kesilmesi",issue3:"Ön takımdan ses gelmesi",communityTitle:"Topluluktan son paylaşımlar",communitySub:"Sürücülerin deneyimleri",join:"Katıl →",post1:"“Sorun hangi kilometrede başladı?”",post2:"“Serviste yapılan işlem sonrası sonuç”",demoPost:"Örnek topluluk gönderisi",ctaTitle:"Senin aracında neler yaşandı?",ctaText:"Deneyimini paylaş. Başka sürücülerin daha bilinçli karar vermesine yardımcı ol.",tagline:"Real Drivers. Real Problems.",disclaimer:"Bu prototipteki tüm sayılar ve gönderiler temsili demo veridir.",noResult:"“{q}” için henüz eşleşme bulunamadı. İlk araç kaydını birlikte ekleyebiliriz.",shareAlert:"Gönderi formunu bir sonraki geliştirme adımında ekleyeceğiz."},
-en:{navVehicles:"Explore vehicles",navIssues:"Issues",navCommunity:"Community",share:"Share your experience",eyebrow:"The new home of driver experience",headline:'Know the <em>real story</em> before you buy.',intro:"Explore real driver experiences. Review reported issues, compare solutions and share what happened to you.",searchPlaceholder:"Search make, model, engine or year...",searchButton:"Find a car",searchHint:"Try a search",popularTitle:"Popular vehicle research",popularSub:"Examples of vehicles explored by the community",viewAll:"All vehicles →",reports:"sample reports",topics:"issue topics",sample:"Demo data",issuesTitle:"Highlighted issue topics",issuesSub:"Sample interface — not verified fault statistics",sampleReports:"sample reports",unverified:"• Awaiting verification",investigating:"Under review",issue1:"Noise during cold start",issue2:"Infotainment connection drops",issue3:"Front suspension noise",communityTitle:"Latest community posts",communitySub:"Experiences shared by drivers",join:"Join →",post1:"“At what mileage did the issue begin?”",post2:"“Update after the service repair”",demoPost:"Example community post",ctaTitle:"What happened with your car?",ctaText:"Share your experience and help other drivers make informed decisions.",tagline:"Real Drivers. Real Problems.",disclaimer:"All counts and posts in this prototype are illustrative demo data.",noResult:"No match found for “{q}” yet. We can add the first vehicle entry together.",shareAlert:"The post submission form will be added in the next development step."}
+tr:{authTitle:"CARPULSE hesabın",authIntro:"Deneyim paylaşmak ve topluluğa katılmak için giriş yap veya hesap oluştur.",loginTab:"Giriş yap",signupTab:"Kayıt ol",logout:"Çıkış yap",navVehicles:"Araçları keşfet",navIssues:"Sorunlar",navCommunity:"Topluluk",share:"Deneyimini paylaş",eyebrow:"Sürücü deneyiminin yeni merkezi",headline:'Aracını almadan önce <em>gerçekleri</em> öğren.',intro:"Gerçek sürücü deneyimlerini keşfet. Yaygın sorunları incele, çözümleri karşılaştır ve kendi deneyimini paylaş.",searchPlaceholder:"Marka, model, motor veya yıl ara...",searchButton:"Araç ara",searchHint:"Örnek aramalar",popularTitle:"Popüler araç araştırmaları",popularSub:"Toplulukta incelenen araçlardan örnekler",viewAll:"Tüm araçlar →",reports:"örnek bildirim",topics:"sorun başlığı",sample:"Demo veri",issuesTitle:"Öne çıkan sorun başlıkları",issuesSub:"Örnek arayüz — doğrulanmış arıza istatistiği değildir",sampleReports:"örnek bildirim",unverified:"• Doğrulama bekliyor",investigating:"İnceleniyor",issue1:"Soğuk çalıştırmada ses",issue2:"Multimedya bağlantı kesilmesi",issue3:"Ön takımdan ses gelmesi",communityTitle:"Topluluktan son paylaşımlar",communitySub:"Sürücülerin deneyimleri",join:"Katıl →",post1:"“Sorun hangi kilometrede başladı?”",post2:"“Serviste yapılan işlem sonrası sonuç”",demoPost:"Örnek topluluk gönderisi",ctaTitle:"Senin aracında neler yaşandı?",ctaText:"Deneyimini paylaş. Başka sürücülerin daha bilinçli karar vermesine yardımcı ol.",tagline:"Real Drivers. Real Problems.",disclaimer:"Bu prototipteki tüm sayılar ve gönderiler temsili demo veridir.",noResult:"“{q}” için henüz eşleşme bulunamadı. İlk araç kaydını birlikte ekleyebiliriz.",shareAlert:"Gönderi formunu bir sonraki geliştirme adımında ekleyeceğiz."},
+en:{authTitle:"Your CARPULSE account",authIntro:"Sign in or create an account to share experiences and join the community.",loginTab:"Sign in",signupTab:"Create account",logout:"Sign out",navVehicles:"Explore vehicles",navIssues:"Issues",navCommunity:"Community",share:"Share your experience",eyebrow:"The new home of driver experience",headline:'Know the <em>real story</em> before you buy.',intro:"Explore real driver experiences. Review reported issues, compare solutions and share what happened to you.",searchPlaceholder:"Search make, model, engine or year...",searchButton:"Find a car",searchHint:"Try a search",popularTitle:"Popular vehicle research",popularSub:"Examples of vehicles explored by the community",viewAll:"All vehicles →",reports:"sample reports",topics:"issue topics",sample:"Demo data",issuesTitle:"Highlighted issue topics",issuesSub:"Sample interface — not verified fault statistics",sampleReports:"sample reports",unverified:"• Awaiting verification",investigating:"Under review",issue1:"Noise during cold start",issue2:"Infotainment connection drops",issue3:"Front suspension noise",communityTitle:"Latest community posts",communitySub:"Experiences shared by drivers",join:"Join →",post1:"“At what mileage did the issue begin?”",post2:"“Update after the service repair”",demoPost:"Example community post",ctaTitle:"What happened with your car?",ctaText:"Share your experience and help other drivers make informed decisions.",tagline:"Real Drivers. Real Problems.",disclaimer:"All counts and posts in this prototype are illustrative demo data.",noResult:"No match found for “{q}” yet. We can add the first vehicle entry together.",shareAlert:"The post submission form will be added in the next development step."}
 };
 let lang="tr";
 function setLang(l){lang=l;document.documentElement.lang=l;document.querySelectorAll("[data-i]").forEach(el=>{const k=el.dataset.i;if(copy[l][k])el.innerHTML=copy[l][k]});document.querySelectorAll("[data-ph]").forEach(el=>el.placeholder=copy[l][el.dataset.ph]);document.getElementById("lang").textContent=l==="tr"?"EN":"TR"}
@@ -80,4 +107,65 @@ document.querySelectorAll(".tag").forEach(t=>t.addEventListener("click",()=>{doc
 function share(){alert(copy[lang].shareAlert)}
 document.getElementById("share").addEventListener("click",share);document.getElementById("share2").addEventListener("click",share);
 </script>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+(() => {
+  const SUPABASE_URL = "https://flzwunfqbxjpovenufsw.supabase.co";
+  const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_zHd85e86rKD7I2Kj0L9EaQ_6o0PtIpy";
+  const client = window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
+  let authMode = "login";
+  const $ = id => document.getElementById(id);
+  const message = (value, error=false) => { $("authMessage").textContent=value; $("authMessage").style.color=error?"#ff9292":"#ffd4a9"; };
+  function setMode(mode) {
+    authMode=mode;
+    $("displayName").classList.toggle("auth-hidden",mode!=="signup");
+    $("displayName").required=mode==="signup";
+    $("authPassword").autocomplete=mode==="signup"?"new-password":"current-password";
+    $("authSubmit").textContent=mode==="signup"?(lang==="tr"?"Hesap oluştur":"Create account"):(lang==="tr"?"Giriş yap":"Sign in");
+    $("loginTab").classList.toggle("primary",mode==="login");
+    $("signupTab").classList.toggle("primary",mode==="signup");
+    message("");
+  }
+  function renderSession(user) {
+    $("authLoggedOut").classList.toggle("auth-hidden",!!user);
+    $("authLoggedIn").classList.toggle("auth-hidden",!user);
+    if(user) {
+      $("authUserName").textContent=user.user_metadata?.display_name || (lang==="tr"?"Hoş geldin":"Welcome");
+      $("authUserEmail").textContent=user.email || "";
+    }
+  }
+  $("loginTab").addEventListener("click",()=>setMode("login"));
+  $("signupTab").addEventListener("click",()=>setMode("signup"));
+  $("authForm").addEventListener("submit",async e=>{
+    e.preventDefault();
+    const email=$("authEmail").value.trim();
+    const password=$("authPassword").value;
+    $("authSubmit").disabled=true;
+    message(lang==="tr"?"İşlem yapılıyor...":"Please wait...");
+    try {
+      if(authMode==="signup") {
+        const display_name=$("displayName").value.trim();
+        const {data,error}=await client.auth.signUp({email,password,options:{data:{display_name}}});
+        if(error) throw error;
+        if(data.session) message(lang==="tr"?"Hesabın oluşturuldu. Hoş geldin!":"Account created. Welcome!");
+        else message(lang==="tr"?"Kayıt başarılı. E-postana gelen doğrulama bağlantısına tıkla.":"Sign-up successful. Check your email for the confirmation link.");
+      } else {
+        const {error}=await client.auth.signInWithPassword({email,password});
+        if(error) throw error;
+        message(lang==="tr"?"Giriş başarılı.":"Signed in successfully.");
+      }
+    } catch(err) { message(err.message || (lang==="tr"?"Bir hata oluştu.":"Something went wrong."),true); }
+    finally { $("authSubmit").disabled=false; }
+  });
+  $("logoutBtn").addEventListener("click",async()=>{
+    const {error}=await client.auth.signOut();
+    if(error) message(error.message,true); else message(lang==="tr"?"Çıkış yapıldı.":"Signed out.");
+  });
+  client.auth.getSession().then(({data})=>renderSession(data.session?.user||null));
+  client.auth.onAuthStateChange((_event,session)=>renderSession(session?.user||null));
+  window.carpulseAuthSetLanguage=()=>{ if(!$("authLoggedIn").classList.contains("auth-hidden")) { const u=$("authUserEmail").textContent; $("authUserName").textContent=lang==="tr"?"Hoş geldin":"Welcome"; $("authUserEmail").textContent=u; } setMode(authMode); };
+})();
+</script>
+
 </body></html>
