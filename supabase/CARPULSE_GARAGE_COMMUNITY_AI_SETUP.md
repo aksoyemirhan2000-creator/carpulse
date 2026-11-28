@@ -4,16 +4,13 @@ The frontend and additive database/function code are committed to `main`. The da
 
 ## 1. Apply database migrations
 
-In Supabase Dashboard → SQL Editor, run these files in order:
-
-1. `supabase/migrations/202611290004_garage_community_ai.sql`
-2. `supabase/migrations/202611290005_community_notifications.sql`
+In Supabase Dashboard → SQL Editor, open `supabase/SQL_EDITOR_SETUP.sql` from GitHub, copy its complete contents into a new SQL query, and click **Run** once. This bundle combines migrations 004 and 005 in the correct order.
 
 They add the user's private garage, helpful reactions, follows, notifications and AI diagnosis history. They do not delete or rewrite existing records. RLS is enabled and user-owned records are scoped to `auth.uid()`.
 
 ## 2. Deploy the AI Edge Function
 
-From the repository root with Supabase CLI linked to the existing project:
+Deployment still requires an authorized project owner. It can be done with Supabase CLI from the repository root:
 
 ```sh
 supabase functions deploy diagnose
