@@ -275,6 +275,15 @@ button{letter-spacing:.01em}
   <article class="report-card"><h3>Üretici iletişimleri</h3><p>Üreticilerin NHTSA'ya sunduğu bildirim, bülten ve iletişimler. Güvenlikle ilgili olmayan arıza ve performans sorunları da bulunabilir.</p><a class="textlink" href="https://data.transportation.gov/stories/s/3pds-7tk9" target="_blank" rel="noopener">NHTSA iletişim panosu ↗</a></article>
   <article class="report-card"><h3>Geri çağırmalar</h3><p>Resmî güvenlik geri çağırmaları, kullanıcı şikâyetlerinden ayrı tutulur.</p><a class="textlink" href="https://www.nhtsa.gov/recalls" target="_blank" rel="noopener">NHTSA geri çağırma sorgusu ↗</a></article>
  </div>
+ 
+<form id="tsbForm" class="app-form" style="grid-template-columns:repeat(3,minmax(0,1fr));align-items:end;margin-top:22px">
+ <label>Marka<input id="tsbMake" required maxlength="60" placeholder="Honda"></label>
+ <label>Model<input id="tsbModel" required maxlength="80" placeholder="Civic"></label>
+ <label>Model yılı<input id="tsbYear" required type="number" min="1960" max="2100" value="2020"></label>
+ <button class="btn primary" type="submit">Teknik bültenleri ara</button>
+</form>
+<p id="tsbStatus" class="app-status" aria-live="polite">Örnek: Honda · Civic · 2020. ABD NHTSA teknik bülten özetlerinde arama yapılır.</p>
+<div id="tsbResults"></div>
  <p class="app-muted">Pazar uyarısı: Bu kaynakların çoğu ABD pazarı içindir. Aynı model adı Türkiye'de farklı motor, donanım veya üretim serisiyle satılmış olabilir. CARPULSE bunları Türkiye'deki arıza sıklığı gibi sunmaz.</p>
 </section>
 </main>
@@ -690,6 +699,16 @@ document.getElementById("share").addEventListener("click",share);document.getEle
    status.textContent="Arama tamamlandı · "+data.length+" kaynaklı kayıt.";
   }catch(err){status.textContent="Kütüphane sorgulanamadı: "+(err.message||"Bilinmeyen hata")}
  });
+})();
+</script>
+
+<script>
+(()=>{const f=document.getElementById("tsbForm");if(!f)return;const $=id=>document.getElementById(id),esc=v=>String(v??"—").replace(/[&<>"']/g,ch=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]));
+f.addEventListener("submit",async e=>{e.preventDefault();const b=f.querySelector("button"),s=$("tsbStatus"),o=$("tsbResults");b.disabled=true;s.textContent="NHTSA teknik bültenleri aranıyor...";o.innerHTML="";
+try{const q=new URLSearchParams({make:$("tsbMake").value.trim(),model:$("tsbModel").value.trim(),year:$("tsbYear").value});const r=await fetch("https://flzwunfqbxjpovenufsw.supabase.co/functions/v1/nhtsa-tsb-search?"+q,{headers:{apikey:"sb_publishable_zHd85e86rKD7I2Kj0L9EaQ_6o0PtIpy"}}),d=await r.json();if(!r.ok)throw new Error(d.error||"Sorgu başarısız");
+o.innerHTML=d.records.length?d.records.map(x=>'<article class="report-card"><div class="report-meta">NHTSA teknik servis bülteni · '+esc(x.date||"Tarih belirtilmemiş")+' · '+esc(x.reference||"Referans yok")+'</div><h3>'+esc(x.make)+' '+esc(x.model)+' · '+esc(x.year)+'</h3><p><b>Bileşen:</b> '+esc(x.component)+'</p><p>'+esc(x.summary)+'</p></article>').join(""):'<article class="report-card"><h3>Eşleşen bülten bulunamadı</h3><p>Bu sonuç araçta sorun olmadığı anlamına gelmez. NHTSA veri kümesi tüm üretici bültenlerini kapsamaz.</p></article>';
+o.insertAdjacentHTML("beforeend",'<p class="app-muted">'+esc(d.note)+' <a class="textlink" href="'+esc(d.sourceUrl)+'" target="_blank" rel="noopener">Kaynak veri kümesi ↗</a></p>');s.textContent="Sorgu tamamlandı · "+d.count+" bülten kaydı.";
+}catch(err){s.textContent="Bülten verisi alınamadı: "+err.message}finally{b.disabled=false}});
 })();
 </script>
 </body></html>
