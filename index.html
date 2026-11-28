@@ -285,6 +285,34 @@ document.getElementById("share").addEventListener("click",share);document.getEle
   variants=data||[];$("variantSelect").innerHTML='<option value="">Motor / versiyon seç</option>'+variants.map(x=>'<option value="'+x.id+'">'+esc(variantLabel(x))+'</option>').join("");
   $("variantSelect").disabled=false;status("vehicleStatus",variants.length+" motor/versiyon bulundu.");
  }
+ async function chooseSearchResult(modelId,variantId){
+  status("vehicleStatus","Arama sonucundaki araç seçiliyor...");
+  let model=models.find(x=>x.id===modelId);
+  if(!model){
+   const result=await client.from("vehicle_models").select("id,brand_id,name").eq("id",modelId).maybeSingle();
+   if(result.error||!result.data){status("vehicleStatus","Model bilgisi alınamadı: "+(result.error?.message||"Kayıt bulunamadı"),true);return;}
+   model=result.data;
+  }
+  const brand=brands.find(x=>x.id===model.brand_id);
+  if(!brand){status("vehicleStatus","Marka bilgisi bulunamadı.",true);return;}
+  $("brandSelect").value=brand.id;
+  await fillModels();
+  $("modelSelect").value=model.id;
+  await fillVariants();
+  if(variantId){
+   $("variantSelect").value=variantId;
+   selectedVariant=variants.find(x=>x.id===variantId)||null;
+   if(!selectedVariant){status("vehicleStatus","Motor kaydı bu model altında bulunamadı. Lütfen listeden seç.",true);return;}
+   renderVariantDetails();
+   const label=[brand.name,model.name,variantLabel(selectedVariant)].filter(Boolean).join(" · ");
+   $("reportVehicle").innerHTML='<option value="'+selectedVariant.id+'">'+esc(label)+'</option>';
+   status("vehicleStatus","Araç seçildi: "+label);
+  }else{
+   status("vehicleStatus",model.name+" seçildi. Şimdi motor / versiyon seç.");
+   $("variantSelect").focus();
+  }
+  $("vehicleForm").scrollIntoView({behavior:"smooth",block:"center"});
+ }
  async function searchCatalog(query){
   const q=query.trim();if(!q)return;
   const notice=$("notice"),grid=$("vehicleGrid");notice.style.display="block";notice.textContent="Katalogda aranıyor...";
@@ -314,10 +342,19 @@ document.getElementById("share").addEventListener("click",share);document.getEle
    const shown=cards.slice(0,30);
    notice.textContent=shown.length?'"'+q+'" için '+shown.length+' eşleşme bulundu.':'"'+q+'" için katalogda eşleşme bulunamadı.';
    if(!shown.length){grid.innerHTML='<p class="app-muted">Arama sonucu bulunamadı.</p>';return;}
-   grid.innerHTML=shown.map(({model,variant})=>{const brand=brandMap.get(model.brand_id);return '<article class="catalog-result"><div class="make">'+esc(brand?.name||"")+'</div><h3>'+esc(model.name)+'</h3><p>'+esc(variant?variantLabel(variant):"Model")+'</p><p>'+esc(variant?variantSpecs(variant).join(" · "):"Motor seçeneklerini görmek için araç seçimini kullan.")+'</p></article>';}).join("");
+   grid.innerHTML=shown.map(({model,variant})=>{
+    const brand=brandMap.get(model.brand_id);
+    const buttonLabel=variant?"Bu aracı seç":"Modeli seç";
+    return '<article class="catalog-result"><div class="make">'+esc(brand?.name||"")+'</div><h3>'+esc(model.name)+'</h3><p>'+esc(variant?variantLabel(variant):"Model")+'</p><p>'+esc(variant?variantSpecs(variant).join(" · "):"Motor seçeneklerini görmek için araç seçimini kullan.")+'</p><button type="button" class="btn catalog-select" data-model-id="'+model.id+'" data-variant-id="'+(variant?.id||"")+'">'+buttonLabel+'</button></article>';
+   }).join("");
   }catch(err){notice.textContent="Arama yapılamadı: "+(err.message||err);grid.innerHTML='<p class="app-muted">Arama sırasında hata oluştu.</p>';}
  }
  window.carpulseSearchCatalog=searchCatalog;
+ $("vehicleGrid").addEventListener("click",e=>{
+  const button=e.target.closest(".catalog-select");
+  if(!button)return;
+  chooseSearchResult(button.dataset.modelId,button.dataset.variantId||null);
+ });
  $("variantSelect").addEventListener("change",renderVariantDetails);
  $("brandSelect").addEventListener("change",fillModels);
  $("modelSelect").addEventListener("change",fillVariants);
