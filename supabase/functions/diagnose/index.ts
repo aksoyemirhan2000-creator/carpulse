@@ -32,12 +32,15 @@ Deno.serve(async (req) => {
   try { body = await req.json(); } catch { return json({ error: "Invalid JSON" }, 400); }
   const symptoms = String(body.symptoms ?? "").trim();
   if (symptoms.length < 10 || symptoms.length > 5000) return json({ error: "Symptoms must be 10–5000 characters" }, 400);
+  const mileage = body.mileage_km == null ? null : Number(body.mileage_km);
+  if (mileage !== null && (!Number.isInteger(mileage) || mileage < 0 || mileage > 2000000)) return json({ error: "Mileage must be an integer between 0 and 2000000" }, 400);
+  const conditions = String(body.conditions ?? "").trim().slice(0, 1000);
 
   const { data: record, error: insertError } = await supabase.from("ai_diagnoses").insert({
     user_id: user.id,
     vehicle_variant_id: body.vehicle_variant_id || null,
     symptoms,
-    context: { mileage_km: body.mileage_km ?? null, conditions: String(body.conditions ?? "").slice(0, 1000) },
+    context: { mileage_km: mileage, conditions },
     status: "requested",
   }).select("id").single();
   if (insertError) return json({ error: "Could not save diagnosis request" }, 400);
@@ -49,8 +52,8 @@ Deno.serve(async (req) => {
       "Do not instruct users to disable safety systems, work under an unsupported vehicle, or perform dangerous repairs. For brakes, steering, fuel leaks, overheating, smoke, or high-voltage EV systems, recommend professional inspection.",
       "Return concise Turkish JSON with keys: summary, possible_causes (array of {cause, likelihood, reasoning}), safe_checks (array), urgency (low|medium|high|stop), professional_help_when (array), disclaimer.",
       "Vehicle variant id: " + String(body.vehicle_variant_id ?? "not provided"),
-      "Mileage km: " + String(body.mileage_km ?? "not provided"),
-      "Conditions: " + String(body.conditions ?? "not provided"),
+      "Mileage km: " + String(mileage ?? "not provided"),
+      "Conditions: " + String(conditions || "not provided"),
       "Symptoms: " + symptoms,
     ].join("\n\n");
     const response = await fetch("https://api.openai.com/v1/responses", {
