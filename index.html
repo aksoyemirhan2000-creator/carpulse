@@ -237,7 +237,21 @@ button{letter-spacing:.01em}
   </section>
 
   <section class="cta"><div><h2 data-i="ctaTitle">Senin aracında neler yaşandı?</h2><p data-i="ctaText">Deneyimini paylaş. Başka sürücülerin daha bilinçli karar vermesine yardımcı ol.</p></div><button class="btn primary" id="share2" data-i="share">Deneyimini paylaş</button></section>
-</main>
+
+<section class="app-card" id="official-data" style="margin:42px 0">
+ <div class="app-title-row"><div><h2>Resmî arıza ve geri çağırma kayıtları</h2><p>ABD NHTSA açık verisinden canlı sorgu · Kaynak bağlantısı her zaman görünür</p></div><span class="status">Açık veri</span></div>
+ <form id="nhtsaForm" class="app-form" style="grid-template-columns:repeat(3,minmax(0,1fr));align-items:end">
+  <label>Marka (NHTSA yazımı)<input id="nhtsaMake" required maxlength="50" placeholder="Honda"></label>
+  <label>Model<input id="nhtsaModel" required maxlength="60" placeholder="Civic"></label>
+  <label>Model yılı<input id="nhtsaYear" required type="number" min="1980" max="2027" value="2021"></label>
+  <button class="btn primary" type="submit">Resmî kayıtları getir</button>
+ </form>
+ <p id="nhtsaStatus" class="app-status" aria-live="polite">Örnek: Honda · Civic · 2021. Marka/model adları ABD NHTSA kataloğundaki yazımla girilmelidir.</p>
+ <div id="nhtsaResults"></div>
+ <p class="app-muted">Önemli: NHTSA kayıtları ABD pazarından gelir. Şikâyetler tüketici beyanıdır, doğrulanmış arıza sayılmaz; geri çağırmalar ayrı resmî kayıtlardır. Türkiye'deki donanım, motor ve üretim partileri farklı olabilir. Bu veri Türkiye'deki arıza sıklığını temsil etmez.</p>
+ <p><a class="textlink" href="https://www.nhtsa.gov/nhtsa-datasets-and-apis" target="_blank" rel="noopener">NHTSA veri metodolojisi ve API dokümantasyonu ↗</a></p>
+</section>
+\n</main>
 <footer><div class="wrap foot"><span>© 2026 CARPULSE · <span data-i="tagline">Real Drivers. Real Problems.</span></span><span data-i="disclaimer">Bu prototipteki tüm sayılar ve gönderiler temsili demo veridir.</span></div></footer>
 <script>
 const copy={
@@ -598,4 +612,33 @@ document.getElementById("share").addEventListener("click",share);document.getEle
 })();
 </script>
 
-</body></html>
+
+<script>
+(() => {
+ const form=document.getElementById("nhtsaForm"); if(!form)return;
+ const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+ form.addEventListener("submit",async e=>{
+  e.preventDefault();
+  const make=document.getElementById("nhtsaMake").value.trim();
+  const model=document.getElementById("nhtsaModel").value.trim();
+  const year=document.getElementById("nhtsaYear").value;
+  const status=document.getElementById("nhtsaStatus"),out=document.getElementById("nhtsaResults"),button=form.querySelector("button");
+  button.disabled=true;status.textContent="NHTSA resmî kayıtları sorgulanıyor...";out.innerHTML="";
+  try{
+   const url="https://flzwunfqbxjpovenufsw.supabase.co/functions/v1/nhtsa-complaints?"+new URLSearchParams({make,model,year});
+   const res=await fetch(url,{headers:{"apikey":"sb_publishable_zHd85e86rKD7I2Kj0L9EaQ_6o0PtIpy"}});
+   const data=await res.json();if(!res.ok)throw new Error(data.error||"Sorgu başarısız");
+   const complaints=data.complaints||[],recalls=data.recalls||[];
+   const componentCounts={};complaints.forEach(x=>(x.component||"Belirtilmemiş").split(",").forEach(k=>{const key=k.trim();if(key)componentCounts[key]=(componentCounts[key]||0)+1;}));
+   const top=Object.entries(componentCounts).sort((a,b)=>b[1]-a[1]).slice(0,8);
+   out.innerHTML='<div class="stats" style="margin:18px 0"><div class="stat"><strong>'+esc(data.complaintCount)+'</strong><small>NHTSA şikâyeti</small></div><div class="stat"><strong>'+esc(data.recallCount)+'</strong><small>geri çağırma kaydı</small></div></div>'+
+    (top.length?'<h3>Şikâyetlerde geçen bileşenler</h3><div class="list">'+top.map(([k,v])=>'<article class="issue"><div><h4>'+esc(k)+'</h4><p>'+v+' kayıtta geçiyor · Bu sayı arıza oranı değildir.</p></div></article>').join("")+'</div>':'')+
+    '<h3>Geri çağırmalar ('+recalls.length+')</h3>'+(recalls.length?recalls.map(x=>'<article class="report-card"><div class="report-meta">'+esc(x.campaignNumber)+' · '+esc(x.reportDate)+'</div><h4>'+esc(x.component)+'</h4><p>'+esc(x.summary)+'</p><p><b>Sonuç:</b> '+esc(x.consequence)+'</p><p><b>Çözüm:</b> '+esc(x.remedy)+'</p></article>').join(""):'<p class="app-muted">Bu kombinasyon için API yanıtında geri çağırma kaydı yok.</p>')+
+    '<h3>Tüketici şikâyetleri ('+complaints.length+' gösteriliyor)</h3>'+(complaints.length?complaints.map(x=>'<article class="report-card"><div class="report-meta">ODI #'+esc(x.odiNumber)+' · '+esc(x.date||x.dateAdded)+' · '+esc(x.mileage?x.mileage+" mil":"Kilometre yok")+'</div><h4>'+esc(x.component)+'</h4><p>'+esc(x.summary)+'</p><div class="report-meta">Kaza: '+(x.crash?"Evet":"Hayır")+' · Yangın: '+(x.fire?"Evet":"Hayır")+' · Yaralanma: '+esc(x.injuries)+' · Ölüm: '+esc(x.deaths)+'</div></article>').join(""):'<p class="app-muted">Bu araç/yıl için NHTSA şikâyeti bulunamadı.</p>')+
+    '<p class="app-muted">'+esc(data.caveat)+'</p><a class="textlink" href="'+esc(data.sourceUrl)+'" target="_blank" rel="noopener">Kaynak: NHTSA ↗</a>';
+   status("Sorgu tamamlandı · "+data.make+" "+data.model+" "+data.modelYear+" · NHTSA ABD verisi.");
+  }catch(err){status("Veri alınamadı: "+err.message);out.innerHTML="";}
+  finally{button.disabled=false;}
+ });
+})();
+</script>\n</body></html>
