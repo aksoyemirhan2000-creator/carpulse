@@ -35,6 +35,53 @@ footer{border-top:1px solid var(--line);padding:25px 0;color:#8495aa;font-size:1
 @media(max-width:540px){.catalog-results{grid-template-columns:1fr}}.app-status{font-size:13px;color:#ffd4a9;min-height:18px}.report-card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:17px;margin-bottom:12px}.report-card h3{margin:5px 0 8px;font-size:17px}.report-meta{font-size:11px;color:var(--muted);display:flex;gap:12px;flex-wrap:wrap}.report-actions{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}.report-actions form{border-top:1px solid var(--line);padding-top:12px}.comment-line{font-size:12px;color:#c5d2df;padding:8px 0;border-top:1px solid #26364a}.app-hidden{display:none!important}.app-title-row{display:flex;justify-content:space-between;align-items:end;gap:12px;margin-bottom:18px}.app-title-row h2{margin:0}.app-title-row p{margin:5px 0 0;color:var(--muted);font-size:13px}
 @media(max-width:800px){.app-grid{grid-template-columns:1fr}.report-actions{grid-template-columns:1fr}}
 
+
+/* CARPULSE monochrome visual refresh */
+:root{
+ --bg:#ffffff;--panel:#f7f7f7;--panel2:#eeeeee;--line:#dedede;
+ --text:#111111;--muted:#505050;--orange:#111111;--green:#222222;--red:#111111;
+ color-scheme:light;
+}
+body{background:#fff;color:#111;font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif;font-size:16px;line-height:1.6;-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
+header{background:rgba(255,255,255,.96);border-bottom:1px solid #dedede}
+.brand span,.eyebrow,.make,.textlink{color:#111}
+.links{color:#444}.links a:hover{color:#000;text-decoration:underline}
+.btn{background:#fff;color:#111;border:1px solid #bdbdbd;font-weight:700}
+.btn.primary,.search button{background:#111;color:#fff;border-color:#111}
+.btn:hover,.search button:hover{filter:brightness(.88)}
+.hero{background:linear-gradient(180deg,#f5f5f5 0%,#fff 100%)}
+.hero h1,.hero h1 em{color:#111}
+.hero p,.sectionhead p,.sub,.issue p,.post p,.cta p,.app-muted,.app-title-row p{color:#4b4b4b}
+.search{background:#fff;border:1px solid #cfcfcf;box-shadow:0 12px 35px #0000000d}
+.search input{color:#111;background:#fff;font:inherit}
+.searchhint{color:#555}
+.tag{background:#fff;border:1px solid #cfcfcf;color:#222}
+.card,.issue,.post,.app-card,.auth-panel,.catalog-result,.report-card{background:#fff;border:1px solid #dedede}
+.status,.pill{background:#eee;color:#222;border:1px solid #d5d5d5}
+.icon{background:#eee;color:#111}
+.stats,.comment-line,.report-actions form{border-color:#dedede}
+.cta{background:#f5f5f5;border:1px solid #d7d7d7}
+.cta h2,.cta p{color:#111}
+footer{border-color:#dedede;color:#555}
+.notice,.auth-message,.app-status{color:#333}
+.auth-form input,.app-form input,.app-form textarea,.app-form select,.catalog-details{
+ background:#fff;color:#111;border:1px solid #c9c9c9;
+}
+.auth-form input:focus,.app-form input:focus,.app-form textarea:focus,.app-form select:focus,.search input:focus{
+ border-color:#111;box-shadow:0 0 0 2px #11111118;outline:none
+}
+.catalog-details strong{color:#111}
+.catalog-result p,.report-meta,.meta{color:#555}
+.comment-line{color:#333}
+::placeholder{color:#666;opacity:1}
+:focus-visible{outline:3px solid #111;outline-offset:3px}
+button,a,input,textarea,select{font-family:inherit}
+button{letter-spacing:.01em}
+.app-form label{font-size:13px;color:#333;font-weight:600}
+.app-form input,.app-form textarea,.app-form select,.auth-form input{font-size:15px;line-height:1.5}
+.sectionhead h2,.app-title-row h2{letter-spacing:-.02em}
+@media(prefers-reduced-motion:no-preference){.btn,.search button{transition:background .15s ease,filter .15s ease}}
+
 </style>
 </head>
 <body>
