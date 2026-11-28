@@ -368,7 +368,7 @@ document.getElementById("share").addEventListener("click",share);document.getEle
   variants=data||[];$("variantSelect").innerHTML='<option value="">Motor / versiyon seç</option>'+variants.map(x=>'<option value="'+x.id+'">'+esc(variantLabel(x))+'</option>').join("");
   $("variantSelect").disabled=false;status("vehicleStatus",variants.length+" motor/versiyon bulundu.");
  }
- async async function chooseSearchResult(modelId,variantId){
+ async function chooseSearchResult(modelId,variantId){
   status("vehicleStatus","Arama sonucundaki araç seçiliyor...");
   let model=models.find(x=>x.id===modelId);
   if(!model){
