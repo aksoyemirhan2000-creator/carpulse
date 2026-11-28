@@ -409,6 +409,7 @@ document.getElementById("share").addEventListener("click",share);document.getEle
    if(brandRes.error)throw brandRes.error;if(modelRes.error)throw modelRes.error;if(engineRes.error)throw engineRes.error;
    const matchedBrands=brandRes.data||[],matchedModels=modelRes.data||[],engineRows=engineRes.data||[];
    const modelIds=new Set(matchedModels.map(x=>x.id));
+   engineRows.forEach(v=>modelIds.add(v.model_id));
    if(matchedBrands.length){
     const more=await client.from("vehicle_models").select("id,brand_id,name").in("brand_id",matchedBrands.map(x=>x.id)).limit(100);
     if(more.error)throw more.error;(more.data||[]).forEach(x=>{modelIds.add(x.id);matchedModels.push(x);});
@@ -567,8 +568,10 @@ document.getElementById("share").addEventListener("click",share);document.getEle
   const follow=e.target.closest(".follow-btn");
   if(follow){
    if(follow.dataset.user===currentUser.id){status("feedStatus","Kendini takip edemezsin.",true);return;}
-   const {error}=await client.from("user_follows").upsert({follower_id:currentUser.id,followed_id:follow.dataset.user},{onConflict:"follower_id,followed_id",ignoreDuplicates:true});
-   if(error){status("feedStatus",error.message,true);return;}status("feedStatus","Kullanıcı takip edildi.");await loadNotifications();
+   const exists=await client.from("user_follows").select("id").eq("follower_id",currentUser.id).eq("followed_id",follow.dataset.user).maybeSingle();
+   if(exists.error){status("feedStatus",exists.error.message,true);return;}
+   if(!exists.data){const added=await client.from("user_follows").insert({follower_id:currentUser.id,followed_id:follow.dataset.user});if(added.error){status("feedStatus",added.error.message,true);return;}}
+   status("feedStatus","Kullanıcı takip edildi.");await loadNotifications();
   }
  });
  $("notificationList").addEventListener("click",async e=>{
