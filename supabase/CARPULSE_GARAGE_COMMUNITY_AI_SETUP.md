@@ -4,7 +4,7 @@ The frontend and additive database/function code are committed to `main`. The da
 
 ## 1. Apply database migrations
 
-In Supabase Dashboard → SQL Editor, open `supabase/SQL_EDITOR_SETUP.sql` from GitHub, copy its complete contents into a new SQL query, and click **Run** once. This bundle combines migrations 004 and 005 in the correct order.
+In Supabase Dashboard → SQL Editor, open `supabase/SQL_EDITOR_SETUP.sql` from GitHub, copy its complete contents into a new SQL query, and click **Run** once. The self-contained bundle creates the comments table first, then adds the garage, reactions, follows, notifications, AI history and notification triggers. It is additive and safe to re-run; it does not delete existing user data.
 
 They add the user's private garage, helpful reactions, follows, notifications and AI diagnosis history. They do not delete or rewrite existing records. RLS is enabled and user-owned records are scoped to `auth.uid()`.
 
