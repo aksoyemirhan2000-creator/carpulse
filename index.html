@@ -240,78 +240,87 @@ document.getElementById("share").addEventListener("click",share);document.getEle
  const client=window.carpulseSupabase;
  if(!client)return;
  function authGate(){document.querySelectorAll("#communityApp input,#communityApp textarea,#communityApp select,#communityApp button").forEach(el=>{el.disabled=!currentUser && el.id!=="refreshReports";});if(!currentUser)status("feedStatus","Paylaşım yapmak ve profilini düzenlemek için önce giriş yap.");}
- async function loadAllRows(table, columns, orderColumn){
-  const pageSize=1000, all=[];
-  for(let from=0; ; from+=pageSize){
-   const {data,error}=await client.from(table).select(columns).order(orderColumn).range(from,from+pageSize-1);
-   if(error)throw error;
-   all.push(...(data||[]));
-   if(!data||data.length<pageSize)break;
-  }
-  return all;
- }
  async function loadCatalog(){
   try{
-   const [b,m,v]=await Promise.all([
-    client.from("brands").select("id,name").order("name"),
-    loadAllRows("vehicle_models","id,brand_id,name","name"),
-    loadAllRows("vehicle_variants","id,model_id,engine_name,fuel_type,transmission,year_from,year_to,generation_name,body_type,displacement_cc,cylinders,power_hp,power_kw,torque_nm,drivetrain,zero_to_100_s,top_speed_kmh,fuel_economy_combined_l100","engine_name")
-   ]);
-   if(b.error)throw b.error;
-   brands=b.data||[];models=m||[];variants=v||[];
+   const {data,error}=await client.from("brands").select("id,name").order("name");
+   if(error)throw error;
+   brands=data||[];
    $("brandSelect").innerHTML='<option value="">Marka seç</option>'+brands.map(x=>'<option value="'+x.id+'">'+esc(x.name)+'</option>').join("");
    const countNote=document.querySelector("#vehicles .sectionhead p");
-   if(countNote)countNote.textContent=brands.length+" marka · "+models.length+" model · "+variants.length+" motor/versiyon";
-   renderCatalogCards(variants.slice(0,8));
-  }catch(err){status("vehicleStatus","Katalog yüklenemedi: "+(err.message||err),true);}
+   if(countNote)countNote.textContent=brands.length+" marka · Marka seçerek modelleri yükle";
+  }catch(err){status("vehicleStatus","Markalar yüklenemedi: "+(err.message||err),true);}
  }
  function variantLabel(v){
   return [v.generation_name,v.engine_name,v.fuel_type,v.transmission,v.year_from&&v.year_to?(v.year_from+"–"+v.year_to):(v.year_from||v.year_to||"")].filter(Boolean).join(" · ");
  }
  function variantSpecs(v){
-  return [
-   v.body_type,
-   v.displacement_cc?Number(v.displacement_cc).toLocaleString("tr-TR")+" cc":null,
-   v.cylinders?v.cylinders+" silindir":null,
-   v.power_hp?v.power_hp+" hp":null,
-   v.torque_nm?v.torque_nm+" Nm":null,
-   v.drivetrain,
-   v.zero_to_100_s?v.zero_to_100_s+" sn (0–100)":null,
-   v.top_speed_kmh?v.top_speed_kmh+" km/s":null,
-   v.fuel_economy_combined_l100?v.fuel_economy_combined_l100+" L/100 km":null
-  ].filter(Boolean);
+  return [v.body_type,v.displacement_cc?Number(v.displacement_cc).toLocaleString("tr-TR")+" cc":null,v.cylinders?v.cylinders+" silindir":null,v.power_hp?v.power_hp+" hp":null,v.torque_nm?v.torque_nm+" Nm":null,v.drivetrain,v.zero_to_100_s?v.zero_to_100_s+" sn (0–100)":null,v.top_speed_kmh?v.top_speed_kmh+" km/s":null,v.fuel_economy_combined_l100?v.fuel_economy_combined_l100+" L/100 km":null].filter(Boolean);
  }
  function renderVariantDetails(){
   const v=variants.find(x=>x.id===$("variantSelect").value);
   $("variantDetails").innerHTML=v?'<strong>'+esc(variantLabel(v))+'</strong><br>'+esc(variantSpecs(v).join(" · ")||"Bu versiyon için ek teknik veri bulunmuyor."):'Motor seçildiğinde teknik özellikler burada görünecek.';
  }
- function renderCatalogCards(rows){
-  const grid=$("vehicleGrid");if(!grid)return;
-  const unique=rows.slice(0,6);
-  if(!unique.length)return;
-  grid.innerHTML=unique.map(v=>{
-   const m=models.find(x=>x.id===v.model_id),b=brands.find(x=>x.id===m?.brand_id);
-   return '<article class="card"><div class="cardtop"><span class="make">'+esc(b?.name||"")+'</span><span class="year">'+esc(v.year_from||"")+(v.year_to?"–"+esc(v.year_to):"")+'</span></div><h3>'+esc(m?.name||"")+'</h3><div class="sub">'+esc(variantLabel(v))+'</div><div class="sub" style="margin-top:9px">'+esc(variantSpecs(v).slice(0,4).join(" · ")||"Teknik veri mevcut")+'</div></article>';
-  }).join("");
+ async function fillModels(){
+  const brandId=$("brandSelect").value;models=[];variants=[];selectedVariant=null;
+  $("modelSelect").disabled=true;$("variantSelect").disabled=true;
+  $("modelSelect").innerHTML='<option value="">Modeller yükleniyor...</option>';
+  $("variantSelect").innerHTML='<option value="">Önce model seç</option>';
+  $("variantDetails").textContent="Motor seçildiğinde teknik özellikler burada görünecek.";
+  if(!brandId){$("modelSelect").innerHTML='<option value="">Önce marka seç</option>';return;}
+  status("vehicleStatus","Modeller yükleniyor...");
+  const {data,error}=await client.from("vehicle_models").select("id,brand_id,name").eq("brand_id",brandId).order("name").range(0,1999);
+  if(error){status("vehicleStatus","Modeller yüklenemedi: "+error.message,true);$("modelSelect").innerHTML='<option value="">Yükleme hatası</option>';return;}
+  models=data||[];$("modelSelect").innerHTML='<option value="">Model seç</option>'+models.map(x=>'<option value="'+x.id+'">'+esc(x.name)+'</option>').join("");
+  $("modelSelect").disabled=false;status("vehicleStatus",models.length+" model bulundu.");
  }
- window.carpulseSearchCatalog=(query)=>{
-  const q=query.toLocaleLowerCase("tr-TR");
-  const found=variants.filter(v=>{
-   const m=models.find(x=>x.id===v.model_id),b=brands.find(x=>x.id===m?.brand_id);
-   return [b?.name,m?.name,variantLabel(v),...variantSpecs(v)].join(" ").toLocaleLowerCase("tr-TR").includes(q);
-  }).slice(0,30);
-  const grid=$("vehicleGrid"),notice=$("notice");
-  notice.style.display="block";
-  notice.textContent=found.length?'"'+query+'" için '+found.length+' eşleşme gösteriliyor.':'"'+query+'" için katalogda eşleşme bulunamadı.';
-  if(!found.length){grid.innerHTML='<p class="app-muted">Arama sonucu bulunamadı.</p>';return;}
-  grid.innerHTML=found.map(v=>{
-   const m=models.find(x=>x.id===v.model_id),b=brands.find(x=>x.id===m?.brand_id);
-   return '<article class="catalog-result"><div class="make">'+esc(b?.name||"")+'</div><h3>'+esc(m?.name||"")+'</h3><p>'+esc(variantLabel(v))+'</p><p>'+esc(variantSpecs(v).join(" · "))+'</p></article>';
-  }).join("");
- };
- function fillModels(){const id=$("brandSelect").value;const rows=models.filter(x=>x.brand_id===id);$("modelSelect").disabled=!id;$("modelSelect").innerHTML='<option value="">Model seç</option>'+rows.map(x=>'<option value="'+x.id+'">'+esc(x.name)+'</option>').join("");$("variantSelect").disabled=true;$("variantSelect").innerHTML='<option value="">Önce model seç</option>';}
- function fillVariants(){const id=$("modelSelect").value;const rows=variants.filter(x=>x.model_id===id);$("variantSelect").disabled=!id;$("variantSelect").innerHTML='<option value="">Motor / versiyon seç</option>'+rows.map(x=>'<option value="'+x.id+'">'+esc(variantLabel(x))+'</option>').join("");$("variantDetails").textContent="Motor seçildiğinde teknik özellikler burada görünecek.";}
+ async function fillVariants(){
+  const modelId=$("modelSelect").value;variants=[];selectedVariant=null;
+  $("variantSelect").disabled=true;$("variantSelect").innerHTML='<option value="">Motorlar yükleniyor...</option>';
+  $("variantDetails").textContent="Motor seçildiğinde teknik özellikler burada görünecek.";
+  if(!modelId){$("variantSelect").innerHTML='<option value="">Önce model seç</option>';return;}
+  status("vehicleStatus","Motor ve versiyonlar yükleniyor...");
+  const columns="id,model_id,engine_name,fuel_type,transmission,year_from,year_to,generation_name,body_type,displacement_cc,cylinders,power_hp,power_kw,torque_nm,drivetrain,zero_to_100_s,top_speed_kmh,fuel_economy_combined_l100";
+  const {data,error}=await client.from("vehicle_variants").select(columns).eq("model_id",modelId).order("engine_name").range(0,1999);
+  if(error){status("vehicleStatus","Motorlar yüklenemedi: "+error.message,true);$("variantSelect").innerHTML='<option value="">Yükleme hatası</option>';return;}
+  variants=data||[];$("variantSelect").innerHTML='<option value="">Motor / versiyon seç</option>'+variants.map(x=>'<option value="'+x.id+'">'+esc(variantLabel(x))+'</option>').join("");
+  $("variantSelect").disabled=false;status("vehicleStatus",variants.length+" motor/versiyon bulundu.");
+ }
+ async function searchCatalog(query){
+  const q=query.trim();if(!q)return;
+  const notice=$("notice"),grid=$("vehicleGrid");notice.style.display="block";notice.textContent="Katalogda aranıyor...";
+  const pattern="%"+q.replace(/[,%()]/g," ")+"%";
+  try{
+   const [brandRes,modelRes,engineRes]=await Promise.all([
+    client.from("brands").select("id,name").ilike("name",pattern).limit(100),
+    client.from("vehicle_models").select("id,brand_id,name").ilike("name",pattern).limit(100),
+    client.from("vehicle_variants").select("id,model_id,engine_name,fuel_type,transmission,year_from,year_to,generation_name,body_type,displacement_cc,cylinders,power_hp,torque_nm,drivetrain,zero_to_100_s,top_speed_kmh,fuel_economy_combined_l100").or("engine_name.ilike."+pattern+",generation_name.ilike."+pattern).limit(100)
+   ]);
+   if(brandRes.error)throw brandRes.error;if(modelRes.error)throw modelRes.error;if(engineRes.error)throw engineRes.error;
+   const matchedBrands=brandRes.data||[],matchedModels=modelRes.data||[],engineRows=engineRes.data||[];
+   const modelIds=new Set(matchedModels.map(x=>x.id));
+   if(matchedBrands.length){
+    const more=await client.from("vehicle_models").select("id,brand_id,name").in("brand_id",matchedBrands.map(x=>x.id)).limit(100);
+    if(more.error)throw more.error;(more.data||[]).forEach(x=>{modelIds.add(x.id);matchedModels.push(x);});
+   }
+   const related=modelIds.size?await client.from("vehicle_models").select("id,brand_id,name").in("id",[...modelIds]).limit(200):{data:[],error:null};
+   if(related.error)throw related.error;
+   const modelMap=new Map((related.data||[]).map(x=>[x.id,x]));
+   const brandMap=new Map(brands.map(x=>[x.id,x]));
+   const extraIds=[...new Set((related.data||[]).map(x=>x.brand_id))].filter(id=>!brandMap.has(id));
+   if(extraIds.length){const extra=await client.from("brands").select("id,name").in("id",extraIds);if(extra.error)throw extra.error;(extra.data||[]).forEach(x=>brandMap.set(x.id,x));}
+   const cards=[],seen=new Set();
+   for(const m of matchedModels){const key="m:"+m.id;if(!seen.has(key)){seen.add(key);cards.push({model:m,variant:null});}}
+   for(const v of engineRows){const m=modelMap.get(v.model_id);if(m&&!seen.has(v.id)){seen.add(v.id);cards.push({model:m,variant:v});}}
+   const shown=cards.slice(0,30);
+   notice.textContent=shown.length?'"'+q+'" için '+shown.length+' eşleşme bulundu.':'"'+q+'" için katalogda eşleşme bulunamadı.';
+   if(!shown.length){grid.innerHTML='<p class="app-muted">Arama sonucu bulunamadı.</p>';return;}
+   grid.innerHTML=shown.map(({model,variant})=>{const brand=brandMap.get(model.brand_id);return '<article class="catalog-result"><div class="make">'+esc(brand?.name||"")+'</div><h3>'+esc(model.name)+'</h3><p>'+esc(variant?variantLabel(variant):"Model")+'</p><p>'+esc(variant?variantSpecs(variant).join(" · "):"Motor seçeneklerini görmek için araç seçimini kullan.")+'</p></article>';}).join("");
+  }catch(err){notice.textContent="Arama yapılamadı: "+(err.message||err);grid.innerHTML='<p class="app-muted">Arama sırasında hata oluştu.</p>';}
+ }
+ window.carpulseSearchCatalog=searchCatalog;
  $("variantSelect").addEventListener("change",renderVariantDetails);
+ $("brandSelect").addEventListener("change",fillModels);
+ $("modelSelect").addEventListener("change",fillVariants);
  async function loadProfile(){
   if(!currentUser)return;
   const {data,error}=await client.from("profiles").select("display_name,bio").eq("id",currentUser.id).maybeSingle();
