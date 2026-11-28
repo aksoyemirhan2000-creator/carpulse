@@ -51,7 +51,7 @@ create table if not exists public.user_follows (
 create index if not exists user_follows_followed_idx on public.user_follows(followed_id);
 alter table public.user_follows enable row level security;
 drop policy if exists "Users read follow graph" on public.user_follows;
-create policy "Users read follow graph" on public.user_follows for select to authenticated using (true);
+create policy "Users read own follow edges" on public.user_follows for select to authenticated using (auth.uid()=follower_id or auth.uid()=followed_id);
 drop policy if exists "Users follow as themselves" on public.user_follows;
 create policy "Users follow as themselves" on public.user_follows for insert to authenticated with check (auth.uid()=follower_id);
 drop policy if exists "Users unfollow as themselves" on public.user_follows;
