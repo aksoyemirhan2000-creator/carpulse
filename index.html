@@ -259,6 +259,18 @@ button{letter-spacing:.01em}
  <p><a class="textlink" href="https://www.nhtsa.gov/nhtsa-datasets-and-apis" target="_blank" rel="noopener">NHTSA veri metodolojisi ve API dokümantasyonu ↗</a></p>
 </section>
 \n
+<section class="app-card" id="reliability-analysis" style="margin:42px 0">
+ <div class="app-title-row"><div><h2>Arıza sıklığı ve güvenilirlik analizi</h2><p>Topluluk bildirimlerinden şeffaf özet · Sahte güvenilirlik puanı üretmez</p></div><span class="status">Veri temelli</span></div>
+ <form id="reliabilityForm" class="app-form" style="grid-template-columns:repeat(3,minmax(0,1fr));align-items:end">
+  <label>Marka<input id="reliabilityMake" maxlength="60" required placeholder="Örn. Renault"></label>
+  <label>Model<input id="reliabilityModel" maxlength="80" required placeholder="Örn. Clio"></label>
+  <label>Model yılı<input id="reliabilityYear" type="number" min="1900" max="2100" placeholder="İsteğe bağlı"></label>
+  <button class="btn primary" type="submit">Bildirim analizini çalıştır</button>
+ </form>
+ <p id="reliabilityStatus" class="app-status" aria-live="polite">Yalnızca CARPULSE'ta görüntülenmesine izin verilen sürücü bildirimleri sayılır. Kayıt yoksa puan veya sıralama gösterilmez.</p>
+ <div id="reliabilityResults"></div>
+ <p class="app-muted">Yöntem: Bildirim sayısı, bileşen dağılımı ve bildirim anındaki kilometre ayrı ayrı gösterilir. Araç parkı / satış adedi paydası bulunmadığından bunlar arıza oranı değildir; ülkeler veya modeller arasında doğrudan güvenilirlik karşılaştırması yapılamaz.</p>
+</section>
 <section class="app-card" id="issue-library" style="margin:42px 0">
  <div class="app-title-row"><div><h2>Kronik arıza ve teknik bülten kütüphanesi</h2><p>Kaynağı izlenebilir kayıtlar · Şikâyet, teknik bülten, resmî inceleme ve geri çağırma ayrı sınıflandırılır</p></div><span class="status">Kanıt odaklı</span></div>
  <form id="evidenceForm" class="app-form" style="grid-template-columns:repeat(3,minmax(0,1fr));align-items:end">
@@ -709,6 +721,29 @@ try{const q=new URLSearchParams({make:$("tsbMake").value.trim(),model:$("tsbMode
 o.innerHTML=d.records.length?d.records.map(x=>'<article class="report-card"><div class="report-meta">NHTSA teknik servis bülteni · '+esc(x.date||"Tarih belirtilmemiş")+' · '+esc(x.reference||"Referans yok")+'</div><h3>'+esc(x.make)+' '+esc(x.model)+' · '+esc(x.year)+'</h3><p><b>Bileşen:</b> '+esc(x.component)+'</p><p>'+esc(x.summary)+'</p></article>').join(""):'<article class="report-card"><h3>Eşleşen bülten bulunamadı</h3><p>Bu sonuç araçta sorun olmadığı anlamına gelmez. NHTSA veri kümesi tüm üretici bültenlerini kapsamaz.</p></article>';
 o.insertAdjacentHTML("beforeend",'<p class="app-muted">'+esc(d.note)+' <a class="textlink" href="'+esc(d.sourceUrl)+'" target="_blank" rel="noopener">Kaynak veri kümesi ↗</a></p>');s.textContent="Sorgu tamamlandı · "+d.count+" bülten kaydı.";
 }catch(err){s.textContent="Bülten verisi alınamadı: "+err.message}finally{b.disabled=false}});
+})();
+</script>
+<script>
+(()=> {
+ const form=document.getElementById("reliabilityForm");if(!form)return;
+ const $=id=>document.getElementById(id),esc=v=>String(v??"—").replace(/[&<>"']/g,ch=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]));
+ form.addEventListener("submit",async e=>{
+  e.preventDefault();const make=$("reliabilityMake").value.trim(),model=$("reliabilityModel").value.trim(),year=$("reliabilityYear").value;
+  const status=$("reliabilityStatus"),out=$("reliabilityResults"),button=form.querySelector("button");button.disabled=true;status.textContent="Topluluk bildirimleri analiz ediliyor...";out.innerHTML="";
+  try{
+   let query=window.carpulseSupabase.from("problem_reports").select("id,category,severity,mileage_km,created_at,vehicle_variants!inner(year_from,year_to,engine_name,vehicle_models!inner(name,brands!inner(name)))").ilike("vehicle_variants.vehicle_models.brands.name","%"+make+"%").ilike("vehicle_variants.vehicle_models.name","%"+model+"%").limit(1000);
+   const {data,error}=await query;if(error)throw error;
+   const rows=(data||[]).filter(r=>!year||((r.vehicle_variants?.year_from==null||Number(r.vehicle_variants.year_from)<=Number(year))&&(r.vehicle_variants?.year_to==null||Number(r.vehicle_variants.year_to)>=Number(year))));
+   if(!rows.length){out.innerHTML='<article class="report-card"><h3>Yeterli topluluk verisi yok</h3><p>Bu arama için görüntülenebilir sürücü bildirimi bulunamadı. Bu, aracın sorunsuz veya güvenilir olduğu anlamına gelmez.</p></article>';status.textContent="Analiz tamamlandı · 0 bildirim.";return;}
+   const categories={},severities={},miles=rows.map(r=>Number(r.mileage_km)).filter(n=>Number.isFinite(n)&&n>0).sort((a,b)=>a-b);
+   rows.forEach(r=>{const k=r.category||"Belirtilmemiş";categories[k]=(categories[k]||0)+1;const s=r.severity||"Belirtilmemiş";severities[s]=(severities[s]||0)+1;});
+   const list=obj=>Object.entries(obj).sort((a,b)=>b[1]-a[1]).map(([k,v])=>'<article class="issue"><div><h4>'+esc(k)+'</h4><p>'+v+' bildirim</p></div></article>').join("");
+   const median=miles.length?(miles.length%2?miles[(miles.length-1)/2]:Math.round((miles[miles.length/2-1]+miles[miles.length/2])/2)):null;
+   out.innerHTML='<div class="stats" style="margin:18px 0"><div class="stat"><strong>'+rows.length+'</strong><small>görüntülenebilir bildirim</small></div><div class="stat"><strong>'+(miles.length?median.toLocaleString("tr-TR")+" km":"—")+'</strong><small>medyan bildirim kilometresi</small></div><div class="stat"><strong>'+Object.keys(categories).length+'</strong><small>bildirilen kategori</small></div></div><h3>Bileşen / sorun kategorileri</h3><div class="list">'+list(categories)+'</div><h3>Bildirim şiddeti</h3><div class="list">'+list(severities)+'</div><p class="app-muted">Bu özet yalnızca CARPULSE topluluk bildirimleridir; doğrulanmış arıza, araç başına arıza oranı veya güvenilirlik puanı değildir. Aynı olayın birden fazla bildirilmiş olması mümkündür.</p>';
+   status.textContent="Analiz tamamlandı · "+rows.length+" bildirim · "+make+" "+model+(year?" "+year:"")+".";
+  }catch(err){status.textContent="Analiz yapılamadı: "+(err.message||"Bilinmeyen hata");}
+  finally{button.disabled=false;}
+ });
 })();
 </script>
 </body></html>
