@@ -725,7 +725,35 @@ document.querySelectorAll(".tag").forEach(t=>t.addEventListener("click",()=>{doc
  });
 })();
 </script>\n<script>
-(()=>{const f=document.getElementById("safetyForm");if(!f)return;const esc=s=>String(s??"—").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));f.addEventListener("submit",async e=>{e.preventDefault();const b=f.querySelector("button"),s=document.getElementById("safetyStatus"),o=document.getElementById("safetyResults");b.disabled=true;s.textContent="NHTSA test verileri getiriliyor...";o.innerHTML="";try{const q=new URLSearchParams({make:document.getElementById("safetyMake").value.trim(),model:document.getElementById("safetyModel").value.trim(),year:document.getElementById("safetyYear").value});const r=await fetch("https://flzwunfqbxjpovenufsw.supabase.co/functions/v1/nhtsa-safety-ratings?"+q,{headers:{apikey:"sb_publishable_zHd85e86rKD7I2Kj0L9EaQ_6o0PtIpy"}}),d=await r.json();if(!r.ok)throw new Error(d.error||"Sorgu başarısız");o.innerHTML=d.variants.length?d.variants.map(v=>'<article class="report-card"><h3>'+esc(v.description||[v.make,v.model,v.modelYear].join(" "))+'</h3><div class="stats"><div class="stat"><strong>'+esc(v.overall)+'/5</strong><small>Genel</small></div><div class="stat"><strong>'+esc(v.front)+'/5</strong><small>Ön çarpışma</small></div><div class="stat"><strong>'+esc(v.side)+'/5</strong><small>Yan çarpışma</small></div><div class="stat"><strong>'+esc(v.rollover)+'/5</strong><small>Devrilme</small></div></div><p>Şikâyet: '+esc(v.complaints)+' · Geri çağırma: '+esc(v.recalls)+' · İnceleme: '+esc(v.investigations)+'</p></article>').join(""):'<p class="app-muted">Bu model/yıl için test edilmiş varyant kaydı bulunamadı.</p>';s.textContent="Sorgu tamamlandı · "+d.make+" "+d.model+" "+d.year+" · NHTSA NCAP";o.insertAdjacentHTML("beforeend",'<p class="app-muted">'+esc(d.note)+'</p>')}catch(err){s.textContent="Veri alınamadı: "+err.message}finally{b.disabled=false}})})();
+(()=>{
+ const f=document.getElementById("safetyForm");if(!f)return;
+ const esc=s=>String(s??"—").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+ const rating=value=>value==null||value===""||value==="Not Rated"?"Puan yok":esc(value)+"/5";
+ const metric=(label,value)=>'<div class="safety-detail-metric"><small>'+label+'</small><strong>'+rating(value)+'</strong></div>';
+ const display=value=>value==null||value===""?"Veri yok":esc(value);
+ const form=f, status=document.getElementById("safetyStatus"), out=document.getElementById("safetyResults");
+ form.addEventListener("submit",async e=>{
+  e.preventDefault();const button=form.querySelector("button");button.disabled=true;status.textContent="NHTSA test verileri getiriliyor...";out.innerHTML="";
+  try{
+   const q=new URLSearchParams({make:document.getElementById("safetyMake").value.trim(),model:document.getElementById("safetyModel").value.trim(),year:document.getElementById("safetyYear").value});
+   const response=await fetch("https://flzwunfqbxjpovenufsw.supabase.co/functions/v1/nhtsa-safety-ratings?"+q,{headers:{apikey:"sb_publishable_zHd85e86rKD7I2Kj0L9EaQ_6o0PtIpy"}});
+   const data=await response.json();if(!response.ok)throw new Error(data.error||"Sorgu başarısız");
+   out.innerHTML=data.variants.length?data.variants.map((v,i)=>{
+    const id="safety-detail-"+i;
+    return '<article class="report-card safety-variant-card"><h3>'+esc(v.description||[v.make,v.model,v.modelYear].join(" "))+'</h3><div class="stats safety-summary">'+metric("Genel",v.overall)+metric("Ön çarpışma",v.front)+metric("Yan çarpışma",v.side)+metric("Devrilme",v.rollover)+'</div><p>Şikâyet: '+display(v.complaints)+' · Geri çağırma: '+display(v.recalls)+' · İnceleme: '+display(v.investigations)+'</p><button type="button" class="btn safety-detail-toggle" aria-expanded="false" aria-controls="'+id+'">Test ayrıntılarını göster ＋</button><div class="safety-detail-panel" id="'+id+'" hidden><h4>Çarpışma testi ayrıntıları</h4><div class="safety-detail-grid">'+metric("Sürücü ön çarpışma",v.frontDriver)+metric("Yolcu ön çarpışma",v.frontPassenger)+metric("Yan bariyer",v.sideDriver)+metric("Yan direk",v.sidePole)+'</div><dl class="safety-meta"><div><dt>Model yılı</dt><dd>'+display(v.modelYear||data.year)+'</dd></div><div><dt>Marka</dt><dd>'+display(v.make||data.make)+'</dd></div><div><dt>Model</dt><dd>'+display(v.model||data.model)+'</dd></div><div><dt>NHTSA araç kimliği</dt><dd>'+display(v.vehicleId)+'</dd></div></dl><p class="app-muted">Yalnızca NHTSA tarafından test edilmiş bu varyantın sonuçlarıdır. “Puan yok”, sıfır yıldız anlamına gelmez.</p><a class="textlink" href="https://www.nhtsa.gov/ratings" target="_blank" rel="noopener">NHTSA resmî test kaynağını aç ↗</a></div></article>';
+   }).join(""):'<p class="app-muted">Bu model/yıl için test edilmiş varyant kaydı bulunamadı.</p>';
+   status.textContent="Sorgu tamamlandı · "+data.make+" "+data.model+" "+data.year+" · NHTSA NCAP";
+   out.insertAdjacentHTML("beforeend",'<p class="app-muted">'+esc(data.note)+'</p>');
+  }catch(error){status.textContent="Veri alınamadı: "+error.message;out.innerHTML="";}
+  finally{button.disabled=false;}
+ });
+ out.addEventListener("click",event=>{
+  const button=event.target.closest(".safety-detail-toggle");if(!button)return;
+  const panel=document.getElementById(button.getAttribute("aria-controls"));if(!panel)return;
+  const opening=panel.hidden;panel.hidden=!opening;button.setAttribute("aria-expanded",String(opening));
+  button.textContent=opening?"Test ayrıntılarını gizle −":"Test ayrıntılarını göster ＋";
+ });
+})();
 </script>
 <script>
 (()=> {
@@ -1067,4 +1095,19 @@ o.insertAdjacentHTML("beforeend",'<p class="app-muted">'+esc(d.note)+' <a class=
  init();
 })();
 </script>
+<style>
+.safety-variant-card{min-width:0}
+.safety-detail-toggle{margin-top:8px;min-height:46px;width:100%;text-align:center}
+.safety-detail-panel{margin-top:16px;padding-top:16px;border-top:1px solid #444}
+.safety-detail-panel h4{margin:0 0 12px}
+.safety-detail-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.safety-detail-metric{min-width:0;padding:12px;border:1px solid #444;border-radius:10px;background:#191919}
+.safety-detail-metric small{display:block;color:#bbb;font-size:12px;line-height:1.4}
+.safety-detail-metric strong{display:block;font-size:20px;margin-top:5px}
+.safety-meta{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:14px 0}
+.safety-meta div{min-width:0;padding:10px;background:#191919;border-radius:8px}
+.safety-meta dt{font-size:11px;color:#bbb}.safety-meta dd{margin:3px 0 0;overflow-wrap:anywhere}
+.safety-summary .stat{min-width:0;flex:1}
+@media(max-width:480px){.safety-summary{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}.safety-detail-grid,.safety-meta{grid-template-columns:1fr}}
+</style>
 </body></html>
