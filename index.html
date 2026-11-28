@@ -417,7 +417,7 @@ document.querySelectorAll(".tag").forEach(t=>t.addEventListener("click",()=>{doc
  let currentUser=null, brands=[], models=[], variants=[], selectedVariant=null;
  const client=window.carpulseSupabase;
  if(!client)return;
- function authGate(){document.querySelectorAll("#communityApp input,#communityApp textarea,#communityApp select,#communityApp button").forEach(el=>{el.disabled=!currentUser && el.id!=="refreshReports";});if(!currentUser)status("feedStatus","Paylaşım yapmak ve profilini düzenlemek için önce giriş yap.");}
+ function authGate(){document.querySelectorAll("#communityApp input,#communityApp textarea,#communityApp select,#communityApp button").forEach(el=>{if(el.closest("#vehicleForm")){el.disabled=false;return;}el.disabled=!currentUser && el.id!=="refreshReports";});if(!currentUser)status("feedStatus","Paylaşım yapmak ve profilini düzenlemek için önce giriş yap.");}
  async function loadCatalog(){
   try{
    const {data,error}=await client.from("brands").select("id,name").order("name");
