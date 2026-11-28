@@ -146,7 +146,7 @@ document.getElementById("share").addEventListener("click",share);document.getEle
     try {
       if(authMode==="signup") {
         const display_name=$("displayName").value.trim();
-        const {data,error}=await client.auth.signUp({email,password,options:{data:{display_name}}});
+        const {data,error}=await client.auth.signUp({email,password,options:{data:{display_name},emailRedirectTo:"https://carpulse-mu.vercel.app/"}});
         if(error) throw error;
         if(data.session) message(lang==="tr"?"Hesabın oluşturuldu. Hoş geldin!":"Account created. Welcome!");
         else message(lang==="tr"?"Kayıt başarılı. E-postana gelen doğrulama bağlantısına tıkla.":"Sign-up successful. Check your email for the confirmation link.");
