@@ -71,16 +71,16 @@ insert into public.vehicle_variants
    fuel_economy_combined_l100, source_id, source_record_key, verification_status)
 select
   src.model_id, src.engine_name, src.fuel_type, src.transmission,
-  case when src.year_start_txt ~ '^\\d{4}$' then src.year_start_txt::integer end,
-  case when src.year_end_txt ~ '^\\d{4}$' then src.year_end_txt::integer end,
+  case when src.year_start_txt ~ '^[0-9]{4}$' then src.year_start_txt::integer end,
+  case when src.year_end_txt ~ '^[0-9]{4}$' then src.year_end_txt::integer end,
   src.generation_name, src.body_type, src.drivetrain,
-  case when src.cylinders_txt ~ '^\\d+$' then src.cylinders_txt::integer end,
-  case when src.displacement_txt ~ '^\\d+$' then src.displacement_txt::integer end,
-  case when src.power_txt ~ '^-?\\d+(\\.\\d+)?$' then src.power_txt::numeric end,
-  case when src.torque_txt ~ '^-?\\d+(\\.\\d+)?$' then src.torque_txt::numeric end,
-  case when src.zero_txt ~ '^-?\\d+(\\.\\d+)?$' then src.zero_txt::numeric end,
-  case when src.speed_txt ~ '^\\d+$' then src.speed_txt::integer end,
-  case when src.economy_txt ~ '^-?\\d+(\\.\\d+)?$' then src.economy_txt::numeric end,
+  case when src.cylinders_txt ~ '^[0-9]+$' then src.cylinders_txt::integer end,
+  case when src.displacement_txt ~ '^[0-9]+$' then src.displacement_txt::integer end,
+  case when src.power_txt ~ '^-?[0-9]+([.][0-9]+)?$' then src.power_txt::numeric end,
+  case when src.torque_txt ~ '^-?[0-9]+([.][0-9]+)?$' then src.torque_txt::numeric end,
+  case when src.zero_txt ~ '^-?[0-9]+([.][0-9]+)?$' then src.zero_txt::numeric end,
+  case when src.speed_txt ~ '^[0-9]+$' then src.speed_txt::integer end,
+  case when src.economy_txt ~ '^-?[0-9]+([.][0-9]+)?$' then src.economy_txt::numeric end,
   (select id from public.vehicle_catalog_sources where source_name='vehicle-makes-models v1.0.3' order by created_at desc limit 1),
   concat_ws('|', lower(src.make), lower(src.model), lower(coalesce(src.generation_name,'')), lower(src.engine_name), coalesce(src.year_start_txt,'')),
   'source_listed'
@@ -90,7 +90,7 @@ where not exists (
   where v.model_id=src.model_id
     and lower(trim(v.engine_name))=lower(trim(src.engine_name))
     and coalesce(lower(trim(v.generation_name)),'')=coalesce(lower(trim(src.generation_name)),'')
-    and coalesce(v.year_from,-1)=coalesce(case when src.year_start_txt ~ '^\\d{4}$' then src.year_start_txt::integer end,-1)
+    and coalesce(v.year_from,-1)=coalesce(case when src.year_start_txt ~ '^[0-9]{4}$' then src.year_start_txt::integer end,-1)
 );
 
 commit;
