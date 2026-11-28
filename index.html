@@ -152,6 +152,42 @@ button{letter-spacing:.01em}
     <div class="app-title-row"><div><h2>CARPULSE topluluk merkezi</h2><p>Profilini yönet, aracını seç, sorun ve çözüm deneyimlerini paylaş.</p></div><span class="status">Canlı topluluk</span></div>
     <div class="app-grid">
       <div class="app-card">
+        <h3>Garajım</h3>
+        <p class="app-muted">Kendi araçlarını kaydet ve kilometre bilgilerini takip et.</p>
+        <form class="app-form" id="garageForm">
+          <label>Seçili araç<select id="garageVehicle" required><option value="">Önce katalogdan araç seç</option></select></label>
+          <label>Araca vereceğin isim<input id="garageNickname" maxlength="60" placeholder="Örn. Günlük aracım"></label>
+          <label>Güncel kilometre<input id="garageMileage" type="number" min="0" max="2000000" placeholder="Örn. 85000"></label>
+          <button class="btn primary" type="submit">Garaja ekle</button><div class="app-status" id="garageStatus" role="status"></div>
+        </form>
+        <div id="garageList" class="comment-line">Garajın yükleniyor...</div>
+      </div>
+      <div class="app-card">
+        <h3>CARPULSE AI · Arıza ön analizi</h3>
+        <p class="app-muted">Belirtileri anlat. Olası nedenleri, güvenli kontrolleri ve aciliyet seviyesini incele. Bu çıktı kesin teşhis değildir.</p>
+        <form class="app-form" id="aiForm">
+          <label>Analiz edilecek araç<select id="aiVehicle"><option value="">Araç seçilmedi</option></select></label>
+          <label>Kilometre<input id="aiMileage" type="number" min="0" max="2000000" placeholder="Örn. 85000"></label>
+          <label>Belirtiler<textarea id="aiSymptoms" minlength="10" maxlength="5000" required placeholder="Ses, titreşim, uyarı lambası, ne zaman ortaya çıktığı..."></textarea></label>
+          <label>Hangi koşulda oluyor?<input id="aiConditions" maxlength="1000" placeholder="Soğuk motor, hızlanma, rölanti vb."></label>
+          <button class="btn primary" type="submit">Ön analiz yap</button><div class="app-status" id="aiStatus" role="status"></div>
+        </form>
+        <div id="aiResult" class="comment-line" aria-live="polite"></div>
+      </div>
+    </div>
+    <div class="app-grid">
+      <div class="app-card">
+        <h3>Bildirimlerim</h3><p class="app-muted">Takip, yorum ve faydalı oy bildirimleri.</p>
+        <button class="btn" id="refreshNotifications" type="button">Bildirimleri yenile</button>
+        <div id="notificationList" class="comment-line">Bildirimler yükleniyor...</div>
+      </div>
+      <div class="app-card">
+        <h3>Topluluk etkileşimleri</h3><p class="app-muted">Faydalı bulduğun sorun bildirimlerini işaretle ve paylaşım sahiplerini takip et.</p>
+        <p class="app-muted">Etkileşimler giriş yapmış kullanıcılar için açıktır.</p>
+      </div>
+    </div>
+    <div class="app-grid">
+      <div class="app-card">
         <h3>Profilim</h3>
         <form class="app-form" id="profileForm">
           <label>Görünen ad<input id="profileName" maxlength="60" required placeholder="Adın veya kullanıcı adın"></label>
@@ -414,22 +450,25 @@ document.getElementById("share").addEventListener("click",share);document.getEle
  }
  async function loadFeed(){
   status("feedStatus","Bildirimler yükleniyor...");
-  const {data,error}=await client.from("problem_reports").select("id,title,description,category,mileage_km,severity,status,created_at,vehicle_variants(engine_name,vehicle_models(name,brands(name)))").order("created_at",{ascending:false}).limit(30);
+  const {data,error}=await client.from("problem_reports").select("id,user_id,title,description,category,mileage_km,severity,status,created_at,vehicle_variants(engine_name,vehicle_models(name,brands(name)))").order("created_at",{ascending:false}).limit(30);
   if(error){$("reportFeed").innerHTML='<p class="app-muted">Bildirimler yüklenemedi: '+esc(error.message)+'</p>';status("feedStatus","");return;}
   if(!data?.length){$("reportFeed").innerHTML='<p class="app-muted">Henüz görüntülenebilir sorun bildirimi yok. İlk paylaşımı sen yapabilirsin.</p>';status("feedStatus","");return;}
   const ids=data.map(x=>x.id);
-  const [sol,com]=await Promise.all([
+  const [sol,com,react]=await Promise.all([
    client.from("solutions").select("id,report_id,description,repair_cost,currency,status,created_at").in("report_id",ids).order("created_at"),
-   client.from("report_comments").select("id,report_id,body,created_at").in("report_id",ids).order("created_at")
+   client.from("report_comments").select("id,report_id,body,created_at").in("report_id",ids).order("created_at"),
+   client.from("report_reactions").select("id,report_id,user_id").in("report_id",ids)
   ]);
   $("reportFeed").innerHTML=data.map(r=>{
    const v=r.vehicle_variants, model=v?.vehicle_models, brand=model?.brands;
    const solutions=(sol.data||[]).filter(s=>s.report_id===r.id);
    const comments=(com.data||[]).filter(c=>c.report_id===r.id);
+   const reactions=(react.data||[]).filter(x=>x.report_id===r.id);
+   const reacted=reactions.some(x=>x.user_id===currentUser?.id);
    return '<article class="report-card"><div class="report-meta"><span>'+esc([brand?.name,model?.name,v?.engine_name].filter(Boolean).join(" · ")||"Araç bilgisi")+'</span><span>'+esc(r.category||"")+'</span><span>'+esc(r.mileage_km?Number(r.mileage_km).toLocaleString("tr-TR")+" km":"Kilometre belirtilmedi")+'</span></div><h3>'+esc(r.title)+'</h3><p>'+esc(r.description)+'</p><div class="report-meta"><span>Durum: '+esc(r.status)+'</span><span>Şiddet: '+esc(r.severity||"Belirtilmedi")+'</span></div>'+
    (solutions.length?'<div class="comment-line"><b>Çözümler</b>'+solutions.map(s=>'<p>'+esc(s.description)+(s.repair_cost?' · '+esc(s.repair_cost)+' '+esc(s.currency||"TRY"):"")+'</p>').join("")+'</div>':'')+
    (comments.length?'<div class="comment-line"><b>Yorumlar</b>'+comments.map(c=>'<p>'+esc(c.body)+'</p>').join("")+'</div>':'')+
-   (currentUser?'<div class="report-actions"><form class="app-form solution-form" data-id="'+r.id+'"><label>Çözüm önerisi<textarea name="description" required minlength="5" maxlength="3000" placeholder="Uygulanan işlem ve sonucu"></textarea></label><label>Onarım maliyeti (isteğe bağlı)<input name="repair_cost" type="number" min="0" step="0.01" placeholder="0"></label><button class="btn" type="submit">Çözüm ekle</button></form><form class="app-form comment-form" data-id="'+r.id+'"><label>Yorum<textarea name="body" required minlength="2" maxlength="2000" placeholder="Yorumunu yaz..."></textarea></label><button class="btn" type="submit">Yorum gönder</button></form></div>':'<p class="app-muted">Yorum ve çözüm eklemek için giriş yap.</p>')+'</article>';
+   (currentUser?'<div class="report-meta"><span>'+reactions.length+' faydalı buldu</span><button class="btn reaction-btn" type="button" data-report="'+r.id+'" data-reacted="'+(reacted?'1':'0')+'">'+(reacted?'Faydalı buldun ✓':'Faydalı bul')+'</button><button class="btn follow-btn" type="button" data-user="'+r.user_id+'">Paylaşım sahibini takip et</button></div><div class="report-actions"><form class="app-form solution-form" data-id="'+r.id+'"><label>Çözüm önerisi<textarea name="description" required minlength="5" maxlength="3000" placeholder="Uygulanan işlem ve sonucu"></textarea></label><label>Onarım maliyeti (isteğe bağlı)<input name="repair_cost" type="number" min="0" step="0.01" placeholder="0"></label><button class="btn" type="submit">Çözüm ekle</button></form><form class="app-form comment-form" data-id="'+r.id+'"><label>Yorum<textarea name="body" required minlength="2" maxlength="2000" placeholder="Yorumunu yaz..."></textarea></label><button class="btn" type="submit">Yorum gönder</button></form></div>':'<p class="app-muted">Yorum ve çözüm eklemek için giriş yap.</p>')+'</article>';
   }).join("");
   status("feedStatus",sol.error||com.error?"Bazı etkileşimler yüklenemedi.":"Son "+data.length+" bildirim gösteriliyor.");
  }
@@ -478,14 +517,78 @@ document.getElementById("share").addEventListener("click",share);document.getEle
   await loadFeed();
  });
  $("refreshReports").addEventListener("click",loadFeed);
+ async function loadGarage(){
+  if(!currentUser){$("garageList").textContent="Garajını görmek için giriş yap.";return;}
+  const {data,error}=await client.from("user_vehicles").select("id,nickname,current_mileage_km,is_primary,vehicle_variants(engine_name,vehicle_models(name,brands(name)))").order("created_at",{ascending:false});
+  if(error){$("garageList").textContent="Garaj yüklenemedi: "+error.message;return;}
+  $("garageList").innerHTML=data?.length?data.map(v=>'<p><strong>'+esc(v.nickname||[v.vehicle_variants?.vehicle_models?.brands?.name,v.vehicle_variants?.vehicle_models?.name,v.vehicle_variants?.engine_name].filter(Boolean).join(" · ")||"Araç")+'</strong> · '+esc(v.current_mileage_km!=null?Number(v.current_mileage_km).toLocaleString("tr-TR")+" km":"Kilometre girilmedi")+' <button class="btn garage-delete" type="button" data-id="'+v.id+'">Kaldır</button></p>').join(""):"Henüz garajına araç eklemedin.";
+ }
+ async function loadNotifications(){
+  if(!currentUser){$("notificationList").textContent="Bildirimleri görmek için giriş yap.";return;}
+  const {data,error}=await client.from("user_notifications").select("id,message,kind,is_read,created_at").order("created_at",{ascending:false}).limit(30);
+  if(error){$("notificationList").textContent="Bildirimler yüklenemedi: "+error.message;return;}
+  $("notificationList").innerHTML=data?.length?data.map(n=>'<p data-notification="'+n.id+'" style="opacity:'+(n.is_read?'.55':'1')+'">'+esc(n.message)+' · '+new Date(n.created_at).toLocaleString("tr-TR")+(n.is_read?'':' <button class="btn notification-read" type="button" data-id="'+n.id+'">Okundu</button>')+'</p>').join(""):"Henüz bildirimin yok.";
+ }
+ $("garageForm").addEventListener("submit",async e=>{
+  e.preventDefault();if(!currentUser){status("garageStatus","Önce giriş yap.",true);return;}
+  const vehicle=$("garageVehicle").value;if(!vehicle){status("garageStatus","Önce katalogdan araç seç.",true);return;}
+  const {error}=await client.from("user_vehicles").insert({user_id:currentUser.id,vehicle_variant_id:vehicle,nickname:$("garageNickname").value.trim()||null,current_mileage_km:$("garageMileage").value?Number($("garageMileage").value):null});
+  if(error){status("garageStatus",error.message,true);return;}
+  $("garageForm").reset();status("garageStatus","Araç garajına eklendi.");await loadGarage();
+ });
+ $("garageList").addEventListener("click",async e=>{
+  const b=e.target.closest(".garage-delete");if(!b)return;
+  const {error}=await client.from("user_vehicles").delete().eq("id",b.dataset.id);
+  if(error){status("garageStatus",error.message,true);return;}await loadGarage();
+ });
+ $("aiForm").addEventListener("submit",async e=>{
+  e.preventDefault();if(!currentUser){status("aiStatus","AI analizi için giriş yapmalısın.",true);return;}
+  const symptoms=$("aiSymptoms").value.trim();if(symptoms.length<10){status("aiStatus","Belirtileri biraz daha ayrıntılı yaz.",true);return;}
+  const button=$("aiForm").querySelector('button[type="submit"]');button.disabled=true;status("aiStatus","Belirtiler analiz ediliyor...");
+  $("aiResult").textContent="";
+  try{
+   const {data,error}=await client.functions.invoke("diagnose",{body:{symptoms,vehicle_variant_id:$("aiVehicle").value||null,mileage_km:$("aiMileage").value?Number($("aiMileage").value):null,conditions:$("aiConditions").value.trim()}});
+   if(error)throw error;if(data?.error)throw new Error(data.error);
+   const x=data.result||{};
+   $("aiResult").innerHTML='<h4>'+esc(x.summary||"Ön analiz tamamlandı")+'</h4><p><strong>Aciliyet:</strong> '+esc(x.urgency||"Belirtilmedi")+'</p><h4>Olası nedenler</h4>'+((x.possible_causes||[]).map(c=>'<p><strong>'+esc(c.cause)+'</strong> · '+esc(c.likelihood)+'<br>'+esc(c.reasoning)+'</p>').join("")||'<p>Yeterli veri yok.</p>')+'<h4>Güvenli kontroller</h4><ul>'+((x.safe_checks||[]).map(t=>'<li>'+esc(t)+'</li>').join(""))+'</ul><h4>Servise başvurulması gereken durumlar</h4><ul>'+((x.professional_help_when||[]).map(t=>'<li>'+esc(t)+'</li>').join(""))+'</ul><p>'+esc(x.disclaimer||"Bu bir ön değerlendirmedir, kesin teşhis değildir.")+'</p>';
+   status("aiStatus","Analiz tamamlandı.");
+  }catch(err){status("aiStatus",err.message||"AI servisine ulaşılamadı.",true);}
+  finally{button.disabled=false;}
+ });
+ $("reportFeed").addEventListener("click",async e=>{
+  const reaction=e.target.closest(".reaction-btn");
+  if(reaction){
+   const id=reaction.dataset.report;
+   const result=reaction.dataset.reacted==="1"
+    ?await client.from("report_reactions").delete().eq("report_id",id).eq("user_id",currentUser.id)
+    :await client.from("report_reactions").insert({report_id:id,user_id:currentUser.id});
+   if(result.error){status("feedStatus",result.error.message,true);return;}await loadFeed();await loadNotifications();return;
+  }
+  const follow=e.target.closest(".follow-btn");
+  if(follow){
+   if(follow.dataset.user===currentUser.id){status("feedStatus","Kendini takip edemezsin.",true);return;}
+   const {error}=await client.from("user_follows").upsert({follower_id:currentUser.id,followed_id:follow.dataset.user},{onConflict:"follower_id,followed_id",ignoreDuplicates:true});
+   if(error){status("feedStatus",error.message,true);return;}status("feedStatus","Kullanıcı takip edildi.");await loadNotifications();
+  }
+ });
+ $("notificationList").addEventListener("click",async e=>{
+  const b=e.target.closest(".notification-read");if(!b)return;
+  const {error}=await client.from("user_notifications").update({is_read:true}).eq("id",b.dataset.id);
+  if(error){$("notificationList").textContent=error.message;return;}await loadNotifications();
+ });
+ $("refreshNotifications").addEventListener("click",loadNotifications);
+ $("reportVehicle").addEventListener("change",()=>{
+  const opts=$("reportVehicle").innerHTML;$("garageVehicle").innerHTML=opts;$("aiVehicle").innerHTML=opts;
+ });
+
  async function syncUser(user){
   currentUser=user||null;authGate();
   if(currentUser){await loadProfile();}else{$("profileName").value="";$("profileBio").value="";}
-  await loadFeed();
+  await loadFeed();await loadGarage();await loadNotifications();
  }
  client.auth.getSession().then(({data})=>syncUser(data.session?.user||null));
  client.auth.onAuthStateChange((_event,session)=>{syncUser(session?.user||null);});
- loadCatalog().then(()=>loadFeed());
+ loadCatalog().then(()=>{loadFeed();$("garageVehicle").innerHTML=$("reportVehicle").innerHTML;$("aiVehicle").innerHTML=$("reportVehicle").innerHTML;});
 })();
 </script>
 
