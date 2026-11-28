@@ -27,7 +27,12 @@ footer{border-top:1px solid var(--line);padding:25px 0;color:#8495aa;font-size:1
 .auth-section{margin:48px 0 0}.auth-panel{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:24px;max-width:680px;margin:auto}.auth-panel h2{margin:0 0 8px}.auth-panel>p{color:var(--muted);font-size:13px;margin:0 0 18px}.auth-tabs{display:flex;gap:8px;margin-bottom:16px}.auth-tabs button{flex:1}.auth-form{display:grid;gap:11px}.auth-form input{width:100%;background:#0b1420;border:1px solid var(--line);border-radius:9px;padding:13px;color:var(--text);outline:none}.auth-form input:focus{border-color:var(--orange)}.auth-message{font-size:13px;color:#ffd4a9;min-height:18px;margin-top:12px}.auth-user{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap}.auth-user strong{display:block}.auth-user small{color:var(--muted)}.auth-hidden{display:none!important}
 
 
-.community-app{margin:48px 0}.app-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}.app-card{background:var(--panel);border:1px solid var(--line);border-radius:15px;padding:20px;margin-bottom:14px}.app-card h3{margin:0 0 14px}.app-form{display:grid;gap:10px}.app-form input,.app-form textarea,.app-form select{width:100%;background:#0b1420;border:1px solid var(--line);border-radius:9px;padding:12px;color:var(--text);font:inherit}.app-form textarea{min-height:90px;resize:vertical}.app-form label{font-size:12px;color:var(--muted);display:grid;gap:6px}.app-form button{justify-self:start}.app-muted{color:var(--muted);font-size:12px}.app-status{font-size:13px;color:#ffd4a9;min-height:18px}.report-card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:17px;margin-bottom:12px}.report-card h3{margin:5px 0 8px;font-size:17px}.report-meta{font-size:11px;color:var(--muted);display:flex;gap:12px;flex-wrap:wrap}.report-actions{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}.report-actions form{border-top:1px solid var(--line);padding-top:12px}.comment-line{font-size:12px;color:#c5d2df;padding:8px 0;border-top:1px solid #26364a}.app-hidden{display:none!important}.app-title-row{display:flex;justify-content:space-between;align-items:end;gap:12px;margin-bottom:18px}.app-title-row h2{margin:0}.app-title-row p{margin:5px 0 0;color:var(--muted);font-size:13px}
+.community-app{margin:48px 0}.app-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}.app-card{background:var(--panel);border:1px solid var(--line);border-radius:15px;padding:20px;margin-bottom:14px}.app-card h3{margin:0 0 14px}.app-form{display:grid;gap:10px}.app-form input,.app-form textarea,.app-form select{width:100%;background:#0b1420;border:1px solid var(--line);border-radius:9px;padding:12px;color:var(--text);font:inherit}.app-form textarea{min-height:90px;resize:vertical}.app-form label{font-size:12px;color:var(--muted);display:grid;gap:6px}.app-form button{justify-self:start}.app-muted{color:var(--muted);font-size:12px}
+.catalog-details{background:#0b1420;border:1px solid var(--line);border-radius:10px;padding:12px;line-height:1.7;min-height:42px}
+.catalog-details strong{color:var(--text)}.catalog-results{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:16px}
+.catalog-result{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px}
+.catalog-result h3{font-size:15px;margin:5px 0}.catalog-result p{font-size:12px;color:var(--muted);margin:4px 0}
+@media(max-width:540px){.catalog-results{grid-template-columns:1fr}}.app-status{font-size:13px;color:#ffd4a9;min-height:18px}.report-card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:17px;margin-bottom:12px}.report-card h3{margin:5px 0 8px;font-size:17px}.report-meta{font-size:11px;color:var(--muted);display:flex;gap:12px;flex-wrap:wrap}.report-actions{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}.report-actions form{border-top:1px solid var(--line);padding-top:12px}.comment-line{font-size:12px;color:#c5d2df;padding:8px 0;border-top:1px solid #26364a}.app-hidden{display:none!important}.app-title-row{display:flex;justify-content:space-between;align-items:end;gap:12px;margin-bottom:18px}.app-title-row h2{margin:0}.app-title-row p{margin:5px 0 0;color:var(--muted);font-size:13px}
 @media(max-width:800px){.app-grid{grid-template-columns:1fr}.report-actions{grid-template-columns:1fr}}
 
 </style>
@@ -113,7 +118,8 @@ footer{border-top:1px solid var(--line);padding:25px 0;color:#8495aa;font-size:1
         <form class="app-form" id="vehicleForm">
           <label>Marka<select id="brandSelect" required><option value="">Marka seç</option></select></label>
           <label>Model<select id="modelSelect" required disabled><option value="">Önce marka seç</option></select></label>
-          <label>Motor / versiyon<select id="variantSelect" required disabled><option value="">Önce model seç</option></select></label>
+          <label>Jenerasyon / motor / versiyon<select id="variantSelect" required disabled><option value="">Önce model seç</option></select></label>
+          <div id="variantDetails" class="catalog-details app-muted">Motor seçildiğinde teknik özellikler burada görünecek.</div>
           <button class="btn" type="button" id="useVehicle">Seçili aracı kullan</button>
           <div class="app-status" id="vehicleStatus" role="status"></div>
         </form>
@@ -158,7 +164,7 @@ en:{authTitle:"Your CARPULSE account",authIntro:"Sign in or create an account to
 let lang="tr";
 function setLang(l){lang=l;document.documentElement.lang=l;document.querySelectorAll("[data-i]").forEach(el=>{const k=el.dataset.i;if(copy[l][k])el.innerHTML=copy[l][k]});document.querySelectorAll("[data-ph]").forEach(el=>el.placeholder=copy[l][el.dataset.ph]);document.getElementById("lang").textContent=l==="tr"?"EN":"TR"}
 document.getElementById("lang").addEventListener("click",()=>setLang(lang==="tr"?"en":"tr"));
-document.getElementById("searchForm").addEventListener("submit",e=>{e.preventDefault();const q=document.getElementById("query").value.trim();if(!q)return;const n=document.getElementById("notice");n.style.display="block";n.textContent=copy[lang].noResult.replace("{q}",q)});
+document.getElementById("searchForm").addEventListener("submit",e=>{e.preventDefault();const q=document.getElementById("query").value.trim();if(!q)return;if(window.carpulseSearchCatalog){window.carpulseSearchCatalog(q);return;}const n=document.getElementById("notice");n.style.display="block";n.textContent=copy[lang].noResult.replace("{q}",q)});
 document.querySelectorAll(".tag").forEach(t=>t.addEventListener("click",()=>{document.getElementById("query").value=t.textContent;document.getElementById("searchForm").requestSubmit()}));
 function share(){alert(copy[lang].shareAlert)}
 document.getElementById("share").addEventListener("click",share);document.getElementById("share2").addEventListener("click",share);
@@ -234,18 +240,78 @@ document.getElementById("share").addEventListener("click",share);document.getEle
  const client=window.carpulseSupabase;
  if(!client)return;
  function authGate(){document.querySelectorAll("#communityApp input,#communityApp textarea,#communityApp select,#communityApp button").forEach(el=>{el.disabled=!currentUser && el.id!=="refreshReports";});if(!currentUser)status("feedStatus","Paylaşım yapmak ve profilini düzenlemek için önce giriş yap.");}
- async function loadCatalog(){
-  const [b,m,v]=await Promise.all([
-   client.from("brands").select("id,name").order("name"),
-   client.from("vehicle_models").select("id,brand_id,name").order("name"),
-   client.from("vehicle_variants").select("id,model_id,engine_name,fuel_type,transmission,year_from,year_to").order("engine_name")
-  ]);
-  if(b.error||m.error||v.error){status("vehicleStatus",(b.error||m.error||v.error).message,true);return;}
-  brands=b.data||[];models=m.data||[];variants=v.data||[];
-  $("brandSelect").innerHTML='<option value="">Marka seç</option>'+brands.map(x=>'<option value="'+x.id+'">'+esc(x.name)+'</option>').join("");
+ async function loadAllRows(table, columns, orderColumn){
+  const pageSize=1000, all=[];
+  for(let from=0; ; from+=pageSize){
+   const {data,error}=await client.from(table).select(columns).order(orderColumn).range(from,from+pageSize-1);
+   if(error)throw error;
+   all.push(...(data||[]));
+   if(!data||data.length<pageSize)break;
+  }
+  return all;
  }
+ async function loadCatalog(){
+  try{
+   const [b,m,v]=await Promise.all([
+    client.from("brands").select("id,name").order("name"),
+    loadAllRows("vehicle_models","id,brand_id,name","name"),
+    loadAllRows("vehicle_variants","id,model_id,engine_name,fuel_type,transmission,year_from,year_to,generation_name,body_type,displacement_cc,cylinders,power_hp,power_kw,torque_nm,drivetrain,zero_to_100_s,top_speed_kmh,fuel_economy_combined_l100","engine_name")
+   ]);
+   if(b.error)throw b.error;
+   brands=b.data||[];models=m||[];variants=v||[];
+   $("brandSelect").innerHTML='<option value="">Marka seç</option>'+brands.map(x=>'<option value="'+x.id+'">'+esc(x.name)+'</option>').join("");
+   const countNote=document.querySelector("#vehicles .sectionhead p");
+   if(countNote)countNote.textContent=brands.length+" marka · "+models.length+" model · "+variants.length+" motor/versiyon";
+   renderCatalogCards(variants.slice(0,8));
+  }catch(err){status("vehicleStatus","Katalog yüklenemedi: "+(err.message||err),true);}
+ }
+ function variantLabel(v){
+  return [v.generation_name,v.engine_name,v.fuel_type,v.transmission,v.year_from&&v.year_to?(v.year_from+"–"+v.year_to):(v.year_from||v.year_to||"")].filter(Boolean).join(" · ");
+ }
+ function variantSpecs(v){
+  return [
+   v.body_type,
+   v.displacement_cc?Number(v.displacement_cc).toLocaleString("tr-TR")+" cc":null,
+   v.cylinders?v.cylinders+" silindir":null,
+   v.power_hp?v.power_hp+" hp":null,
+   v.torque_nm?v.torque_nm+" Nm":null,
+   v.drivetrain,
+   v.zero_to_100_s?v.zero_to_100_s+" sn (0–100)":null,
+   v.top_speed_kmh?v.top_speed_kmh+" km/s":null,
+   v.fuel_economy_combined_l100?v.fuel_economy_combined_l100+" L/100 km":null
+  ].filter(Boolean);
+ }
+ function renderVariantDetails(){
+  const v=variants.find(x=>x.id===$("variantSelect").value);
+  $("variantDetails").innerHTML=v?'<strong>'+esc(variantLabel(v))+'</strong><br>'+esc(variantSpecs(v).join(" · ")||"Bu versiyon için ek teknik veri bulunmuyor."):'Motor seçildiğinde teknik özellikler burada görünecek.';
+ }
+ function renderCatalogCards(rows){
+  const grid=$("vehicleGrid");if(!grid)return;
+  const unique=rows.slice(0,6);
+  if(!unique.length)return;
+  grid.innerHTML=unique.map(v=>{
+   const m=models.find(x=>x.id===v.model_id),b=brands.find(x=>x.id===m?.brand_id);
+   return '<article class="card"><div class="cardtop"><span class="make">'+esc(b?.name||"")+'</span><span class="year">'+esc(v.year_from||"")+(v.year_to?"–"+esc(v.year_to):"")+'</span></div><h3>'+esc(m?.name||"")+'</h3><div class="sub">'+esc(variantLabel(v))+'</div><div class="sub" style="margin-top:9px">'+esc(variantSpecs(v).slice(0,4).join(" · ")||"Teknik veri mevcut")+'</div></article>';
+  }).join("");
+ }
+ window.carpulseSearchCatalog=(query)=>{
+  const q=query.toLocaleLowerCase("tr-TR");
+  const found=variants.filter(v=>{
+   const m=models.find(x=>x.id===v.model_id),b=brands.find(x=>x.id===m?.brand_id);
+   return [b?.name,m?.name,variantLabel(v),...variantSpecs(v)].join(" ").toLocaleLowerCase("tr-TR").includes(q);
+  }).slice(0,30);
+  const grid=$("vehicleGrid"),notice=$("notice");
+  notice.style.display="block";
+  notice.textContent=found.length?'"'+query+'" için '+found.length+' eşleşme gösteriliyor.':'"'+query+'" için katalogda eşleşme bulunamadı.';
+  if(!found.length){grid.innerHTML='<p class="app-muted">Arama sonucu bulunamadı.</p>';return;}
+  grid.innerHTML=found.map(v=>{
+   const m=models.find(x=>x.id===v.model_id),b=brands.find(x=>x.id===m?.brand_id);
+   return '<article class="catalog-result"><div class="make">'+esc(b?.name||"")+'</div><h3>'+esc(m?.name||"")+'</h3><p>'+esc(variantLabel(v))+'</p><p>'+esc(variantSpecs(v).join(" · "))+'</p></article>';
+  }).join("");
+ };
  function fillModels(){const id=$("brandSelect").value;const rows=models.filter(x=>x.brand_id===id);$("modelSelect").disabled=!id;$("modelSelect").innerHTML='<option value="">Model seç</option>'+rows.map(x=>'<option value="'+x.id+'">'+esc(x.name)+'</option>').join("");$("variantSelect").disabled=true;$("variantSelect").innerHTML='<option value="">Önce model seç</option>';}
- function fillVariants(){const id=$("modelSelect").value;const rows=variants.filter(x=>x.model_id===id);$("variantSelect").disabled=!id;$("variantSelect").innerHTML='<option value="">Motor / versiyon seç</option>'+rows.map(x=>'<option value="'+x.id+'">'+esc([x.engine_name,x.fuel_type,x.transmission,x.year_from&&x.year_to?(x.year_from+"–"+x.year_to):""].filter(Boolean).join(" · "))+'</option>').join("");}
+ function fillVariants(){const id=$("modelSelect").value;const rows=variants.filter(x=>x.model_id===id);$("variantSelect").disabled=!id;$("variantSelect").innerHTML='<option value="">Motor / versiyon seç</option>'+rows.map(x=>'<option value="'+x.id+'">'+esc(variantLabel(x))+'</option>').join("");$("variantDetails").textContent="Motor seçildiğinde teknik özellikler burada görünecek.";}
+ $("variantSelect").addEventListener("change",renderVariantDetails);
  async function loadProfile(){
   if(!currentUser)return;
   const {data,error}=await client.from("profiles").select("display_name,bio").eq("id",currentUser.id).maybeSingle();
@@ -280,7 +346,7 @@ document.getElementById("share").addEventListener("click",share);document.getEle
   const id=$("variantSelect").value;selectedVariant=variants.find(v=>v.id===id)||null;
   if(!selectedVariant){status("vehicleStatus","Önce motor / versiyon seç.",true);return;}
   const model=models.find(m=>m.id===selectedVariant.model_id),brand=brands.find(b=>b.id===model?.brand_id);
-  const label=[brand?.name,model?.name,selectedVariant.engine_name].filter(Boolean).join(" · ");
+  const label=[brand?.name,model?.name,variantLabel(selectedVariant)].filter(Boolean).join(" · ");
   $("reportVehicle").innerHTML='<option value="'+selectedVariant.id+'">'+esc(label)+'</option>';
   status("vehicleStatus","Seçildi: "+label);
  });
