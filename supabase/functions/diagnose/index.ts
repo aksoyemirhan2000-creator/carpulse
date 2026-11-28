@@ -98,7 +98,7 @@ Deno.serve(async (req) => {
       .update({ result: parsed, status: "completed" }).eq("id", record.id).eq("user_id", user.id);
     if (updateError) throw new Error("Could not save diagnosis result");
     return json({ id: record.id, result: parsed });
-  } catch {
+  } catch (error) {
     await admin.from("ai_diagnoses").update({ status: "failed" }).eq("id", record.id).eq("user_id", user.id);
     return json({ error: "AI analysis failed. Please try again later.", id: record.id }, 502);
   }
