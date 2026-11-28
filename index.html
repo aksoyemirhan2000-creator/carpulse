@@ -285,9 +285,18 @@ document.getElementById("share").addEventListener("click",share);document.getEle
   status("vehicleStatus","Seçildi: "+label);
  });
  $("profileForm").addEventListener("submit",async e=>{
-  e.preventDefault();if(!currentUser)return;
-  const {error}=await client.from("profiles").update({display_name:$("profileName").value.trim(),bio:$("profileBio").value.trim()}).eq("id",currentUser.id);
-  status("profileStatus",error?error.message:"Profilin kaydedildi.",!!error);
+  e.preventDefault();if(!currentUser){status("profileStatus","Önce giriş yapmalısın.",true);return;}
+  const button=$("profileForm").querySelector('button[type="submit"]');
+  button.disabled=true;
+  status("profileStatus","Profil kaydediliyor...");
+  try{
+   const payload={display_name:$("profileName").value.trim(),bio:$("profileBio").value.trim()};
+   const {data,error}=await client.from("profiles").update(payload).eq("id",currentUser.id).select("id").maybeSingle();
+   if(error)throw error;
+   if(!data){throw new Error("Bu kullanıcı için profiles kaydı bulunamadı. Profil oluşturma tetikleyicisini ve RLS INSERT politikasını kontrol etmeliyiz.");}
+   status("profileStatus","Profilin kaydedildi.");
+  }catch(err){status("profileStatus",err.message||"Profil kaydedilemedi.",true);}
+  finally{button.disabled=false;}
  });
  $("reportForm").addEventListener("submit",async e=>{
   e.preventDefault();if(!currentUser)return;
