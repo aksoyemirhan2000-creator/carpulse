@@ -19,7 +19,18 @@ Deno.serve(async (req) => {
   const supabaseUrl = Deno.env.get("SUPABASE_URL");
   const anonKey = Deno.env.get("SUPABASE_ANON_KEY");
   const openaiKey = Deno.env.get("OPENAI_API_KEY");
-  if (!supabaseUrl || !anonKey || !openaiKey) return json({ error: "Server configuration is incomplete" }, 503);
+  const serviceRoleKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")
+    ?? (() => {
+      try {
+        const keys = JSON.parse(Deno.env.get("SUPABASE_SECRET_KEYS") ?? "{}");
+        return keys.default ?? null;
+      } catch {
+        return null;
+      }
+    })();
+  if (!supabaseUrl || !anonKey || !openaiKey || !serviceRoleKey) {
+    return json({ error: "Server configuration is incomplete" }, 503);
+  }
 
   const supabase = createClient(supabaseUrl, anonKey, {
     global: { headers: { Authorization: authHeader } },
@@ -35,6 +46,10 @@ Deno.serve(async (req) => {
   const mileage = body.mileage_km == null ? null : Number(body.mileage_km);
   if (mileage !== null && (!Number.isInteger(mileage) || mileage < 0 || mileage > 2000000)) return json({ error: "Mileage must be an integer between 0 and 2000000" }, 400);
   const conditions = String(body.conditions ?? "").trim().slice(0, 1000);
+
+  const admin = createClient(supabaseUrl, serviceRoleKey, {
+    auth: { persistSession: false, autoRefreshToken: false },
+  });
 
   const { data: record, error: insertError } = await supabase.from("ai_diagnoses").insert({
     user_id: user.id,
@@ -71,12 +86,12 @@ Deno.serve(async (req) => {
     const output = (result.output ?? []).flatMap((item: any) => item.content ?? [])
       .filter((item: any) => item.type === "output_text").map((item: any) => item.text).join("");
     const parsed = JSON.parse(output);
-    const { error: updateError } = await supabase.from("ai_diagnoses")
+    const { error: updateError } = await admin.from("ai_diagnoses")
       .update({ result: parsed, status: "completed" }).eq("id", record.id).eq("user_id", user.id);
     if (updateError) throw new Error("Could not save diagnosis result");
     return json({ id: record.id, result: parsed });
   } catch {
-    await supabase.from("ai_diagnoses").update({ status: "failed" }).eq("id", record.id).eq("user_id", user.id);
+    await admin.from("ai_diagnoses").update({ status: "failed" }).eq("id", record.id).eq("user_id", user.id);
     return json({ error: "AI analysis failed. Please try again later.", id: record.id }, 502);
   }
 });
