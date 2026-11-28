@@ -345,8 +345,7 @@ function setLang(l){lang=l;document.documentElement.lang=l;document.querySelecto
 document.getElementById("lang").addEventListener("click",()=>setLang(lang==="tr"?"en":"tr"));
 document.getElementById("searchForm").addEventListener("submit",e=>{e.preventDefault();const q=document.getElementById("query").value.trim();if(!q)return;if(window.carpulseSearchCatalog){window.carpulseSearchCatalog(q);return;}const n=document.getElementById("notice");n.style.display="block";n.textContent=copy[lang].noResult.replace("{q}",q)});
 document.querySelectorAll(".tag").forEach(t=>t.addEventListener("click",()=>{document.getElementById("query").value=t.textContent;document.getElementById("searchForm").requestSubmit()}));
-function share(){alert(copy[lang].shareAlert)}
-document.getElementById("share").addEventListener("click",share);document.getElementById("share2").addEventListener("click",share);
+// Share buttons are wired to the community tab by the navigation controller below.
 </script>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
@@ -841,9 +840,34 @@ o.insertAdjacentHTML("beforeend",'<p class="app-muted">'+esc(d.note)+' <a class=
       tabs.scrollIntoView({behavior:"smooth", block:"start"});
     });
   });
+
+  // Reveal the tab containing an internal-link target before scrolling to it.
+  document.querySelectorAll('a[href^="#"]').forEach(link => {
+    if (link.classList.contains("brand")) return;
+    link.addEventListener("click", event => {
+      const id = decodeURIComponent(link.getAttribute("href").slice(1));
+      if (!id) return;
+      const target = document.getElementById(id);
+      if (!target) return;
+      const panel = target.closest(".tab-panel");
+      if (panel) {
+        event.preventDefault();
+        activate(panel.id.replace("panel-", ""), true);
+        requestAnimationFrame(() => target.scrollIntoView({behavior:"smooth", block:"start"}));
+      }
+    });
+  });
+
   document.getElementById("searchForm")?.addEventListener("submit", () => activate("catalog"));
-  document.getElementById("share")?.addEventListener("click", () => activate("community"));
-  document.getElementById("share2")?.addEventListener("click", () => activate("community"));
+  const openCommunity = () => {
+    activate("community", true);
+    requestAnimationFrame(() => {
+      const target = document.getElementById("reportForm") || document.getElementById("communityApp");
+      target?.scrollIntoView({behavior:"smooth", block:"center"});
+    });
+  };
+  document.getElementById("share")?.addEventListener("click", openCommunity);
+  document.getElementById("share2")?.addEventListener("click", openCommunity);
 })();
 </script>
 
