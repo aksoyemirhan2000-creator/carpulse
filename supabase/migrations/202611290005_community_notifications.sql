@@ -55,7 +55,9 @@ drop trigger if exists carpulse_solution_notification on public.solutions;
 create trigger carpulse_solution_notification after insert on public.solutions
 for each row execute function public.carpulse_notify_solution();
 
-grant execute on function public.carpulse_notify_follow() to authenticated;
-grant execute on function public.carpulse_notify_reaction() to authenticated;
-grant execute on function public.carpulse_notify_comment() to authenticated;
-grant execute on function public.carpulse_notify_solution() to authenticated;
+
+-- Trigger functions are not callable directly by application roles.
+revoke all on function public.carpulse_notify_follow() from public, anon, authenticated;
+revoke all on function public.carpulse_notify_reaction() from public, anon, authenticated;
+revoke all on function public.carpulse_notify_comment() from public, anon, authenticated;
+revoke all on function public.carpulse_notify_solution() from public, anon, authenticated;
