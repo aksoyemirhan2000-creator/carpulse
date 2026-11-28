@@ -258,7 +258,26 @@ button{letter-spacing:.01em}
  <p class="app-muted">Önemli: NHTSA kayıtları ABD pazarından gelir. Şikâyetler tüketici beyanıdır, doğrulanmış arıza sayılmaz; geri çağırmalar ayrı resmî kayıtlardır. Türkiye'deki donanım, motor ve üretim partileri farklı olabilir. Bu veri Türkiye'deki arıza sıklığını temsil etmez.</p>
  <p><a class="textlink" href="https://www.nhtsa.gov/nhtsa-datasets-and-apis" target="_blank" rel="noopener">NHTSA veri metodolojisi ve API dokümantasyonu ↗</a></p>
 </section>
-\n</main>
+\n
+<section class="app-card" id="issue-library" style="margin:42px 0">
+ <div class="app-title-row"><div><h2>Kronik arıza ve teknik bülten kütüphanesi</h2><p>Kaynağı izlenebilir kayıtlar · Şikâyet, teknik bülten, resmî inceleme ve geri çağırma ayrı sınıflandırılır</p></div><span class="status">Kanıt odaklı</span></div>
+ <form id="evidenceForm" class="app-form" style="grid-template-columns:repeat(3,minmax(0,1fr));align-items:end">
+  <label>Marka<input id="evidenceMake" maxlength="60" placeholder="Örn. Honda"></label>
+  <label>Model<input id="evidenceModel" maxlength="80" placeholder="Örn. Civic"></label>
+  <label>Model yılı<input id="evidenceYear" type="number" min="1900" max="2100" placeholder="Örn. 2020"></label>
+  <button class="btn primary" type="submit">Kütüphanede ara</button>
+ </form>
+ <p id="evidenceStatus" class="app-status" aria-live="polite">Kayıtlar yalnızca kaynak ve doğrulama seviyesiyle birlikte gösterilir. Henüz doğrulanmış kayıt yoksa sistem bunu açıkça söyler.</p>
+ <div id="evidenceResults"></div>
+ <div class="app-grid" style="margin-top:20px">
+  <article class="report-card"><h3>Üretici teknik bültenleri (TSB)</h3><p>NHTSA'nın yayımladığı teknik servis bülteni özetleri. Tüm üretici bültenlerini kapsamayabilir ve her bülten arıza kanıtı değildir.</p><a class="textlink" href="https://data.transportation.gov/d/hczg-qbhf" target="_blank" rel="noopener">Resmî TSB veri kümesi ↗</a></article>
+  <article class="report-card"><h3>Resmî kusur incelemeleri</h3><p>NHTSA ODI incelemeleri; şikâyetlerden sonra yürütülen resmî araştırmalardır. İnceleme açılması tek başına kusurun kanıtlandığı anlamına gelmez.</p><a class="textlink" href="https://www.nhtsa.gov/nhtsa-datasets-and-apis#investigations" target="_blank" rel="noopener">ODI inceleme verileri ↗</a></article>
+  <article class="report-card"><h3>Üretici iletişimleri</h3><p>Üreticilerin NHTSA'ya sunduğu bildirim, bülten ve iletişimler. Güvenlikle ilgili olmayan arıza ve performans sorunları da bulunabilir.</p><a class="textlink" href="https://data.transportation.gov/stories/s/3pds-7tk9" target="_blank" rel="noopener">NHTSA iletişim panosu ↗</a></article>
+  <article class="report-card"><h3>Geri çağırmalar</h3><p>Resmî güvenlik geri çağırmaları, kullanıcı şikâyetlerinden ayrı tutulur.</p><a class="textlink" href="https://www.nhtsa.gov/recalls" target="_blank" rel="noopener">NHTSA geri çağırma sorgusu ↗</a></article>
+ </div>
+ <p class="app-muted">Pazar uyarısı: Bu kaynakların çoğu ABD pazarı içindir. Aynı model adı Türkiye'de farklı motor, donanım veya üretim serisiyle satılmış olabilir. CARPULSE bunları Türkiye'deki arıza sıklığı gibi sunmaz.</p>
+</section>
+</main>
 <footer><div class="wrap foot"><span>© 2026 CARPULSE · <span data-i="tagline">Real Drivers. Real Problems.</span></span><span data-i="disclaimer">Bu prototipteki tüm sayılar ve gönderiler temsili demo veridir.</span></div></footer>
 <script>
 const copy={
@@ -650,4 +669,27 @@ document.getElementById("share").addEventListener("click",share);document.getEle
 })();
 </script>\n<script>
 (()=>{const f=document.getElementById("safetyForm");if(!f)return;const esc=s=>String(s??"—").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));f.addEventListener("submit",async e=>{e.preventDefault();const b=f.querySelector("button"),s=document.getElementById("safetyStatus"),o=document.getElementById("safetyResults");b.disabled=true;s.textContent="NHTSA test verileri getiriliyor...";o.innerHTML="";try{const q=new URLSearchParams({make:document.getElementById("safetyMake").value.trim(),model:document.getElementById("safetyModel").value.trim(),year:document.getElementById("safetyYear").value});const r=await fetch("https://flzwunfqbxjpovenufsw.supabase.co/functions/v1/nhtsa-safety-ratings?"+q,{headers:{apikey:"sb_publishable_zHd85e86rKD7I2Kj0L9EaQ_6o0PtIpy"}}),d=await r.json();if(!r.ok)throw new Error(d.error||"Sorgu başarısız");o.innerHTML=d.variants.length?d.variants.map(v=>'<article class="report-card"><h3>'+esc(v.description||[v.make,v.model,v.modelYear].join(" "))+'</h3><div class="stats"><div class="stat"><strong>'+esc(v.overall)+'/5</strong><small>Genel</small></div><div class="stat"><strong>'+esc(v.front)+'/5</strong><small>Ön çarpışma</small></div><div class="stat"><strong>'+esc(v.side)+'/5</strong><small>Yan çarpışma</small></div><div class="stat"><strong>'+esc(v.rollover)+'/5</strong><small>Devrilme</small></div></div><p>Şikâyet: '+esc(v.complaints)+' · Geri çağırma: '+esc(v.recalls)+' · İnceleme: '+esc(v.investigations)+'</p></article>').join(""):'<p class="app-muted">Bu model/yıl için test edilmiş varyant kaydı bulunamadı.</p>';s.textContent="Sorgu tamamlandı · "+d.make+" "+d.model+" "+d.year+" · NHTSA NCAP";o.insertAdjacentHTML("beforeend",'<p class="app-muted">'+esc(d.note)+'</p>')}catch(err){s.textContent="Veri alınamadı: "+err.message}finally{b.disabled=false}})})();
-</script></body></html>
+</script>
+<script>
+(()=> {
+ const form=document.getElementById("evidenceForm"); if(!form)return;
+ const status=document.getElementById("evidenceStatus"),out=document.getElementById("evidenceResults");
+ const esc=v=>String(v??"—").replace(/[&<>"']/g,ch=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]));
+ const labels={owner_report:"Kullanıcı bildirimi",repeated_pattern:"Tekrarlayan bildirim örüntüsü",manufacturer_bulletin:"Üretici teknik bülteni",official_investigation:"Resmî inceleme",official_recall:"Resmî geri çağırma",expert_verified:"Uzman doğrulaması"};
+ form.addEventListener("submit",async e=>{
+  e.preventDefault(); const make=document.getElementById("evidenceMake").value.trim(),model=document.getElementById("evidenceModel").value.trim(),year=document.getElementById("evidenceYear").value;
+  if(!make&&!model&&!year){status.textContent="Arama için en az bir alan doldur.";return}
+  status.textContent="Kanıt kütüphanesi aranıyor...";out.innerHTML="";
+  try{
+   let q=window.carpulseSupabase.from("vehicle_issue_evidence").select("make,model,model_year_start,model_year_end,component,issue_title,summary,evidence_type,source_name,source_url,source_reference,market,verification_status,observed_at").order("created_at",{ascending:false}).limit(100);
+   if(make)q=q.ilike("make","%"+make+"%"); if(model)q=q.ilike("model","%"+model+"%");
+   if(year)q=q.or("model_year_start.is.null,model_year_start.lte."+year).or("model_year_end.is.null,model_year_end.gte."+year);
+   const {data,error}=await q; if(error)throw error;
+   if(!data||!data.length){out.innerHTML='<article class="report-card"><h3>Henüz eşleşen kanıt kaydı yok</h3><p>Bu, araçta sorun olmadığı anlamına gelmez. CARPULSE doğrulanmamış kronik arıza listeleri üretmek yerine kaynaklı kayıt biriktirir.</p></article>';status.textContent="Arama tamamlandı · 0 kayıt.";return}
+   out.innerHTML=data.map(x=>'<article class="report-card"><div class="report-meta">'+esc(labels[x.evidence_type]||x.evidence_type)+' · '+esc(x.verification_status)+' · '+esc(x.market)+'</div><h3>'+esc(x.make)+' '+esc(x.model)+' — '+esc(x.issue_title)+'</h3><p>'+esc(x.summary)+'</p><p><b>Bileşen:</b> '+esc(x.component)+' · <b>Model yılı:</b> '+esc(x.model_year_start||"—")+'–'+esc(x.model_year_end||"—")+'</p><p class="report-meta">Kaynak: '+esc(x.source_name)+' '+esc(x.source_reference||"")+'</p><a class="textlink" href="'+esc(x.source_url)+'" target="_blank" rel="noopener">Kaynağı aç ↗</a></article>').join("");
+   status.textContent="Arama tamamlandı · "+data.length+" kaynaklı kayıt.";
+  }catch(err){status.textContent="Kütüphane sorgulanamadı: "+(err.message||"Bilinmeyen hata")}
+ });
+})();
+</script>
+</body></html>
