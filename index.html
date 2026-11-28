@@ -368,7 +368,7 @@ document.getElementById("share").addEventListener("click",share);document.getEle
   variants=data||[];$("variantSelect").innerHTML='<option value="">Motor / versiyon seç</option>'+variants.map(x=>'<option value="'+x.id+'">'+esc(variantLabel(x))+'</option>').join("");
   $("variantSelect").disabled=false;status("vehicleStatus",variants.length+" motor/versiyon bulundu.");
  }
- async function chooseSearchResult(modelId,variantId){
+ async async function chooseSearchResult(modelId,variantId){
   status("vehicleStatus","Arama sonucundaki araç seçiliyor...");
   let model=models.find(x=>x.id===modelId);
   if(!model){
@@ -389,6 +389,8 @@ document.getElementById("share").addEventListener("click",share);document.getEle
    renderVariantDetails();
    const label=[brand.name,model.name,variantLabel(selectedVariant)].filter(Boolean).join(" · ");
    $("reportVehicle").innerHTML='<option value="'+selectedVariant.id+'">'+esc(label)+'</option>';
+  $("garageVehicle").innerHTML=$("reportVehicle").innerHTML;$("aiVehicle").innerHTML=$("reportVehicle").innerHTML;
+   $("garageVehicle").innerHTML=$("reportVehicle").innerHTML;$("aiVehicle").innerHTML=$("reportVehicle").innerHTML;
    status("vehicleStatus","Araç seçildi: "+label);
   }else{
    status("vehicleStatus",model.name+" seçildi. Şimdi motor / versiyon seç.");
