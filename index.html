@@ -483,6 +483,7 @@ document.getElementById("share").addEventListener("click",share);document.getEle
   const model=models.find(m=>m.id===selectedVariant.model_id),brand=brands.find(b=>b.id===model?.brand_id);
   const label=[brand?.name,model?.name,variantLabel(selectedVariant)].filter(Boolean).join(" · ");
   $("reportVehicle").innerHTML='<option value="'+selectedVariant.id+'">'+esc(label)+'</option>';
+  $("garageVehicle").innerHTML=$("reportVehicle").innerHTML;$("aiVehicle").innerHTML=$("reportVehicle").innerHTML;
   status("vehicleStatus","Seçildi: "+label);
  });
  $("profileForm").addEventListener("submit",async e=>{
