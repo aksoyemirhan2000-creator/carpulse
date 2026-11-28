@@ -276,15 +276,15 @@ button{letter-spacing:.01em}
 <section class="app-card" id="safety-ratings" style="margin:42px 0">
  <div class="app-title-row"><div><h2>Çarpışma testi ve güvenlik puanları</h2><p>NHTSA NCAP · Test edilmiş araç varyantları</p></div><span class="status">Resmî test</span></div>
  <form id="safetyForm" class="app-form" style="grid-template-columns:repeat(3,minmax(0,1fr));align-items:end">
- <label>Marka<input id="safetyMake" required placeholder="Toyota"></label><label>Model<input id="safetyModel" required placeholder="Camry"></label><label>Model yılı<input id="safetyYear" type="number" min="2011" max="2027" value="2022" required></label><button class="btn primary" type="submit">Güvenlik puanlarını getir</button></form>
+ <label>Marka<select id="safetyMake" required><option value="">Markalar yükleniyor...</option></select></label><label>Model<select id="safetyModel" required disabled><option value="">Önce marka seç</option></select></label><label>Model yılı<input id="safetyYear" type="number" min="2011" max="2027" value="2022" required></label><button class="btn primary" type="submit">Güvenlik puanlarını getir</button></form>
  <p id="safetyStatus" class="app-status" aria-live="polite">Örnek: Toyota · Camry · 2022. Yalnızca NHTSA tarafından test edilen varyantlar listelenir.</p><div id="safetyResults"></div>
  <p class="app-muted">Bu puanlar Euro NCAP değildir; ABD NHTSA test protokolüne aittir. Türkiye'de satılan aynı isimli modelin donanımı farklı olabilir.</p><a class="textlink" href="https://www.nhtsa.gov/ratings" target="_blank" rel="noopener">NHTSA güvenlik testleri ↗</a>
 </section>
 <section class="app-card" id="official-data" style="margin:42px 0">
  <div class="app-title-row"><div><h2>Resmî arıza ve geri çağırma kayıtları</h2><p>ABD NHTSA açık verisinden canlı sorgu · Kaynak bağlantısı her zaman görünür</p></div><span class="status">Açık veri</span></div>
  <form id="nhtsaForm" class="app-form" style="grid-template-columns:repeat(3,minmax(0,1fr));align-items:end">
-  <label>Marka (NHTSA yazımı)<input id="nhtsaMake" required maxlength="50" placeholder="Honda"></label>
-  <label>Model<input id="nhtsaModel" required maxlength="60" placeholder="Civic"></label>
+  <label>Marka (NHTSA kataloğu)<select id="nhtsaMake" required><option value="">Markalar yükleniyor...</option></select></label>
+  <label>Model<select id="nhtsaModel" required disabled><option value="">Önce marka seç</option></select></label>
   <label>Model yılı<input id="nhtsaYear" required type="number" min="1980" max="2027" value="2021"></label>
   <button class="btn primary" type="submit">Resmî kayıtları getir</button>
  </form>
@@ -931,5 +931,81 @@ o.insertAdjacentHTML("beforeend",'<p class="app-muted">'+esc(d.note)+' <a class=
  window.carpulseShowVehicleProfile=showProfile;
 })();
 </script>
+
+
+<script>
+/* Official NHTSA vPIC dependent make/model selectors for both lookup forms. */
+(() => {
+ const api="https://vpic.nhtsa.dot.gov/api/vehicles";
+ const forms=[
+  {make:"safetyMake",model:"safetyModel",year:"safetyYear"},
+  {make:"nhtsaMake",model:"nhtsaModel",year:"nhtsaYear"}
+ ];
+ const cache=new Map();
+ const setOptions=(el,placeholder,items,valueFn,labelFn)=>{
+  el.innerHTML='<option value="">'+placeholder+'</option>'+items.map(x=>'<option value="'+String(valueFn(x)).replace(/&/g,"&amp;").replace(/"/g,"&quot;")+'">'+String(labelFn(x)).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;")+'</option>').join("");
+ };
+ async function getJson(url){
+  if(cache.has(url))return cache.get(url);
+  const promise=fetch(url,{headers:{Accept:"application/json"}}).then(async r=>{
+   if(!r.ok)throw new Error("NHTSA kataloğu yanıt vermedi ("+r.status+").");
+   const d=await r.json();
+   if(d.Message && d.Results==null)throw new Error(d.Message);
+   return d.Results||[];
+  });
+  cache.set(url,promise);
+  try{return await promise;}catch(e){cache.delete(url);throw e;}
+ }
+ async function loadMakes(cfg){
+  const make=document.getElementById(cfg.make),model=document.getElementById(cfg.model);
+  if(!make||!model)return;
+  make.disabled=true;model.disabled=true;
+  try{
+   const rows=await getJson(api+"/GetMakesForVehicleType/car?format=json");
+   const unique=[...new Map(rows.filter(x=>x.MakeName).map(x=>[x.MakeName.toLowerCase(),{id:x.MakeId,name:x.MakeName}])).values()].sort((a,b)=>a.name.localeCompare(b.name));
+   setOptions(make,"Marka seç",unique,x=>x.name,x=>x.name);
+   make.disabled=false;
+  }catch(err){
+   make.innerHTML='<option value="">Markalar yüklenemedi</option>';
+   const status=document.getElementById(cfg.make==="safetyMake"?"safetyStatus":"nhtsaStatus");
+   if(status)status.textContent="NHTSA marka listesi alınamadı. Biraz sonra tekrar deneyebilirsin. "+err.message;
+  }
+  make.addEventListener("change",()=>loadModels(cfg));
+  const year=document.getElementById(cfg.year);
+  year?.addEventListener("change",()=>{if(make.value)loadModels(cfg);});
+ }
+ async function loadModels(cfg){
+  const make=document.getElementById(cfg.make),model=document.getElementById(cfg.model),year=document.getElementById(cfg.year);
+  if(!make||!model)return;
+  model.disabled=true;model.innerHTML='<option value="">Modeller yükleniyor...</option>';
+  if(!make.value){model.innerHTML='<option value="">Önce marka seç</option>';return;}
+  const y=Number(year?.value||0);
+  const endpoint=y>=1996
+   ?api+"/GetModelsForMakeYear/make/"+encodeURIComponent(make.value)+"/modelyear/"+y+"?format=json"
+   :api+"/GetModelsForMake/"+encodeURIComponent(make.value)+"?format=json";
+  try{
+   const rows=await getJson(endpoint);
+   const names=[...new Set(rows.map(x=>x.Model_Name).filter(Boolean))].sort((a,b)=>a.localeCompare(b));
+   setOptions(model,"Model seç",names,x=>x,x=>x);
+   model.disabled=names.length===0;
+   if(!names.length)model.innerHTML='<option value="">Bu yıl için model bulunamadı</option>';
+  }catch(err){
+   model.innerHTML='<option value="">Modeller yüklenemedi</option>';
+   const status=document.getElementById(cfg.make==="safetyMake"?"safetyStatus":"nhtsaStatus");
+   if(status)status.textContent="NHTSA model listesi alınamadı: "+err.message;
+  }
+ }
+ forms.forEach(loadMakes);
+})();
+</script>
+<style>
+@media(max-width:700px){
+ #safetyForm,#nhtsaForm{grid-template-columns:1fr 1fr!important}
+ #safetyForm button,#nhtsaForm button{grid-column:1/-1;width:100%}
+}
+@media(max-width:420px){
+ #safetyForm,#nhtsaForm{grid-template-columns:1fr!important}
+}
+</style>
 
 </body></html>
