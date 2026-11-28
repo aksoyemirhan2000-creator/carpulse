@@ -1,6 +1,6 @@
 # CARPULSE garage, community and AI rollout
 
-The frontend and additive database/function code are committed to `main`. The database migrations and Edge Function are **not deployed automatically by the Vercel static-site deployment**.
+The frontend and additive database/function code are committed to `main`. Vercel deploys the frontend automatically; Supabase database and Edge Function changes are deployed separately.
 
 ## 1. Apply database migrations
 
@@ -8,18 +8,11 @@ In Supabase Dashboard → SQL Editor, open `supabase/SQL_EDITOR_SETUP.sql` from 
 
 They add the user's private garage, helpful reactions, follows, notifications and AI diagnosis history. They do not delete or rewrite existing records. RLS is enabled and user-owned records are scoped to `auth.uid()`.
 
-## 2. Deploy the AI Edge Function
+## 2. AI Edge Function deployment
 
-Deployment still requires an authorized project owner. It can be done with Supabase CLI from the repository root:
+The `diagnose` function is deployed to the connected production project. It validates the user's Supabase session, inserts the request with the user-scoped client, and writes the result with a server-only Supabase service key. Never put the OpenAI key or Supabase service key in `index.html`, GitHub, or a browser variable.
 
-```sh
-supabase functions deploy diagnose
-supabase secrets set OPENAI_API_KEY=YOUR_SERVER_SIDE_KEY
-supabase secrets set OPENAI_MODEL=gpt-4.1-mini
-supabase secrets set APP_ORIGIN=https://carpulse-mu.vercel.app
-```
-
-The function uses the Supabase project URL and anon key injected by the Edge Runtime. Never put the OpenAI key in `index.html`, GitHub, or a browser variable. The function verifies the user's Supabase session and saves each request/result to `ai_diagnoses`.
+Required Edge Function secret: `OPENAI_API_KEY`. The default model is `gpt-4.1-mini`; optional `OPENAI_MODEL` and `APP_ORIGIN` secrets may override the defaults. OpenAI API usage requires API billing/credits separate from ChatGPT subscriptions.
 
 ## 3. Verify after deployment
 
@@ -29,7 +22,7 @@ The function uses the Supabase project URL and anon key injected by the Edge Run
 - Submit a test issue, add a comment and solution.
 - Use a second test account to follow the first account and mark a report helpful.
 - Verify notification events appear for the report owner.
-- Deploy the Edge Function and test a non-urgent, low-risk symptom. Confirm the result is labelled preliminary, and confirm invalid/unauthenticated calls are rejected.
+- Test the deployed Edge Function with a signed-in account and a non-urgent, low-risk symptom. Confirm the result is labelled preliminary, and confirm invalid/unauthenticated calls are rejected. An OpenAI API balance/credit is required for a successful model response.
 - Check Supabase Logs and Vercel deployment status.
 
 ## Important boundaries
