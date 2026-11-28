@@ -488,6 +488,7 @@ document.getElementById("share").addEventListener("click",share);document.getEle
   $("garageVehicle").innerHTML=$("reportVehicle").innerHTML;$("aiVehicle").innerHTML=$("reportVehicle").innerHTML;
    $("garageVehicle").innerHTML=$("reportVehicle").innerHTML;$("aiVehicle").innerHTML=$("reportVehicle").innerHTML;
    status("vehicleStatus","Araç seçildi: "+label);
+    if(window.carpulseShowVehicleProfile)window.carpulseShowVehicleProfile(brand,model,selectedVariant);
   }else{
    status("vehicleStatus",model.name+" seçildi. Şimdi motor / versiyon seç.");
    $("variantSelect").focus();
@@ -581,6 +582,7 @@ document.getElementById("share").addEventListener("click",share);document.getEle
   $("reportVehicle").innerHTML='<option value="'+selectedVariant.id+'">'+esc(label)+'</option>';
   $("garageVehicle").innerHTML=$("reportVehicle").innerHTML;$("aiVehicle").innerHTML=$("reportVehicle").innerHTML;
   status("vehicleStatus","Seçildi: "+label);
+  const model=models.find(m=>m.id===selectedVariant.model_id),brand=brands.find(b=>b.id===model?.brand_id);if(window.carpulseShowVehicleProfile)window.carpulseShowVehicleProfile(brand,model,selectedVariant);
  });
  $("profileForm").addEventListener("submit",async e=>{
   e.preventDefault();if(!currentUser){status("profileStatus","Önce giriş yapmalısın.",true);return;}
