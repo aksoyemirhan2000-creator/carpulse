@@ -81,7 +81,15 @@ Deno.serve(async (req) => {
         max_output_tokens: 1200,
       }),
     });
-    if (!response.ok) throw new Error("AI provider request failed");
+    if (!response.ok) {
+      const providerError = await response.json().catch(() => ({}));
+      const providerCode = providerError?.error?.code ?? providerError?.error?.type;
+      if (response.status === 429 && providerCode === "insufficient_quota") {
+        throw new Error("AI_BILLING_REQUIRED");
+      }
+      console.error("OpenAI provider request failed", response.status, providerCode ?? "unknown");
+      throw new Error("AI provider request failed");
+    }
     const result = await response.json();
     const output = (result.output ?? []).flatMap((item: any) => item.content ?? [])
       .filter((item: any) => item.type === "output_text").map((item: any) => item.text).join("");
