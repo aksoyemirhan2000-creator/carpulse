@@ -95,6 +95,21 @@ button{letter-spacing:.01em}
 .tab-panel .two{margin-top:0}
 @media(max-width:800px){.catalog-tabs{top:64px}.catalog-tabs button{padding:11px 14px}}
 
+
+/* Familiar marketplace-style vehicle discovery */
+.catalog-layout{display:grid;grid-template-columns:280px minmax(0,1fr);gap:20px;align-items:start}
+.catalog-filter{background:#141414;border:1px solid #383838;border-radius:14px;padding:18px;position:sticky;top:145px}
+.catalog-filter h3{margin:0 0 5px;font-size:17px}.catalog-filter>p{margin:0 0 16px;color:#c2c2c2;font-size:12px}
+.catalog-filter .app-form{gap:13px}.catalog-filter .app-form label{font-size:12px}
+.catalog-filter .app-form select{min-height:44px}
+.catalog-content{min-width:0}.catalog-toolbar{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:12px}
+.catalog-toolbar h3{margin:0;font-size:17px}.catalog-toolbar span{font-size:12px;color:#c2c2c2}
+.catalog-result{padding:17px;min-width:0}.catalog-result .make{font-size:12px}.catalog-result h3{font-size:18px}.catalog-result .btn{margin-top:9px}
+#vehicleGrid.grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.catalog-empty{border:1px dashed #555;border-radius:12px;padding:26px;text-align:center;color:#c2c2c2}
+@media(max-width:800px){.catalog-layout{grid-template-columns:1fr}.catalog-filter{position:static}.catalog-filter .app-form{grid-template-columns:repeat(3,minmax(0,1fr))}.catalog-filter .app-form button,.catalog-filter .app-status{grid-column:1/-1}}
+@media(max-width:540px){.catalog-filter .app-form{grid-template-columns:1fr}#vehicleGrid.grid{grid-template-columns:1fr}.catalog-toolbar{align-items:flex-start;flex-direction:column}}
+
 </style>
 </head>
 <body>
@@ -121,7 +136,17 @@ button{letter-spacing:.01em}
   </nav>
   <section id="vehicles">
     <div class="sectionhead"><div><h2>Araç kataloğu</h2><p>Marka, model ve versiyon bilgileri katalog kaynağından gelir; topluluk popülerliği veya arıza sayısı değildir.</p></div></div>
-    <div class="grid" id="vehicleGrid"><p class="app-muted">Araç kataloğunda arama yapmak için yukarıdaki arama alanını kullan.</p></div>
+    <div class="catalog-layout">
+      <aside class="catalog-filter">
+        <h3>Detaylı araç bul</h3>
+        <p>Önce marka, sonra model ve motor seç. Katalogdaki kayıtlar gerçek veritabanından gelir.</p>
+        <div id="catalogFilterMount"></div>
+      </aside>
+      <div class="catalog-content">
+        <div class="catalog-toolbar"><h3>Arama sonuçları</h3><span>Marka · Model · Motor · Versiyon</span></div>
+        <div class="grid" id="vehicleGrid"><div class="catalog-empty">Aradığın aracı bulmak için üstteki arama alanını veya soldaki filtreleri kullan.</div></div>
+      </div>
+    </div>
   </section>
   <div class="two">
     <section id="issues"><div class="sectionhead"><div><h2>Arıza verileri</h2><p>Yalnızca kaynak gösterilebilen gerçek kayıtlar yayımlanır.</p></div></div>
@@ -815,6 +840,26 @@ o.insertAdjacentHTML("beforeend",'<p class="app-muted">'+esc(d.note)+' <a class=
   document.getElementById("searchForm")?.addEventListener("submit", () => activate("catalog"));
   document.getElementById("share")?.addEventListener("click", () => activate("community"));
   document.getElementById("share2")?.addEventListener("click", () => activate("community"));
+})();
+</script>
+
+
+<script>
+/* Move the existing database-backed vehicle selector into the catalogue filter rail. */
+(() => {
+ const form=document.getElementById("vehicleForm");
+ const mount=document.getElementById("catalogFilterMount");
+ if(!form||!mount)return;
+ const card=form.closest(".app-card");
+ if(!card)return;
+ const title=card.querySelector("h3");
+ if(title)title.remove();
+ mount.appendChild(form);
+ form.classList.add("app-form");
+ const button=form.querySelector("#useVehicle");
+ if(button)button.textContent="Bu aracı seç";
+ const details=form.querySelector("#variantDetails");
+ if(details)details.style.marginTop="4px";
 })();
 </script>
 
