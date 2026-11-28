@@ -82,12 +82,25 @@ button{letter-spacing:.01em}
 .sectionhead h2,.app-title-row h2{letter-spacing:-.02em}
 @media(prefers-reduced-motion:no-preference){.btn,.search button{transition:background .15s ease,filter .15s ease}}
 
+
+/* Sahibinden-style familiar catalogue and section tabs */
+.catalog-tabs{display:flex;gap:8px;overflow-x:auto;padding:10px 0 16px;margin:0 0 22px;border-bottom:1px solid #383838;position:sticky;top:76px;background:#080808;z-index:4;scrollbar-width:thin}
+.catalog-tabs button{white-space:nowrap;border:1px solid #444;background:#171717;color:#ddd;border-radius:9px;padding:12px 18px;font-weight:750;cursor:pointer}
+.catalog-tabs button[aria-selected="true"]{background:#fff;color:#080808;border-color:#fff}
+.tab-panel{display:none;min-height:360px}.tab-panel.active{display:block}
+#vehicles .sectionhead{margin-bottom:20px}
+#vehicleGrid:empty:after{content:"Marka, model veya motor adıyla arama yaparak katalogdaki araçları listele.";display:block;color:#c2c2c2}
+.catalog-intro{display:flex;justify-content:space-between;align-items:center;gap:14px;margin:0 0 18px;padding:15px 18px;background:#141414;border:1px solid #383838;border-radius:12px}
+.catalog-intro strong{font-size:15px}.catalog-intro span{font-size:12px;color:#c2c2c2}
+.tab-panel .two{margin-top:0}
+@media(max-width:800px){.catalog-tabs{top:64px}.catalog-tabs button{padding:11px 14px}}
+
 </style>
 </head>
 <body>
 <header><div class="wrap nav">
   <a class="brand" href="#">CAR<span>PULSE</span></a>
-  <nav class="links"><a href="#vehicles" data-i="navVehicles">Araçları keşfet</a><a href="#issues" data-i="navIssues">Sorunlar</a><a href="#community" data-i="navCommunity">Topluluk</a></nav>
+  <nav class="links"><a href="#vehicles" data-tab-link="catalog">Araç kataloğu</a><a href="#issues" data-tab-link="issues">Arıza &amp; güvenlik</a><a href="#community" data-tab-link="community">Topluluk</a></nav>
   <div class="actions"><button class="btn" id="lang">EN</button><button class="btn primary" id="share" data-i="share">Deneyimini paylaş</button></div>
 </div></header>
 <section class="hero"><div class="wrap">
@@ -100,6 +113,12 @@ button{letter-spacing:.01em}
   <div class="quick"><span class="tag">Renault Clio 1.0 TCe</span><span class="tag">Toyota Corolla 1.5</span><span class="tag">BMW 218i</span><span class="tag">Renault 5 E-Tech</span></div>
 </div></section>
 <main class="wrap">
+  <nav class="catalog-tabs" aria-label="CARPULSE bölümleri" role="tablist">
+    <button type="button" role="tab" id="tab-catalog" aria-controls="panel-catalog" aria-selected="true" data-tab="catalog">🚘 Araç kataloğu</button>
+    <button type="button" role="tab" id="tab-issues" aria-controls="panel-issues" aria-selected="false" data-tab="issues">🔧 Arıza &amp; güvenlik</button>
+    <button type="button" role="tab" id="tab-community" aria-controls="panel-community" aria-selected="false" data-tab="community">💬 Topluluk</button>
+    <button type="button" role="tab" id="tab-garage" aria-controls="panel-garage" aria-selected="false" data-tab="garage">👤 Hesabım &amp; garajım</button>
+  </nav>
   <section id="vehicles">
     <div class="sectionhead"><div><h2>Araç kataloğu</h2><p>Marka, model ve versiyon bilgileri katalog kaynağından gelir; topluluk popülerliği veya arıza sayısı değildir.</p></div></div>
     <div class="grid" id="vehicleGrid"><p class="app-muted">Araç kataloğunda arama yapmak için yukarıdaki arama alanını kullan.</p></div>
@@ -735,4 +754,68 @@ o.insertAdjacentHTML("beforeend",'<p class="app-muted">'+esc(d.note)+' <a class=
  });
 })();
 </script>
+
+<script>
+/* Organize the existing live features into familiar catalogue tabs without
+   recreating forms or changing their IDs, so existing Supabase handlers remain intact. */
+(() => {
+  const main = document.querySelector("main.wrap");
+  if (!main) return;
+  const panels = {};
+  const specs = [
+    ["catalog", ["#vehicles"]],
+    ["issues", ["#issues", "#safety-ratings", "#official-data", "#reliability-analysis", "#issue-library"]],
+    ["community", ["#community", "#communityApp", ".cta"]],
+    ["garage", ["#account"]]
+  ];
+  const tabs = main.querySelector(".catalog-tabs");
+  specs.forEach(([key, selectors]) => {
+    const panel = document.createElement("section");
+    panel.className = "tab-panel" + (key === "catalog" ? " active" : "");
+    panel.id = "panel-" + key;
+    panel.setAttribute("role", "tabpanel");
+    panel.setAttribute("aria-labelledby", "tab-" + key);
+    selectors.forEach(selector => {
+      const node = main.querySelector(selector);
+      if (node) panel.appendChild(node);
+    });
+    panels[key] = panel;
+    tabs.after(panel);
+  });
+  const oldTwo = main.querySelector(".two");
+  if (oldTwo) {
+    const issues = oldTwo.querySelector("#issues");
+    const community = oldTwo.querySelector("#community");
+    if (issues) panels.issues.insertBefore(issues, panels.issues.firstChild);
+    if (community) panels.community.insertBefore(community, panels.community.firstChild);
+    oldTwo.remove();
+  }
+  // Keep the vehicle search as the primary action and reveal the catalogue tab after search.
+  function activate(key, updateHash = false) {
+    if (!panels[key]) return;
+    Object.entries(panels).forEach(([name, panel]) => {
+      const active = name === key;
+      panel.classList.toggle("active", active);
+      const button = document.getElementById("tab-" + name);
+      if (button) button.setAttribute("aria-selected", String(active));
+    });
+    if (updateHash) history.replaceState(null, "", "#" + (key === "catalog" ? "vehicles" : key === "issues" ? "issues" : key === "community" ? "community" : "account"));
+  }
+  tabs.addEventListener("click", event => {
+    const button = event.target.closest("[data-tab]");
+    if (button) activate(button.dataset.tab, true);
+  });
+  document.querySelectorAll("[data-tab-link]").forEach(link => {
+    link.addEventListener("click", event => {
+      event.preventDefault();
+      activate(link.dataset.tabLink, true);
+      tabs.scrollIntoView({behavior:"smooth", block:"start"});
+    });
+  });
+  document.getElementById("searchForm")?.addEventListener("submit", () => activate("catalog"));
+  document.getElementById("share")?.addEventListener("click", () => activate("community"));
+  document.getElementById("share2")?.addEventListener("click", () => activate("community"));
+})();
+</script>
+
 </body></html>
