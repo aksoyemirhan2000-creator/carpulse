@@ -26,6 +26,10 @@ footer{border-top:1px solid var(--line);padding:25px 0;color:#8495aa;font-size:1
 
 .auth-section{margin:48px 0 0}.auth-panel{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:24px;max-width:680px;margin:auto}.auth-panel h2{margin:0 0 8px}.auth-panel>p{color:var(--muted);font-size:13px;margin:0 0 18px}.auth-tabs{display:flex;gap:8px;margin-bottom:16px}.auth-tabs button{flex:1}.auth-form{display:grid;gap:11px}.auth-form input{width:100%;background:#0b1420;border:1px solid var(--line);border-radius:9px;padding:13px;color:var(--text);outline:none}.auth-form input:focus{border-color:var(--orange)}.auth-message{font-size:13px;color:#ffd4a9;min-height:18px;margin-top:12px}.auth-user{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap}.auth-user strong{display:block}.auth-user small{color:var(--muted)}.auth-hidden{display:none!important}
 
+
+.community-app{margin:48px 0}.app-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}.app-card{background:var(--panel);border:1px solid var(--line);border-radius:15px;padding:20px;margin-bottom:14px}.app-card h3{margin:0 0 14px}.app-form{display:grid;gap:10px}.app-form input,.app-form textarea,.app-form select{width:100%;background:#0b1420;border:1px solid var(--line);border-radius:9px;padding:12px;color:var(--text);font:inherit}.app-form textarea{min-height:90px;resize:vertical}.app-form label{font-size:12px;color:var(--muted);display:grid;gap:6px}.app-form button{justify-self:start}.app-muted{color:var(--muted);font-size:12px}.app-status{font-size:13px;color:#ffd4a9;min-height:18px}.report-card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:17px;margin-bottom:12px}.report-card h3{margin:5px 0 8px;font-size:17px}.report-meta{font-size:11px;color:var(--muted);display:flex;gap:12px;flex-wrap:wrap}.report-actions{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}.report-actions form{border-top:1px solid var(--line);padding-top:12px}.comment-line{font-size:12px;color:#c5d2df;padding:8px 0;border-top:1px solid #26364a}.app-hidden{display:none!important}.app-title-row{display:flex;justify-content:space-between;align-items:end;gap:12px;margin-bottom:18px}.app-title-row h2{margin:0}.app-title-row p{margin:5px 0 0;color:var(--muted);font-size:13px}
+@media(max-width:800px){.app-grid{grid-template-columns:1fr}.report-actions{grid-template-columns:1fr}}
+
 </style>
 </head>
 <body>
@@ -91,6 +95,58 @@ footer{border-top:1px solid var(--line);padding:25px 0;color:#8495aa;font-size:1
     </div>
   </section>
 
+
+  <section class="community-app" id="communityApp">
+    <div class="app-title-row"><div><h2>CARPULSE topluluk merkezi</h2><p>Profilini yönet, aracını seç, sorun ve çözüm deneyimlerini paylaş.</p></div><span class="status">Canlı topluluk</span></div>
+    <div class="app-grid">
+      <div class="app-card">
+        <h3>Profilim</h3>
+        <form class="app-form" id="profileForm">
+          <label>Görünen ad<input id="profileName" maxlength="60" required placeholder="Adın veya kullanıcı adın"></label>
+          <label>Kısa biyografi<textarea id="profileBio" maxlength="300" placeholder="Kendinden ve araçlarından bahset..."></textarea></label>
+          <button class="btn primary" type="submit">Profili kaydet</button>
+          <div class="app-status" id="profileStatus" role="status"></div>
+        </form>
+      </div>
+      <div class="app-card">
+        <h3>Araç seçimi</h3>
+        <form class="app-form" id="vehicleForm">
+          <label>Marka<select id="brandSelect" required><option value="">Marka seç</option></select></label>
+          <label>Model<select id="modelSelect" required disabled><option value="">Önce marka seç</option></select></label>
+          <label>Motor / versiyon<select id="variantSelect" required disabled><option value="">Önce model seç</option></select></label>
+          <button class="btn" type="button" id="useVehicle">Seçili aracı kullan</button>
+          <div class="app-status" id="vehicleStatus" role="status"></div>
+        </form>
+      </div>
+    </div>
+    <div class="app-grid">
+      <div class="app-card">
+        <h3>Yeni sorun bildir</h3>
+        <p class="app-muted">Aracında yaşadığın sorunu ayrıntılarıyla paylaş. Bildirimin moderasyon için beklemeye alınır.</p>
+        <form class="app-form" id="reportForm">
+          <label>Aracın<select id="reportVehicle" required><option value="">Önce yukarıdan araç seç</option></select></label>
+          <label>Sorun başlığı<input id="reportTitle" maxlength="120" required placeholder="Örn. Soğuk çalıştırmada metalik ses"></label>
+          <label>Kategori<select id="reportCategory" required><option value="">Kategori seç</option><option>Motor</option><option>Şanzıman</option><option>Elektrik / Elektronik</option><option>Soğutma</option><option>Fren</option><option>Süspansiyon</option><option>Kaporta / İç trim</option><option>Diğer</option></select></label>
+          <label>Açıklama<textarea id="reportDescription" minlength="10" maxlength="5000" required placeholder="Sorun ne zaman başladı, hangi koşullarda oluyor, hangi işlemler yapıldı?"></textarea></label>
+          <div class="app-grid">
+            <label>Kilometre<input id="reportMileage" type="number" min="0" max="2000000" placeholder="Örn. 85000"></label>
+            <label>Şiddet<select id="reportSeverity"><option value="low">Düşük</option><option value="medium" selected>Orta</option><option value="high">Yüksek</option></select></label>
+          </div>
+          <button class="btn primary" type="submit">Sorun bildir</button><div class="app-status" id="reportStatus" role="status"></div>
+        </form>
+      </div>
+      <div>
+        <div class="app-card">
+          <h3>Topluluktaki sorunlar</h3>
+          <p class="app-muted">Yayınlanmış bildirimleri incele, çözüm ve yorum ekle.</p>
+          <button class="btn" type="button" id="refreshReports">Bildirimleri yenile</button>
+          <div class="app-status" id="feedStatus" role="status"></div>
+        </div>
+        <div id="reportFeed"><p class="app-muted">Bildirimler yükleniyor...</p></div>
+      </div>
+    </div>
+  </section>
+
   <section class="cta"><div><h2 data-i="ctaTitle">Senin aracında neler yaşandı?</h2><p data-i="ctaText">Deneyimini paylaş. Başka sürücülerin daha bilinçli karar vermesine yardımcı ol.</p></div><button class="btn primary" id="share2" data-i="share">Deneyimini paylaş</button></section>
 </main>
 <footer><div class="wrap foot"><span>© 2026 CARPULSE · <span data-i="tagline">Real Drivers. Real Problems.</span></span><span data-i="disclaimer">Bu prototipteki tüm sayılar ve gönderiler temsili demo veridir.</span></div></footer>
@@ -113,7 +169,7 @@ document.getElementById("share").addEventListener("click",share);document.getEle
 (() => {
   const SUPABASE_URL = "https://flzwunfqbxjpovenufsw.supabase.co";
   const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_zHd85e86rKD7I2Kj0L9EaQ_6o0PtIpy";
-  const client = window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
+  const client = window.carpulseSupabase = window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
   let authMode = "login";
   const $ = id => document.getElementById(id);
   const message = (value, error=false) => { $("authMessage").textContent=value; $("authMessage").style.color=error?"#ff9292":"#ffd4a9"; };
@@ -165,6 +221,103 @@ document.getElementById("share").addEventListener("click",share);document.getEle
   client.auth.getSession().then(({data})=>renderSession(data.session?.user||null));
   client.auth.onAuthStateChange((_event,session)=>renderSession(session?.user||null));
   window.carpulseAuthSetLanguage=()=>{ if(!$("authLoggedIn").classList.contains("auth-hidden")) { const u=$("authUserEmail").textContent; $("authUserName").textContent=lang==="tr"?"Hoş geldin":"Welcome"; $("authUserEmail").textContent=u; } setMode(authMode); };
+})();
+</script>
+
+
+<script>
+(() => {
+ const $=id=>document.getElementById(id);
+ const status=(id,msg,bad=false)=>{const el=$(id);if(el){el.textContent=msg;el.style.color=bad?"#ff9292":"#ffd4a9";}};
+ const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+ let currentUser=null, brands=[], models=[], variants=[], selectedVariant=null;
+ const client=window.carpulseSupabase;
+ if(!client)return;
+ function authGate(){document.querySelectorAll("#communityApp input,#communityApp textarea,#communityApp select,#communityApp button").forEach(el=>{el.disabled=!currentUser && el.id!=="refreshReports";});if(!currentUser)status("feedStatus","Paylaşım yapmak ve profilini düzenlemek için önce giriş yap.");}
+ async function loadCatalog(){
+  const [b,m,v]=await Promise.all([
+   client.from("brands").select("id,name").order("name"),
+   client.from("vehicle_models").select("id,brand_id,name").order("name"),
+   client.from("vehicle_variants").select("id,model_id,engine_name,fuel_type,transmission,year_from,year_to").order("engine_name")
+  ]);
+  if(b.error||m.error||v.error){status("vehicleStatus",(b.error||m.error||v.error).message,true);return;}
+  brands=b.data||[];models=m.data||[];variants=v.data||[];
+  $("brandSelect").innerHTML='<option value="">Marka seç</option>'+brands.map(x=>'<option value="'+x.id+'">'+esc(x.name)+'</option>').join("");
+ }
+ function fillModels(){const id=$("brandSelect").value;const rows=models.filter(x=>x.brand_id===id);$("modelSelect").disabled=!id;$("modelSelect").innerHTML='<option value="">Model seç</option>'+rows.map(x=>'<option value="'+x.id+'">'+esc(x.name)+'</option>').join("");$("variantSelect").disabled=true;$("variantSelect").innerHTML='<option value="">Önce model seç</option>';}
+ function fillVariants(){const id=$("modelSelect").value;const rows=variants.filter(x=>x.model_id===id);$("variantSelect").disabled=!id;$("variantSelect").innerHTML='<option value="">Motor / versiyon seç</option>'+rows.map(x=>'<option value="'+x.id+'">'+esc([x.engine_name,x.fuel_type,x.transmission,x.year_from&&x.year_to?(x.year_from+"–"+x.year_to):""].filter(Boolean).join(" · "))+'</option>').join("");}
+ async function loadProfile(){
+  if(!currentUser)return;
+  const {data,error}=await client.from("profiles").select("display_name,bio").eq("id",currentUser.id).maybeSingle();
+  if(error){status("profileStatus",error.message,true);return;}
+  $("profileName").value=data?.display_name||currentUser.user_metadata?.display_name||"";
+  $("profileBio").value=data?.bio||"";
+ }
+ async function loadFeed(){
+  status("feedStatus","Bildirimler yükleniyor...");
+  const {data,error}=await client.from("problem_reports").select("id,title,description,category,mileage_km,severity,status,created_at,vehicle_variants(engine_name,vehicle_models(name,brands(name)))").order("created_at",{ascending:false}).limit(30);
+  if(error){$("reportFeed").innerHTML='<p class="app-muted">Bildirimler yüklenemedi: '+esc(error.message)+'</p>';status("feedStatus","");return;}
+  if(!data?.length){$("reportFeed").innerHTML='<p class="app-muted">Henüz görüntülenebilir sorun bildirimi yok. İlk paylaşımı sen yapabilirsin.</p>';status("feedStatus","");return;}
+  const ids=data.map(x=>x.id);
+  const [sol,com]=await Promise.all([
+   client.from("solutions").select("id,report_id,description,repair_cost,currency,status,created_at").in("report_id",ids).order("created_at"),
+   client.from("report_comments").select("id,report_id,body,created_at").in("report_id",ids).order("created_at")
+  ]);
+  $("reportFeed").innerHTML=data.map(r=>{
+   const v=r.vehicle_variants, model=v?.vehicle_models, brand=model?.brands;
+   const solutions=(sol.data||[]).filter(s=>s.report_id===r.id);
+   const comments=(com.data||[]).filter(c=>c.report_id===r.id);
+   return '<article class="report-card"><div class="report-meta"><span>'+esc([brand?.name,model?.name,v?.engine_name].filter(Boolean).join(" · ")||"Araç bilgisi")+'</span><span>'+esc(r.category||"")+'</span><span>'+esc(r.mileage_km?Number(r.mileage_km).toLocaleString("tr-TR")+" km":"Kilometre belirtilmedi")+'</span></div><h3>'+esc(r.title)+'</h3><p>'+esc(r.description)+'</p><div class="report-meta"><span>Durum: '+esc(r.status)+'</span><span>Şiddet: '+esc(r.severity||"Belirtilmedi")+'</span></div>'+
+   (solutions.length?'<div class="comment-line"><b>Çözümler</b>'+solutions.map(s=>'<p>'+esc(s.description)+(s.repair_cost?' · '+esc(s.repair_cost)+' '+esc(s.currency||"TRY"):"")+'</p>').join("")+'</div>':'')+
+   (comments.length?'<div class="comment-line"><b>Yorumlar</b>'+comments.map(c=>'<p>'+esc(c.body)+'</p>').join("")+'</div>':'')+
+   (currentUser?'<div class="report-actions"><form class="app-form solution-form" data-id="'+r.id+'"><label>Çözüm önerisi<textarea name="description" required minlength="5" maxlength="3000" placeholder="Uygulanan işlem ve sonucu"></textarea></label><label>Onarım maliyeti (isteğe bağlı)<input name="repair_cost" type="number" min="0" step="0.01" placeholder="0"></label><button class="btn" type="submit">Çözüm ekle</button></form><form class="app-form comment-form" data-id="'+r.id+'"><label>Yorum<textarea name="body" required minlength="2" maxlength="2000" placeholder="Yorumunu yaz..."></textarea></label><button class="btn" type="submit">Yorum gönder</button></form></div>':'<p class="app-muted">Yorum ve çözüm eklemek için giriş yap.</p>')+'</article>';
+  }).join("");
+  status("feedStatus",sol.error||com.error?"Bazı etkileşimler yüklenemedi.":"Son "+data.length+" bildirim gösteriliyor.");
+ }
+ $("brandSelect").addEventListener("change",fillModels);
+ $("modelSelect").addEventListener("change",fillVariants);
+ $("useVehicle").addEventListener("click",()=>{
+  const id=$("variantSelect").value;selectedVariant=variants.find(v=>v.id===id)||null;
+  if(!selectedVariant){status("vehicleStatus","Önce motor / versiyon seç.",true);return;}
+  const model=models.find(m=>m.id===selectedVariant.model_id),brand=brands.find(b=>b.id===model?.brand_id);
+  const label=[brand?.name,model?.name,selectedVariant.engine_name].filter(Boolean).join(" · ");
+  $("reportVehicle").innerHTML='<option value="'+selectedVariant.id+'">'+esc(label)+'</option>';
+  status("vehicleStatus","Seçildi: "+label);
+ });
+ $("profileForm").addEventListener("submit",async e=>{
+  e.preventDefault();if(!currentUser)return;
+  const {error}=await client.from("profiles").update({display_name:$("profileName").value.trim(),bio:$("profileBio").value.trim()}).eq("id",currentUser.id);
+  status("profileStatus",error?error.message:"Profilin kaydedildi.",!!error);
+ });
+ $("reportForm").addEventListener("submit",async e=>{
+  e.preventDefault();if(!currentUser)return;
+  const variant=$("reportVehicle").value;if(!variant){status("reportStatus","Önce araç seç.",true);return;}
+  const payload={vehicle_id:variant,user_id:currentUser.id,title:$("reportTitle").value.trim(),description:$("reportDescription").value.trim(),category:$("reportCategory").value,mileage_km:$("reportMileage").value?Number($("reportMileage").value):null,severity:$("reportSeverity").value,status:"pending"};
+  const {error}=await client.from("problem_reports").insert(payload);
+  if(error){status("reportStatus",error.message,true);return;}
+  $("reportForm").reset();status("reportStatus","Bildirimin alındı. Moderasyon sonrası yayınlanacak.");await loadFeed();
+ });
+ $("reportFeed").addEventListener("submit",async e=>{
+  e.preventDefault();if(!currentUser)return;
+  const form=e.target,id=form.dataset.id;if(!id)return;
+  if(form.classList.contains("solution-form")){
+   const fd=new FormData(form);const payload={report_id:id,user_id:currentUser.id,description:String(fd.get("description")).trim(),repair_cost:fd.get("repair_cost")?Number(fd.get("repair_cost")):null,currency:"TRY",status:"pending"};
+   const {error}=await client.from("solutions").insert(payload);if(error){status("feedStatus",error.message,true);return;}form.reset();status("feedStatus","Çözümün gönderildi; moderasyon sonrası yayınlanacak.");
+  }else if(form.classList.contains("comment-form")){
+   const fd=new FormData(form);const {error}=await client.from("report_comments").insert({report_id:id,user_id:currentUser.id,body:String(fd.get("body")).trim()});
+   if(error){status("feedStatus",error.message,true);return;}form.reset();status("feedStatus","Yorumun eklendi.");
+  }
+  await loadFeed();
+ });
+ $("refreshReports").addEventListener("click",loadFeed);
+ async function syncUser(user){
+  currentUser=user||null;authGate();
+  if(currentUser){await loadProfile();}else{$("profileName").value="";$("profileBio").value="";}
+  await loadFeed();
+ }
+ client.auth.getSession().then(({data})=>syncUser(data.session?.user||null));
+ client.auth.onAuthStateChange((_event,session)=>{syncUser(session?.user||null);});
+ loadCatalog().then(()=>loadFeed());
 })();
 </script>
 
