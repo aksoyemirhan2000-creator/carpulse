@@ -545,10 +545,7 @@ document.querySelectorAll(".tag").forEach(t=>t.addEventListener("click",()=>{doc
    const variantRes=await client.from("vehicle_variants").select(columns).in("model_id",ids).order("year_from",{ascending:false}).limit(400);
    if(variantRes.error)throw variantRes.error;
    const allVariants=variantRes.data||[];
-   const filteredVariants=allVariants.filter(v=>{
-    const text=[v.engine_name,v.generation_name].filter(Boolean).join(" ");
-    return tokens.every(token=>normalizeSearch(text).includes(normalizeSearch(token))||matchedIds.length===1);
-   });
+   const filteredVariants=allVariants;
    const cards=[];
    ids.forEach(id=>{
     const model=modelMap.get(id);if(!model)return;
