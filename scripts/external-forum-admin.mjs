@@ -36,7 +36,7 @@ switch(command){
  case "check-links": await call({action:"check_links"});break;
  case "help": default:
  console.log(`Commands:
-  list [--status pending_review] [--confidence high] [--category Motor] [--site "Oto Club Türkiye"]
+  list [--status pending_review] [--confidence high] [--category Motor] [--site "Oto Club Türkiye"] [--link-status needs_check]
   approve <id> | reject <id> | remove <id> | delete <id>
   edit <id> --patch '{"summary":"..."}'
   bulk-approve --confidence high --category Motor             # dry-run only
