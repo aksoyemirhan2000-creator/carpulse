@@ -133,7 +133,7 @@ button{letter-spacing:.01em}
     <button type="button" role="tab" id="tab-catalog" aria-controls="panel-catalog" aria-selected="true" data-tab="catalog">🚘 Araç kataloğu</button>
     <button type="button" role="tab" id="tab-issues" aria-controls="panel-issues" aria-selected="false" data-tab="issues">🔧 Arıza &amp; güvenlik</button>
     <button type="button" role="tab" id="tab-community" aria-controls="panel-community" aria-selected="false" data-tab="community">💬 Topluluk</button>
-    <button type="button" role="tab" id="tab-garage" aria-controls="panel-garage" aria-selected="false" data-tab="garage">👤 Hesabım &amp; garajım</button>
+    <button type="button" role="tab" id="tab-garage" aria-controls="panel-garage" aria-selected="false" data-tab="garage">👤 Giriş yap / Hesabım</button>
   </nav>
   <section id="vehicles">
     <div class="sectionhead"><div><h2>Araç kataloğu</h2><p>Marka, model ve versiyon bilgileri katalog kaynağından gelir; topluluk popülerliği veya arıza sayısı değildir.</p></div></div>
@@ -148,7 +148,7 @@ button{letter-spacing:.01em}
         <div class="grid" id="vehicleGrid"><div class="catalog-empty">Aradığın aracı bulmak için üstteki arama alanını veya soldaki filtreleri kullan.</div></div>
       </div>
     </div>
-    <section id="vehicleExperience" class="vehicle-experience" aria-live="polite"><div id="vehicleExperienceHeader"></div><div class="vehicle-detail-tabs" role="tablist" aria-label="Araç detayları"><button type="button" class="active" data-vehicle-tab="overview">Genel bakış</button><button type="button" data-vehicle-tab="reports">Sürücü deneyimleri</button><button type="button" data-vehicle-tab="evidence">Teknik kayıtlar</button></div><div id="vehiclePane-overview" class="vehicle-detail-pane active"></div><div id="vehiclePane-reports" class="vehicle-detail-pane"></div><div id="vehiclePane-evidence" class="vehicle-detail-pane"></div></section>
+    <section id="vehicleExperience" class="vehicle-experience" aria-live="polite"><div id="vehicleExperienceHeader"></div><div class="vehicle-detail-tabs" role="tablist" aria-label="Araç detayları"><button type="button" class="active" data-vehicle-tab="overview">Genel bakış</button><button type="button" data-vehicle-tab="reports">Sürücü deneyimleri</button><button type="button" data-vehicle-tab="evidence">Teknik kayıtlar</button><button type="button" data-vehicle-tab="safety">Güvenlik &amp; geri çağırmalar</button></div><div id="vehiclePane-overview" class="vehicle-detail-pane active"></div><div id="vehiclePane-reports" class="vehicle-detail-pane"></div><div id="vehiclePane-evidence" class="vehicle-detail-pane"></div><div id="vehiclePane-safety" class="vehicle-detail-pane"></div></section>
   </section>
   <div class="two">
     <section id="issues"><div class="sectionhead"><div><h2>Arıza verileri</h2><p>Yalnızca kaynak gösterilebilen gerçek kayıtlar yayımlanır.</p></div></div>
@@ -416,7 +416,7 @@ document.querySelectorAll(".tag").forEach(t=>t.addEventListener("click",()=>{doc
  let currentUser=null, brands=[], models=[], variants=[], selectedVariant=null;
  const client=window.carpulseSupabase;
  if(!client)return;
- function authGate(){document.querySelectorAll("#communityApp input,#communityApp textarea,#communityApp select,#communityApp button").forEach(el=>{if(el.closest("#vehicleForm")||el.closest("#aiForm")){el.disabled=false;return;}el.disabled=!currentUser && el.id!=="refreshReports";});const hint=$("aiLoginHint");if(hint)hint.hidden=!!currentUser;if(!currentUser){status("feedStatus","Paylaşım yapmak ve profilini düzenlemek için önce giriş yap.");status("aiStatus","Belirtilerini yazabilirsin; analizi başlatmak için giriş gerekiyor.");}}
+ function authGate(){const privatePanel=$("communityApp");if(privatePanel)privatePanel.hidden=!currentUser;const accountTab=$("tab-garage");if(accountTab)accountTab.textContent=currentUser?"👤 Hesabım & garajım":"👤 Giriş yap / Kayıt ol";document.querySelectorAll("#communityApp input,#communityApp textarea,#communityApp select,#communityApp button").forEach(el=>{if(el.closest("#vehicleForm")||el.closest("#aiForm")){el.disabled=false;return;}el.disabled=!currentUser && el.id!=="refreshReports";});const hint=$("aiLoginHint");if(hint)hint.hidden=!!currentUser;if(!currentUser){status("feedStatus","Paylaşım yapmak ve profilini düzenlemek için önce giriş yap.");status("aiStatus","Belirtilerini yazabilirsin; analizi başlatmak için giriş gerekiyor.");}}
  async function loadCatalog(){
   try{
    const {data,error}=await client.from("brands").select("id,name").order("name");
@@ -495,41 +495,77 @@ document.querySelectorAll(".tag").forEach(t=>t.addEventListener("click",()=>{doc
  }
  async function searchCatalog(query){
   const q=query.trim();if(!q)return;
-  const notice=$("notice"),grid=$("vehicleGrid");notice.style.display="block";notice.textContent="Katalogda aranıyor...";
-  const pattern="%"+q.replace(/[,%()]/g," ")+"%";
+  const notice=$("notice"),grid=$("vehicleGrid");notice.style.display="block";notice.textContent="Araç kataloğunda aranıyor...";
+  const tokens=[...new Set(q.split(/[\s,;|]+/).map(x=>x.trim()).filter(x=>x.length>1))];
+  const columns="id,model_id,engine_name,fuel_type,transmission,year_from,year_to,generation_name,body_type,displacement_cc,cylinders,power_hp,torque_nm,drivetrain,zero_to_100_s,top_speed_kmh,fuel_economy_combined_l100";
+  const patternFor=token=>"%"+token.replace(/[,%()]/g," ")+"%";
   try{
-   const [brandRes,modelRes,engineRes]=await Promise.all([
-    client.from("brands").select("id,name").ilike("name",pattern).limit(100),
-    client.from("vehicle_models").select("id,brand_id,name").ilike("name",pattern).limit(100),
-    client.from("vehicle_variants").select("id,model_id,engine_name,fuel_type,transmission,year_from,year_to,generation_name,body_type,displacement_cc,cylinders,power_hp,torque_nm,drivetrain,zero_to_100_s,top_speed_kmh,fuel_economy_combined_l100").or("engine_name.ilike."+pattern+",generation_name.ilike."+pattern).limit(100)
-   ]);
-   if(brandRes.error)throw brandRes.error;if(modelRes.error)throw modelRes.error;if(engineRes.error)throw engineRes.error;
-   const matchedBrands=brandRes.data||[],matchedModels=modelRes.data||[],engineRows=engineRes.data||[];
-   const modelIds=new Set(matchedModels.map(x=>x.id));
-   engineRows.forEach(v=>modelIds.add(v.model_id));
-   if(matchedBrands.length){
-    const more=await client.from("vehicle_models").select("id,brand_id,name").in("brand_id",matchedBrands.map(x=>x.id)).limit(100);
-    if(more.error)throw more.error;(more.data||[]).forEach(x=>{modelIds.add(x.id);matchedModels.push(x);});
-   }
-   const related=modelIds.size?await client.from("vehicle_models").select("id,brand_id,name").in("id",[...modelIds]).limit(200):{data:[],error:null};
-   if(related.error)throw related.error;
-   const modelMap=new Map((related.data||[]).map(x=>[x.id,x]));
+   const tokenSets=[];
    const brandMap=new Map(brands.map(x=>[x.id,x]));
-   const extraIds=[...new Set((related.data||[]).map(x=>x.brand_id))].filter(id=>!brandMap.has(id));
-   if(extraIds.length){const extra=await client.from("brands").select("id,name").in("id",extraIds);if(extra.error)throw extra.error;(extra.data||[]).forEach(x=>brandMap.set(x.id,x));}
-   const cards=[],seen=new Set();
-   for(const m of matchedModels){const key="m:"+m.id;if(!seen.has(key)){seen.add(key);cards.push({model:m,variant:null});}}
-   for(const v of engineRows){const m=modelMap.get(v.model_id);if(m&&!seen.has(v.id)){seen.add(v.id);cards.push({model:m,variant:v});}}
-   const shown=cards.slice(0,30);
-   notice.textContent=shown.length?'"'+q+'" için '+shown.length+' eşleşme bulundu.':'"'+q+'" için katalogda eşleşme bulunamadı.';
-   if(!shown.length){grid.innerHTML='<p class="app-muted">Arama sonucu bulunamadı.</p>';return;}
-   grid.innerHTML=shown.map(({model,variant})=>{
+   const modelMap=new Map();
+   const variantMap=new Map();
+   for(const token of tokens){
+    const pattern=patternFor(token);
+    const [brandRes,modelRes,variantRes]=await Promise.all([
+     client.from("brands").select("id,name").ilike("name",pattern).limit(100),
+     client.from("vehicle_models").select("id,brand_id,name").ilike("name",pattern).limit(200),
+     client.from("vehicle_variants").select(columns).or("engine_name.ilike."+pattern+",generation_name.ilike."+pattern).limit(200)
+    ]);
+    if(brandRes.error)throw brandRes.error;if(modelRes.error)throw modelRes.error;if(variantRes.error)throw variantRes.error;
+    (brandRes.data||[]).forEach(x=>brandMap.set(x.id,x));
+    (modelRes.data||[]).forEach(x=>modelMap.set(x.id,x));
+    (variantRes.data||[]).forEach(x=>variantMap.set(x.id,x));
+    const ids=new Set((modelRes.data||[]).map(x=>x.id));
+    (variantRes.data||[]).forEach(x=>ids.add(x.model_id));
+    if(brandRes.data?.length){
+     const expanded=await client.from("vehicle_models").select("id,brand_id,name").in("brand_id",brandRes.data.map(x=>x.id)).limit(1000);
+     if(expanded.error)throw expanded.error;
+     (expanded.data||[]).forEach(x=>{ids.add(x.id);modelMap.set(x.id,x);});
+    }
+    tokenSets.push(ids);
+   }
+   if(!tokenSets.length)throw new Error("Arama için marka, model veya motor adı yaz.");
+   let matchedIds=[...tokenSets[0]].filter(id=>tokenSets.every(set=>set.has(id)));
+   if(!matchedIds.length){
+    // If all words do not match the same field, retry pairwise brand/model matching:
+    // brand and model tokens are resolved independently and intersected at model level.
+    matchedIds=[...new Set(tokenSets.flatMap(set=>[...set]))].filter(id=>tokenSets.every(set=>set.has(id)));
+   }
+   if(!matchedIds.length){
+    notice.textContent='"'+q+'" için eşleşme bulunamadı.';
+    grid.innerHTML='<div class="catalog-empty"><strong>Bu arama için katalog eşleşmesi bulamadık.</strong><p>Marka ve model adını birlikte deneyebilirsin. Örn. Renault Clio.</p></div>';
+    return;
+   }
+   const missing=matchedIds.filter(id=>!modelMap.has(id));
+   if(missing.length){
+    const res=await client.from("vehicle_models").select("id,brand_id,name").in("id",missing).limit(300);
+    if(res.error)throw res.error;(res.data||[]).forEach(x=>modelMap.set(x.id,x));
+   }
+   const ids=matchedIds.slice(0,80);
+   const variantRes=await client.from("vehicle_variants").select(columns).in("model_id",ids).order("year_from",{ascending:false}).limit(400);
+   if(variantRes.error)throw variantRes.error;
+   const allVariants=variantRes.data||[];
+   const filteredVariants=allVariants.filter(v=>{
+    const text=[v.engine_name,v.generation_name].filter(Boolean).join(" ");
+    return tokens.every(token=>normalizeSearch(text).includes(normalizeSearch(token))||matchedIds.length===1);
+   });
+   const cards=[];
+   ids.forEach(id=>{
+    const model=modelMap.get(id);if(!model)return;
     const brand=brandMap.get(model.brand_id);
-    const buttonLabel=variant?"Bu aracı seç":"Modeli seç";
-    return '<article class="catalog-result"><div class="make">'+esc(brand?.name||"")+'</div><h3>'+esc(model.name)+'</h3><p>'+esc(variant?variantLabel(variant):"Model")+'</p><p>'+esc(variant?variantSpecs(variant).join(" · "):"Motor seçeneklerini görmek için araç seçimini kullan.")+'</p><button type="button" class="btn catalog-select" data-model-id="'+model.id+'" data-variant-id="'+(variant?.id||"")+'">'+buttonLabel+'</button></article>';
+    const variantsForModel=filteredVariants.filter(v=>v.model_id===id);
+    if(variantsForModel.length)variantsForModel.slice(0,8).forEach(variant=>cards.push({model,variant,brand}));
+    else cards.push({model,variant:null,brand});
+   });
+   const shown=cards.slice(0,30);
+   notice.textContent='"'+q+'" için '+shown.length+' araç/versiyon eşleşmesi bulundu.';
+   grid.innerHTML=shown.map(({model,variant,brand})=>{
+    const buttonLabel=variant?"Araç profilini aç":"Motor seçeneklerini gör";
+    return '<article class="catalog-result"><div class="make">'+esc(brand?.name||"")+'</div><h3>'+esc(model.name)+'</h3><p>'+esc(variant?variantLabel(variant):"Versiyon seçimi gerekli")+'</p><p>'+esc(variant?variantSpecs(variant).join(" · "):"Motor ve donanım seçeneklerini görüntüle.")+'</p><button type="button" class="btn catalog-select" data-model-id="'+model.id+'" data-variant-id="'+(variant?.id||"")+'">'+buttonLabel+'</button></article>';
    }).join("");
-  }catch(err){notice.textContent="Arama yapılamadı: "+(err.message||err);grid.innerHTML='<p class="app-muted">Arama sırasında hata oluştu.</p>';}
+  }catch(err){notice.textContent="Arama yapılamadı: "+(err.message||err);grid.innerHTML='<div class="catalog-empty">Arama sırasında bir sorun oluştu. Marka ve model seçicisini kullanarak devam edebilirsin.</div>';}
  }
+ function normalizeSearch(value){return String(value||"").replace(/ı/g,"i").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLocaleLowerCase("tr-TR").replace(/[^a-z0-9]/g,"");}
  window.carpulseSearchCatalog=searchCatalog;
  $("vehicleGrid").addEventListener("click",e=>{
   const button=e.target.closest(".catalog-select");
@@ -929,7 +965,7 @@ o.insertAdjacentHTML("beforeend",'<p class="app-muted">'+esc(d.note)+' <a class=
  const panel=$("vehicleExperience");
  function detailTab(name){
   document.querySelectorAll("[data-vehicle-tab]").forEach(b=>b.classList.toggle("active",b.dataset.vehicleTab===name));
-  ["overview","reports","evidence"].forEach(k=>$("vehiclePane-"+k).classList.toggle("active",k===name));
+  ["overview","reports","evidence","safety"].forEach(k=>$("vehiclePane-"+k).classList.toggle("active",k===name));
  }
  document.querySelectorAll("[data-vehicle-tab]").forEach(b=>b.addEventListener("click",()=>detailTab(b.dataset.vehicleTab)));
  async function showProfile(brand,model,v){
@@ -942,6 +978,12 @@ o.insertAdjacentHTML("beforeend",'<p class="app-muted">'+esc(d.note)+' <a class=
   $("vehiclePane-overview").innerHTML='<div class="vehicle-empty">Teknik bilgiler katalog kaynağından gelir. Sürücü bildirimi veya doğrulanmış teknik kayıt bulunmuyorsa tahmin üretilmez.</div><div class="vehicle-data-card"><h4>Teknik performans</h4><p>'+esc(performance||"Bu versiyon için performans verisi bulunmuyor.")+'</p></div>';
   $("vehiclePane-reports").innerHTML='<div class="vehicle-empty">Sürücü bildirimleri yükleniyor…</div>';
   $("vehiclePane-evidence").innerHTML='<div class="vehicle-empty">Teknik kayıtlar yükleniyor…</div>';
+  const safetyPane=$("vehiclePane-safety");
+  if(safetyPane&&!safetyPane.dataset.mounted){["safety-ratings","official-data"].forEach(id=>{const node=$(id);if(node)safetyPane.appendChild(node);});safetyPane.dataset.mounted="1";}
+  ["safetyMake","nhtsaMake"].forEach(id=>{if($(id))$(id).value=brand.name;});
+  ["safetyModel","nhtsaModel"].forEach(id=>{if($(id))$(id).value=model.name;});
+  ["safetyYear","nhtsaYear"].forEach(id=>{if($(id)&&v.year_from)$(id).value=v.year_from;});
+  safetyPane?.classList.add("vehicle-safety-pane");
   $("profileGarageAction").onclick=()=>{$("garageVehicle").value=v.id;document.getElementById("tab-garage").click();$("garageForm").scrollIntoView({behavior:"smooth",block:"center"});};
   $("profileReportAction").onclick=()=>{$("reportVehicle").value=v.id;document.getElementById("tab-community").click();$("reportForm").scrollIntoView({behavior:"smooth",block:"center"});};
   $("profileAiAction").onclick=()=>{$("aiVehicle").value=v.id;document.getElementById("tab-community").click();$("aiForm").scrollIntoView({behavior:"smooth",block:"center"});};
@@ -1166,5 +1208,14 @@ o.insertAdjacentHTML("beforeend",'<p class="app-muted">'+esc(d.note)+' <a class=
 .cp-autocomplete-option{display:block;width:100%;min-height:48px;padding:12px 16px;border:0;border-bottom:1px solid #383838;background:transparent;color:#fff;text-align:left;font:inherit;font-size:16px;cursor:pointer}
 .cp-autocomplete-option:last-child{border-bottom:0}
 .cp-autocomplete-option:active,.cp-autocomplete-option:focus{background:#3a3a3a}
+</style>
+<style>
+/* Step 2: keep personal workspace out of the guest experience and keep vehicle detail tabs usable on mobile. */
+#communityApp[hidden]{display:none!important}
+.vehicle-detail-tabs{scrollbar-width:thin}
+.vehicle-detail-tabs button{white-space:nowrap}
+.vehicle-safety-pane #safety-ratings,.vehicle-safety-pane #official-data{margin:0 0 16px!important}
+.vehicle-safety-pane .app-card{margin-top:0!important}
+@media(max-width:700px){.vehicle-detail-tabs{justify-content:flex-start}.vehicle-detail-tabs button{flex:0 0 auto}.vehicle-safety-pane #safetyForm,.vehicle-safety-pane #nhtsaForm{grid-template-columns:1fr!important}}
 </style>
 </body></html>
