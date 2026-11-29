@@ -61,7 +61,7 @@ export default async function handler(req,res){
     const title=String(body.title||"").trim();
     const dueDate=body.due_date?String(body.due_date):null;
     const dueKm=body.due_mileage_km===""||body.due_mileage_km==null?null:Number(body.due_mileage_km);
-    if(!["oil","inspection","insurance","casco","other"].includes(kind)||!title||title.length>120||(!dueDate&&dueKm===null)||(dueKm!==null&&(!Number.isInteger(dueKm)||dueKm<0||dueKm>2000000))||(dueDate&&!/^\\d{4}-\\d{2}-\\d{2}$/.test(dueDate)))return json(res,400,{error:"Invalid reminder data"});
+    if(!["oil","inspection","insurance","casco","other"].includes(kind)||!title||title.length>120||(!dueDate&&dueKm===null)||(dueKm!==null&&(!Number.isInteger(dueKm)||dueKm<0||dueKm>2000000))||(dueDate&&!/^\d{4}-\d{2}-\d{2}$/.test(dueDate)))return json(res,400,{error:"Invalid reminder data"});
     const created=await api(cfg.url,cfg.key,token,"/rest/v1/maintenance_reminders",{method:"POST",body:{user_id:user.id,kind,title,due_date:dueDate,due_mileage_km:dueKm}});
     return json(res,201,{ok:true,reminder:created?.[0]||null});
   }
