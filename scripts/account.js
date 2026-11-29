@@ -1,11 +1,14 @@
 (() => {
   const $ = (selector) => document.querySelector(selector);
+  const client = window.carpulseAccountClient = window.supabase.createClient("https://flzwunfqbxjpovenufsw.supabase.co", "sb_publishable_zHd85e86rKD7I2Kj0L9EaQ_6o0PtIpy");
   const message = (text) => { const node=$("#accountMessage"); if(node) node.textContent=text; };
   const request = async (action, options={}) => {
+    const { data: { session } } = await client.auth.getSession();
+    if (!session?.access_token) throw new Error("Oturum bulunamadı. Yeniden giriş yap.");
     const response=await fetch("/api/account",{
       method:options.method||"GET",
       credentials:"same-origin",
-      headers:{"Accept":"application/json",...(options.body?{"Content-Type":"application/json","X-CSRF-Token":csrfToken()}:{} )},
+      headers:{"Accept":"application/json","Authorization":"Bearer "+session.access_token,...(options.body?{"Content-Type":"application/json","X-CSRF-Token":csrfToken()}:{} )},
       ...(options.body?{body:JSON.stringify({action,...options.body})}:{})
     });
     const payload=await response.json().catch(()=>({}));
@@ -51,7 +54,7 @@
   $("#deleteAccount")?.addEventListener("click",async()=>{
     const disposition=document.querySelector('input[name="publishedDisposition"]:checked')?.value;
     if(!confirm("Hesabın ve kişisel verilerin silinecek. Bu işlem geri alınamaz. Devam edilsin mi?"))return;
-    try{await fetch("/api/account/delete",{method:"POST",credentials:"same-origin",headers:{"Content-Type":"application/json","X-CSRF-Token":csrfToken()},body:JSON.stringify({published_disposition:disposition})}).then(async r=>{if(!r.ok)throw new Error((await r.json()).error||"Silme işlemi başarısız.");});message("Hesap silme talebi tamamlandı. Oturum kapatılıyor.");location.assign("/");}catch(err){message(err.message);}
+    try{const {data:{session}}=await client.auth.getSession();if(!session?.access_token)throw new Error("Oturum bulunamadı.");await fetch("/api/account/delete",{method:"POST",credentials:"same-origin",headers:{"Authorization":"Bearer "+session.access_token,"Content-Type":"application/json","X-CSRF-Token":csrfToken()},body:JSON.stringify({published_disposition:disposition})}).then(async r=>{if(!r.ok)throw new Error((await r.json()).error||"Silme işlemi başarısız.");});message("Hesap silme talebi tamamlandı. Oturum kapatılıyor.");location.assign("/");}catch(err){message(err.message);}
   });
   document.addEventListener("click",async e=>{
     const button=e.target.closest("[data-delete-report],[data-delete-diagnosis],[data-delete-vehicle]");
