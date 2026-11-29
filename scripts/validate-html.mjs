@@ -39,3 +39,22 @@ if (errors.length) {
   process.exit(1);
 }
 console.log("CARPULSE validation passed: " + inlineCount + " inline scripts parsed, " + ids.length + " IDs checked.");
+
+const api = fs.readFileSync(new URL("../api/vehicle.js", import.meta.url), "utf8");
+try {
+  new Function(api.replace("export default async function handler", "async function handler"));
+} catch (error) {
+  errors.push("Vehicle SSR API syntax: " + error.message);
+}
+try {
+  JSON.parse(fs.readFileSync(new URL("../vercel.json", import.meta.url), "utf8"));
+} catch (error) {
+  errors.push("vercel.json: " + error.message);
+}
+for (const file of ["gizlilik.html", "kullanim-kosullari.html", "icerik-moderasyonu.html", "robots.txt", "sitemap.xml"]) {
+  if (!fs.existsSync(new URL("../" + file, import.meta.url))) errors.push("Missing SEO/legal file: " + file);
+}
+if (!html.includes('class="catalog-tabs app-bottom-nav"') || !html.includes("main.appendChild(panel)")) {
+  errors.push("Tab navigation must mount tab panels inside main.");
+}
+if (!html.includes("<footer>") || !html.includes("</footer>")) errors.push("Footer markup is incomplete.");
