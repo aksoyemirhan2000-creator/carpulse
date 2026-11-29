@@ -983,7 +983,18 @@ o.insertAdjacentHTML("beforeend",'<p class="app-muted">'+esc(d.note)+' <a class=
   ["safetyModel","nhtsaModel"].forEach(id=>{if($(id))$(id).value=model.name;});
   ["safetyYear","nhtsaYear"].forEach(id=>{if($(id)&&v.year_from)$(id).value=v.year_from;});
   safetyPane?.classList.add("vehicle-safety-pane");
-  $("profileGarageAction").onclick=()=>{$("garageVehicle").value=v.id;document.getElementById("tab-garage").click();$("garageForm").scrollIntoView({behavior:"smooth",block:"center"});};
+  $("profileGarageAction").onclick=()=>{
+   const communityApp=$("communityApp");
+   if(!communityApp||communityApp.hidden){
+    document.getElementById("tab-garage").click();
+    $("account")?.scrollIntoView({behavior:"smooth",block:"center"});
+    $("authMessage").textContent="Garajına araç eklemek için önce giriş yap veya kayıt ol.";
+    return;
+   }
+   document.getElementById("tab-community").click();
+   $("garageVehicle").value=v.id;
+   requestAnimationFrame(()=>$("garageForm").scrollIntoView({behavior:"smooth",block:"center"}));
+  };
   $("profileReportAction").onclick=()=>{$("reportVehicle").value=v.id;document.getElementById("tab-community").click();$("reportForm").scrollIntoView({behavior:"smooth",block:"center"});};
   $("profileAiAction").onclick=()=>{$("aiVehicle").value=v.id;document.getElementById("tab-community").click();$("aiForm").scrollIntoView({behavior:"smooth",block:"center"});};
   const results=await Promise.all([
