@@ -39,6 +39,20 @@ for (const required of [
 }
 
 if (inlineCount < 2) errors.push("Expected the Supabase app scripts to be present.");
+
+const accountHtml = fs.readFileSync(new URL("../hesabim.html", import.meta.url), "utf8");
+if (!accountHtml.includes('id="accountWorkspace"') || !accountHtml.includes('data-account-tab="privacy"')) errors.push("Account dashboard sections are incomplete.");
+if (!accountHtml.includes('name="publishedDisposition"') || !accountHtml.includes('id="exportJson"')) errors.push("Account privacy controls or export actions are missing.");
+const accountJs = fs.readFileSync(new URL("./account.js", import.meta.url), "utf8");
+try { new Function(accountJs); } catch (error) { errors.push("Account dashboard JavaScript: " + error.message); }
+for (const file of ["api/account/index.js", "api/account/export.js", "api/account/delete.js"]) {
+  try {
+    const source = fs.readFileSync(new URL("../" + file, import.meta.url), "utf8");
+    new Function(source.replace("export default async function handler", "async function handler"));
+  } catch (error) { errors.push(file + ": " + error.message); }
+}
+if (!fs.existsSync(new URL("../supabase/migrations/202611290011_account_privacy_reminders.sql", import.meta.url))) errors.push("Missing account privacy/reminders migration.");
+
 if (errors.length) {
   console.error(errors.join("\n"));
   process.exit(1);
