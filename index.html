@@ -197,7 +197,9 @@ body{padding-bottom:calc(100px + env(safe-area-inset-bottom))}
     </section>
   </div>
 
-  <section class="auth-section" id="account">
+  <section class="app-card" id="guestTriage" style="margin:32px 0"><div class="app-title-row"><div><h2>Ücretsiz araç belirti ön değerlendirmesi</h2><p>Üye olmadan iki deneme. Metin yalnızca bu cihazda işlenir; sunucuya gönderilmez.</p></div><span class="status">2 ücretsiz deneme</span></div><form class="app-form" id="guestTriageForm"><label>Belirtiler<textarea id="guestTriageSymptoms" minlength="10" maxlength="3000" required placeholder="Örn. Motor soğukken ilk çalıştırmada tıkırtı oluyor..."></textarea></label><label>Hangi koşulda oluyor?<input id="guestTriageConditions" maxlength="500" placeholder="Soğuk motor, hızlanma, frenleme vb."></label><button class="btn primary" type="submit">Ücretsiz ön değerlendirme yap</button><div id="guestTriageStatus" class="app-status" role="status" aria-live="polite"></div></form><div id="guestTriageResult" class="comment-line" aria-live="polite"></div><p class="app-muted">Bu araç yapay zekâ teşhisi değildir. Kural tabanlı yönlendirme yapar; arıza olmadığını kanıtlamaz ve servis kontrolünün yerini tutmaz. Fren, direksiyon, yakıt kaçağı, duman veya aşırı ısınmada aracı kullanmayı bırak.</p></section>
+
+<section class="auth-section" id="account">
     <div class="auth-panel">
       <h2 data-i="authTitle">CARPULSE hesabın</h2>
       <p data-i="authIntro">Deneyim paylaşmak ve topluluğa katılmak için giriş yap veya hesap oluştur.</p>
@@ -736,6 +738,15 @@ document.querySelectorAll(".tag").forEach(t=>t.addEventListener("click",()=>{doc
   const urgency=critical?"stop":found.some(r=>r.urgency==="high")?"high":found.length?"medium":"unknown";
   return {summary:found.length?"Belirtilerin şu sistemlerle ilişkili olabileceği görülüyor. Bu bir arıza teşhisi değildir.":"Metinde güvenilir bir belirti eşleşmesi bulunamadı. Daha somut koşul ve belirti bilgisi ekle.",urgency,possible_causes:found.map(r=>({cause:r.title,likelihood:"İncelenmeli",reasoning:r.reason})),safe_checks:[...new Set(found.flatMap(r=>r.checks))].slice(0,6),professional_help_when:[...new Set(found.flatMap(r=>r.help))].slice(0,6),disclaimer:"Bu ücretsiz sonuç, cihazında çalışan basit anahtar kelime kurallarıyla hazırlanır; yapay zekâ değildir, kesin teşhis veya güvenli sürüş onayı vermez. Eşleşme çıkmaması sorun olmadığı anlamına gelmez."};
  }
+ $("guestTriageForm").addEventListener("submit",e=>{
+  e.preventDefault();const symptoms=$("guestTriageSymptoms").value.trim();if(symptoms.length<10){status("guestTriageStatus","Belirtileri en az 10 karakterle anlat.",true);return;}
+  const key="carpulse_guest_triage_v1";let used=0;try{used=Number(localStorage.getItem(key)||0)}catch{}
+  if(used>=2){status("guestTriageStatus","Bu tarayıcıdaki 2 ücretsiz deneme kullanıldı. Üye girişiyle devam edebilirsin.",true);return;}
+  try{localStorage.setItem(key,String(used+1))}catch{}
+  const x=localVehicleTriage(symptoms,$("guestTriageConditions").value.trim());
+  $("guestTriageResult").innerHTML='<h3>'+esc(x.summary)+'</h3><p><strong>Aciliyet:</strong> '+esc(x.urgency)+'</p><h4>Olası sistemler</h4>'+((x.possible_causes||[]).map(c=>'<p><strong>'+esc(c.cause)+'</strong> · '+esc(c.likelihood)+'<br>'+esc(c.reasoning)+'</p>').join("")||'<p>Belirgin eşleşme yok; daha ayrıntılı bilgi gerek.</p>')+'<h4>Güvenli kontroller</h4><ul>'+x.safe_checks.map(t=>'<li>'+esc(t)+'</li>').join("")+'</ul><h4>Servise başvur</h4><ul>'+x.professional_help_when.map(t=>'<li>'+esc(t)+'</li>').join("")+'</ul><p>'+esc(x.disclaimer)+'</p>';
+  status("guestTriageStatus","Değerlendirme tamamlandı · "+(used+1)+"/2 deneme kullanıldı.");
+ });
  $("aiForm").addEventListener("submit",async e=>{
   e.preventDefault();
   const symptoms=$("aiSymptoms").value.trim();if(symptoms.length<10){status("aiStatus","Belirtileri en az 10 karakterle anlat.",true);return;}
