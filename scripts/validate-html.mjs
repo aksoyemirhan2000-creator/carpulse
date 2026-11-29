@@ -29,6 +29,7 @@ for (const required of [
   'id="reportFeed"',
   'id="notificationList"',
   'id="vehicleForm"',
+  'id="vehiclePane-external"',
   'id="guestTriageForm"',
   'id="guestTriageSymptoms"',
   'id="moderationPanel"',
@@ -68,6 +69,11 @@ if (!html.includes('class="catalog-tabs app-bottom-nav"') || !html.includes("mai
   errors.push("Tab navigation must mount tab panels inside main.");
 }
 if (!html.includes("<footer>") || !html.includes("</footer>")) errors.push("Footer markup is incomplete.");
+if (!html.includes("external_forum_records") || !html.includes("Dış kaynak · ") ||
+    !html.includes("doğrulanmış arıza istatistiği sayılmaz")) {
+  errors.push("External forum archive must remain separately labeled with the required disclaimer.");
+}
+if (!html.includes('data-vehicle-tab="external"')) errors.push("Missing external forum vehicle tab.");
 const guestSection = html.indexOf('id="guestTriage"');
 const memberSection = html.indexOf('id="communityApp"');
 if (guestSection < 0 || (memberSection >= 0 && guestSection > memberSection)) errors.push("Guest triage must be available outside the member-only workspace.");
