@@ -35,7 +35,7 @@ switch(command){
  case "delete-source": if(!id)throw new Error("delete-source <source-id>");else await call({action:"delete_source",source_id:id});break;
  case "check-links": await call({action:"check_links"});break;
  case "help": default:
- console.log(\`Commands:
+ console.log(`Commands:
   list [--status pending_review] [--confidence high] [--category Motor] [--site "Oto Club Türkiye"]
   approve <id> | reject <id> | remove <id> | delete <id>
   edit <id> --patch '{"summary":"..."}'
@@ -45,5 +45,5 @@ switch(command){
   delete-source <source-id>
 
 Bulk approval always prints a dry-run count first. Only --apply --yes publishes.
-\`);
+`);
 }
