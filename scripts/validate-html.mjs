@@ -99,7 +99,7 @@ if (!pricingHtml.includes("CARPULSE Plus") || !pricingHtml.includes("√ñdeme hen√
 if (!html.includes('href="/hesabim.html"') || !html.includes('id="adminShortcut"')) errors.push("Main navigation must expose the account and role-gated management destinations.");
 
 if (errors.length) {
-  console.error(errors.join("\\n"));
+  console.error(errors.join("\n"));
   process.exit(1);
 }
 console.log("CARPULSE validation passed: " + inlineCount + " main inline scripts parsed, " + ids.length + " IDs checked, account/admin/pricing routes verified.");
