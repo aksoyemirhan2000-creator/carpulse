@@ -100,14 +100,18 @@ TEXT: \${body.slice(0,7000)}\`;
  const d=await r.json();const txt=(d.output??[]).flatMap(x=>x.content??[]).filter(x=>x.type==="output_text").map(x=>x.text).join("");
  return JSON.parse(txt);
 }
+function norm(value){return String(value??"").normalize("NFD").replace(/[\\u0300-\\u036f]/g,"").toLocaleLowerCase("tr").replace(/[^a-z0-9]+/g," ").trim();}
 async function catalogMatch(item,brands,models,variants){
- const t=(item.title+" "+item.summary).toLocaleLowerCase("tr");
- const brand=brands.find(b=>t.includes(b.name.toLocaleLowerCase("tr")));
- if(!brand)return {brand_id:null,model_id:null,engine_id:null,match_confidence:"none"};
- const model=models.find(m=>m.brand_id===brand.id&&t.includes(m.name.toLocaleLowerCase("tr")));
- if(!model)return {brand_id:null,model_id:null,engine_id:null,match_confidence:"none"};
- const engine=variants.find(v=>v.model_id===model.id&&v.engine_name&&t.includes(v.engine_name.toLocaleLowerCase("tr")));
+ const brand=brands.find(b=>norm(b.name)===norm(item.brand_hint));
+ const model=brand&&models.find(m=>m.brand_id===brand.id&&norm(m.name)===norm(item.model_hint));
+ if(!brand||!model)return {brand_id:null,model_id:null,engine_id:null,match_confidence:"none"};
+ const engine=item.engine_hint?variants.find(v=>v.model_id===model.id&&norm(v.engine_name)===norm(item.engine_hint)):null;
  return engine?{brand_id:brand.id,model_id:model.id,engine_id:engine.id,match_confidence:"high"}:{brand_id:brand.id,model_id:model.id,engine_id:null,match_confidence:"medium"};
+}
+function similarTitle(a,b){
+ const aa=new Set(norm(a).split(" ").filter(x=>x.length>2)),bb=new Set(norm(b).split(" ").filter(x=>x.length>2));
+ if(!aa.size||!bb.size)return false;let overlap=0;for(const x of aa)if(bb.has(x))overlap++;
+ return overlap/Math.min(aa.size,bb.size)>=0.85;
 }
 async function main(){
  if(!BASE||!SERVICE||!ANON||!ADMIN_JWT)throw new Error("Set SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY, SUPABASE_ANON_KEY and SUPABASE_ADMIN_JWT.");
@@ -148,8 +152,14 @@ async function main(){
     if(!summary.summary||summary.summary.length>700||/[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}/i.test(summary.summary))continue;
     const record={title:fields.title,summary:summary.summary,category:CATEGORIES.includes(summary.category)?summary.category:categoryFor(fields.title+" "+summary.summary),
       source_published_at:fields.published_at,source_url:u.href,source_id:source.id,
-      model_year_from:summary.model_year_from??null,model_year_to:summary.model_year_to??null,mileage_km:summary.mileage_km??null};
+      brand_hint:summary.brand??"",model_hint:summary.model??"",engine_hint:summary.engine??"",
+      model_year_from:Number.isInteger(summary.model_year_from)&&summary.model_year_from>=1886&&summary.model_year_from<=2100?summary.model_year_from:null,
+      model_year_to:Number.isInteger(summary.model_year_to)&&summary.model_year_to>=1886&&summary.model_year_to<=2100?summary.model_year_to:null,
+      mileage_km:Number.isInteger(summary.mileage_km)&&summary.mileage_km>=0&&summary.mileage_km<=2000000?summary.mileage_km:null};
     Object.assign(record,await catalogMatch(record,brands,models,variants));
+    const prior=await rest("external_forum_records?select=title,source_url&source_site=eq."+encodeURIComponent(source.source_site)+"&limit=5000");
+    if(prior.some(x=>similarTitle(x.title,record.title))){console.log("SKIP near-duplicate title:",u.href);cache[u.href]={seen:true,checkedAt:new Date().toISOString()};continue;}
+    delete record.brand_hint;delete record.model_hint;delete record.engine_hint;
     const result=await admin({action:"import",records:[record]});
     staged+=result.inserted??0;cache[u.href]={seen:true,checkedAt:new Date().toISOString()};
    }
