@@ -963,9 +963,8 @@ o.insertAdjacentHTML("beforeend",'<p class="app-muted">'+esc(d.note)+' <a class=
 
 
 <script>
-/* Local catalogue autocomplete for NHTSA lookup forms.
-   Suggestions come from CARPULSE's Supabase vehicle catalogue so they do not depend on browser access to NHTSA vPIC.
-   The user may still enter any make/model manually; the NHTSA query remains a US-market reference lookup. */
+/* Accessible custom autocomplete for iOS Safari and desktop.
+   Suggestions use CARPULSE's own Supabase catalogue; no native datalist popup is required. */
 (() => {
  const client=window.carpulseSupabase;
  const configs=[
@@ -973,89 +972,104 @@ o.insertAdjacentHTML("beforeend",'<p class="app-muted">'+esc(d.note)+' <a class=
   {make:"nhtsaMake",model:"nhtsaModel",makeList:"nhtsaMakeOptions",modelList:"nhtsaModelOptions",status:"nhtsaStatus"}
  ];
  const normalize=value=>String(value||"").replace(/ı/g,"i").replace(/İ/g,"I").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLocaleLowerCase("en-US").replace(/[^a-z0-9]/g,"");
- const escapeHtml=value=>String(value??"").replace(/[&<>"]/g,char=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[char]));
- const makeCache=new Map(),modelCache=new Map();
- let makes=[];
- function fill(list,items,query=""){
+ const esc=value=>String(value??"").replace(/[&<>"]/g,ch=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[ch]));
+ let makes=null;
+ const modelCache=new Map();
+ function attachList(input,id){
+  const box=document.createElement("div");
+  box.id=id;box.className="cp-autocomplete-list";box.setAttribute("role","listbox");box.hidden=true;
+  input.insertAdjacentElement("afterend",box);
+  input.setAttribute("aria-autocomplete","list");input.setAttribute("aria-controls",id);
+  return box;
+ }
+ function render(box,items,onPick){
+  box.innerHTML="";
+  if(!items.length){box.hidden=true;return;}
+  items.slice(0,12).forEach(item=>{
+   const button=document.createElement("button");
+   button.type="button";button.className="cp-autocomplete-option";button.setAttribute("role","option");button.textContent=item.label;
+   button.addEventListener("pointerdown",event=>event.preventDefault());
+   button.addEventListener("click",()=>{onPick(item);box.hidden=true;});
+   box.appendChild(button);
+  });
+  box.hidden=false;
+ }
+ function filter(items,query,key=item=>item){
   const q=normalize(query);
-  list.innerHTML=items.filter(item=>!q||normalize(item).includes(q)).slice(0,100).map(item=>'<option value="'+escapeHtml(item)+'"></option>').join("");
+  if(!q)return items.slice(0,12);
+  return items.filter(item=>normalize(key(item)).includes(q)).sort((a,b)=>{
+   const aa=normalize(key(a)),bb=normalize(key(b));
+   return Number(!aa.startsWith(q))-Number(!bb.startsWith(q));
+  }).slice(0,12);
  }
  async function loadMakes(){
-  if(makes.length)return makes;
+  if(makes)return makes;
   if(!client)throw new Error("Araç kataloğu bağlantısı hazır değil.");
   const {data,error}=await client.from("brands").select("id,name").order("name").range(0,999);
   if(error)throw error;
-  makes=(data||[]).filter(row=>row.name).map(row=>({id:row.id,name:row.name}));
+  makes=(data||[]).filter(row=>row.name);
   return makes;
  }
  async function loadModels(brand){
   if(modelCache.has(brand.id))return modelCache.get(brand.id);
-  const {data,error}=await client.from("vehicle_models").select("name").eq("brand_id",brand.id).order("name").range(0,1999);
+  const {data,error}=await client.from("vehicle_models").select("id,name").eq("brand_id",brand.id).order("name").range(0,1999);
   if(error)throw error;
-  const names=[...new Set((data||[]).map(row=>row.name).filter(Boolean))];
-  modelCache.set(brand.id,names);
-  return names;
- }
- function findBest(value,items,key=item=>item){
-  const q=normalize(value);if(!q)return null;
-  const exact=items.find(item=>normalize(key(item))===q);if(exact)return exact;
-  const starts=items.filter(item=>normalize(key(item)).startsWith(q));
-  if(starts.length===1)return starts[0];
-  const contains=items.filter(item=>normalize(key(item)).includes(q));
-  return contains.length===1?contains[0]:null;
+  const models=(data||[]).filter(row=>row.name);
+  modelCache.set(brand.id,models);
+  return models;
  }
  async function init(cfg){
   const make=document.getElementById(cfg.make),model=document.getElementById(cfg.model);
-  const makeList=document.getElementById(cfg.makeList),modelList=document.getElementById(cfg.modelList);
-  if(!make||!model||!makeList||!modelList)return;
+  if(!make||!model)return;
+  const makeBox=attachList(make,cfg.makeList+"Popup"),modelBox=attachList(model,cfg.modelList+"Popup");
+  let selectedBrand=null,availableModels=[];
+  make.disabled=true;model.disabled=true;
   try{
    const allMakes=await loadMakes();
-   fill(makeList,allMakes.map(row=>row.name));
    make.disabled=false;model.disabled=false;model.placeholder="Önce marka yaz";
-   make.addEventListener("input",async()=>{
-    delete make.dataset.catalogBrandId;
-    model.value="";modelList.innerHTML="";
-    const match=findBest(make.value,allMakes,row=>row.name);
-    if(match){
-     make.dataset.catalogBrandId=match.id;
-     try{fill(modelList,await loadModels(match));model.placeholder="Model yazın veya listeden seçin";}
-     catch(error){model.placeholder="Modeli serbestçe yazabilirsiniz";}
-    }else{
-     const q=normalize(make.value);
-     fill(makeList,allMakes.map(row=>row.name),make.value);
-     const candidates=allMakes.filter(row=>normalize(row.name).includes(q));
-     if(q&&candidates.length===1){
-      make.dataset.catalogBrandId=candidates[0].id;
-      try{fill(modelList,await loadModels(candidates[0]));}catch(error){}
-     }
+   const suggestMakes=()=>render(makeBox,filter(allMakes,make.value,row=>row.name).map(row=>({label:row.name,row})),async item=>{
+    selectedBrand=item.row;make.value=item.row.name;make.dataset.catalogBrandId=item.row.id;
+    model.value="";model.placeholder="Modeller yükleniyor...";model.disabled=true;modelBox.hidden=true;
+    try{
+     availableModels=await loadModels(selectedBrand);
+     model.disabled=false;model.placeholder=availableModels.length?"Model yazın veya listeden seçin":"Modeli serbestçe yazabilirsiniz";
+     if(availableModels.length)render(modelBox,availableModels.slice(0,12).map(row=>({label:row.name,row})),item=>{model.value=item.row.name;model.dataset.catalogModelId=item.row.id;});
+    }catch(error){
+     model.disabled=false;model.placeholder="Modeli serbestçe yazabilirsiniz";
+     const status=document.getElementById(cfg.status);if(status)status.textContent="Model önerileri yüklenemedi; model adını elle yazabilirsiniz.";
     }
    });
-   make.addEventListener("change",async()=>{
-    const match=findBest(make.value,allMakes,row=>row.name);
-    if(!match)return;
-    make.value=match.name;make.dataset.catalogBrandId=match.id;
-    try{fill(modelList,await loadModels(match));model.disabled=false;model.placeholder="Model yazın veya listeden seçin";}
-    catch(error){model.disabled=false;model.placeholder="Modeli serbestçe yazabilirsiniz";}
+   make.addEventListener("focus",suggestMakes);
+   make.addEventListener("input",()=>{
+    selectedBrand=null;availableModels=[];delete make.dataset.catalogBrandId;delete model.dataset.catalogModelId;
+    model.value="";model.placeholder="Önce marka yaz";
+    suggestMakes();
+   });
+   make.addEventListener("change",()=>{
+    const match=filter(allMakes,make.value,row=>row.name).find(row=>normalize(row.name)===normalize(make.value));
+    if(match){selectedBrand=match;make.value=match.name;make.dataset.catalogBrandId=match.id;
+     loadModels(match).then(rows=>{availableModels=rows;model.disabled=false;model.placeholder=rows.length?"Model yazın veya listeden seçin":"Modeli serbestçe yazabilirsiniz";}).catch(()=>{model.disabled=false;});
+    }
+   });
+   model.addEventListener("focus",()=>{
+    if(selectedBrand&&availableModels.length)render(modelBox,filter(availableModels,model.value,row=>row.name).map(row=>({label:row.name,row})),item=>{model.value=item.row.name;model.dataset.catalogModelId=item.row.id;});
    });
    model.addEventListener("input",()=>{
-    const id=make.dataset.catalogBrandId;
-    if(!id)return;
-    const brand=allMakes.find(row=>String(row.id)===String(id));
-    if(brand&&modelCache.has(brand.id))fill(modelList,modelCache.get(brand.id),model.value);
+    delete model.dataset.catalogModelId;
+    if(selectedBrand)render(modelBox,filter(availableModels,model.value,row=>row.name).map(row=>({label:row.name,row})),item=>{model.value=item.row.name;model.dataset.catalogModelId=item.row.id;});
    });
-   model.addEventListener("change",()=>{
-    const id=make.dataset.catalogBrandId;
-    const brand=allMakes.find(row=>String(row.id)===String(id));
-    const names=brand?modelCache.get(brand.id)||[]:[];
-    const match=findBest(model.value,names);
-    if(match)model.value=match;
+   model.addEventListener("keydown",event=>{
+    if(event.key==="Escape")modelBox.hidden=true;
+   });
+   make.addEventListener("keydown",event=>{if(event.key==="Escape")makeBox.hidden=true;});
+   document.addEventListener("pointerdown",event=>{
+    if(!makeBox.contains(event.target)&&event.target!==make)makeBox.hidden=true;
+    if(!modelBox.contains(event.target)&&event.target!==model)modelBox.hidden=true;
    });
   }catch(error){
-   make.disabled=false;model.disabled=false;
-   make.placeholder="Marka yazın";
-   model.placeholder="Model yazın";
+   make.disabled=false;model.disabled=false;make.placeholder="Marka yazın";model.placeholder="Model yazın";
    const status=document.getElementById(cfg.status);
-   if(status)status.textContent="Otomatik öneriler şu anda yüklenemedi; marka ve modeli elle yazabilirsiniz. "+error.message;
+   if(status)status.textContent="Marka/model önerileri şu anda yüklenemedi; alanlara elle yazabilirsiniz. "+error.message;
   }
  }
  configs.forEach(init);
@@ -1144,5 +1158,13 @@ o.insertAdjacentHTML("beforeend",'<p class="app-muted">'+esc(d.note)+' <a class=
 .safety-meta dt{font-size:11px;color:#bbb}.safety-meta dd{margin:3px 0 0;overflow-wrap:anywhere}
 .safety-summary .stat{min-width:0;flex:1}
 @media(max-width:480px){.safety-summary{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}.safety-detail-grid,.safety-meta{grid-template-columns:1fr}}
+</style>
+<style>
+/* Custom autocomplete popovers work consistently on iOS Safari, unlike native datalist menus. */
+.cp-autocomplete-list{position:relative;z-index:50;display:flex;flex-direction:column;max-height:240px;overflow-y:auto;margin-top:6px;border:1px solid #555;border-radius:12px;background:#202020;box-shadow:0 12px 28px rgba(0,0,0,.45)}
+.cp-autocomplete-list[hidden]{display:none}
+.cp-autocomplete-option{display:block;width:100%;min-height:48px;padding:12px 16px;border:0;border-bottom:1px solid #383838;background:transparent;color:#fff;text-align:left;font:inherit;font-size:16px;cursor:pointer}
+.cp-autocomplete-option:last-child{border-bottom:0}
+.cp-autocomplete-option:active,.cp-autocomplete-option:focus{background:#3a3a3a}
 </style>
 </body></html>
