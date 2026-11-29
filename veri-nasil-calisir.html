@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="CARPULSE araç verilerinin kaynaklarını, kapsamını, sınırlamalarını ve doğrulama yöntemini açıklar.">
+<title>Veri nasıl çalışır? | CARPULSE</title>
+<style>
+:root{color-scheme:dark;--bg:#080808;--panel:#141414;--line:#383838;--text:#f7f7f7;--muted:#c2c2c2}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:16px/1.7 Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif}
+.wrap{max-width:900px;margin:auto;padding:28px 20px 70px}a{color:#fff;text-decoration:underline;text-underline-offset:3px}
+header{border-bottom:1px solid var(--line);padding:18px 0}.brand{font-weight:900;letter-spacing:1.5px;text-decoration:none;font-size:22px}
+h1{font-size:clamp(30px,5vw,46px);line-height:1.15;margin:38px 0 12px}h2{font-size:22px;margin:0 0 10px}p,li{color:var(--muted)}
+section{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:22px;margin:16px 0}
+li{margin:8px 0}.back{display:inline-block;margin-top:22px}.note{font-size:13px}
+</style>
+</head>
+<body><header><div class="wrap" style="padding-top:0;padding-bottom:0"><a class="brand" href="/">CARPULSE</a></div></header>
+<main class="wrap">
+<h1>Veri nasıl çalışır?</h1>
+<p>CARPULSE farklı kaynak türlerini birbirinden ayırır. Bir kaydın görünmesi, tek başına araçta üretim hatası veya Türkiye'de yaygın arıza bulunduğu anlamına gelmez.</p>
+<section><h2>NHTSA güvenlik testleri</h2>
+<p>Güvenlik puanları ABD Ulusal Karayolu Trafik Güvenliği İdaresinin (NHTSA) NCAP test protokolünden gelir. Bunlar Euro NCAP puanları değildir. Türkiye'de aynı model adıyla satılan aracın donanımı, motoru, gövde tipi veya üretim serisi farklı olabilir. Yalnızca NHTSA tarafından test edilmiş varyantlar listelenir; sonuç, test edilen varyantla sınırlıdır.</p>
+<p><a href="https://www.nhtsa.gov/ratings" target="_blank" rel="noopener">NHTSA güvenlik testleri</a></p></section>
+<section><h2>NHTSA şikâyetleri ve geri çağırmalar</h2>
+<ul>
+<li>NHTSA kayıtları ABD pazarına aittir; Türkiye'de satılan araçların donanım, motor ve üretim partileri farklı olabilir. Bu veri Türkiye'deki arıza sıklığını temsil etmez.</li>
+<li>Tüketici şikâyetleri kullanıcı beyanıdır; doğrulanmış arıza veya kusur kararı değildir.</li>
+<li>Geri çağırmalar ayrı resmî kayıtlardır ve kullanıcı şikâyetleriyle aynı kategoriye konulmaz.</li>
+<li>Şikâyetlerde geçen bileşen sayıları, o bileşenin arıza oranı değildir.</li>
+</ul>
+<p><a href="https://www.nhtsa.gov/nhtsa-datasets-and-apis" target="_blank" rel="noopener">NHTSA veri kümeleri ve API dokümantasyonu</a> · <a href="https://www.nhtsa.gov/recalls" target="_blank" rel="noopener">NHTSA geri çağırma sorgusu</a></p></section>
+<section><h2>Arıza sıklığı ve topluluk bildirimleri</h2>
+<ul>
+<li>Analiz yalnızca CARPULSE'ta görüntülenmesine izin verilen yayımlanmış sürücü bildirimlerini sayar.</li>
+<li>Bildirim sayısı, bileşen dağılımı ve bildirim anındaki kilometre ayrı ayrı gösterilir.</li>
+<li>Araç parkı veya satış adedi paydası bulunmadığından bildirimler arıza oranı değildir. Ülkeler veya modeller arasında doğrudan güvenilirlik karşılaştırması yapılamaz.</li>
+<li>Kayıt bulunmaması, araçta sorun olmadığı anlamına gelmez. Kayıt yoksa güvenilirlik puanı veya sıralama üretilmez.</li>
+</ul></section>
+<section><h2>Kronik arıza ve teknik kayıt kütüphanesi</h2>
+<p>Kayıtlar kaynak ve doğrulama seviyesiyle birlikte sunulur. Şikâyet, teknik servis bülteni (TSB), resmî inceleme, üretici iletişimi ve geri çağırma ayrı sınıflandırılır.</p>
+<ul>
+<li><b>Üretici teknik bültenleri (TSB):</b> NHTSA'nın yayımladığı teknik servis bülteni özetleri tüm üretici bültenlerini kapsamayabilir; her bülten arıza kanıtı değildir. <a href="https://data.transportation.gov/d/hczg-qbhf" target="_blank" rel="noopener">NHTSA TSB veri kümesi</a>.</li>
+<li><b>Resmî kusur incelemeleri:</b> NHTSA ODI incelemeleri şikâyetlerden sonra yürütülen resmî araştırmalardır. İnceleme açılması tek başına kusurun kanıtlandığı anlamına gelmez. <a href="https://www.nhtsa.gov/nhtsa-datasets-and-apis#investigations" target="_blank" rel="noopener">ODI inceleme verileri</a>.</li>
+<li><b>Üretici iletişimleri:</b> Üreticilerin NHTSA'ya sunduğu bildirim, bülten ve iletişimler güvenlikle ilgili olmayan arıza ve performans sorunlarını da içerebilir. <a href="https://data.transportation.gov/stories/s/3pds-7tk9" target="_blank" rel="noopener">NHTSA üretici iletişimleri panosu</a>.</li>
+<li><b>Geri çağırmalar:</b> Resmî güvenlik geri çağırmaları kullanıcı şikâyetlerinden ayrı tutulur. <a href="https://www.nhtsa.gov/recalls" target="_blank" rel="noopener">NHTSA geri çağırma sorgusu</a>.</li>
+</ul>
+<p>Bu teknik kaynakların çoğu ABD pazarına aittir. Aynı model adı Türkiye'de farklı motor, donanım veya üretim serisiyle satılmış olabilir. CARPULSE bu kayıtları Türkiye'deki arıza sıklığı gibi sunmaz.</p></section>
+<section><h2>Araç profili ve kayıt bulunmaması</h2>
+<p>Bir araç versiyonunda yayımlanmış sürücü bildirimi veya teknik kayıt bulunmaması, o araçta sorun olmadığı anlamına gelmez. Kütüphanedeki teknik kayıtlar marka/model eşleşmesine dayanabilir; her zaman motor veya donanım varyantı seviyesinde doğrulanmış olmayabilir.</p></section>
+<p class="note">Kaynakların kapsamı ve erişilebilirliği zaman içinde değişebilir. Her kayıt için mümkün olduğunda kaynak bağlantısı ve referans bilgisi gösterilir.</p>
+<a class="back" href="/">← CARPULSE'a dön</a>
+</main></body></html>
