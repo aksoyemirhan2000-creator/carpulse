@@ -903,7 +903,8 @@ o.insertAdjacentHTML("beforeend",'<p class="app-muted">'+esc(d.note)+' <a class=
     ["community", ["#community", "#communityApp", ".cta"]],
     ["garage", ["#account"]]
   ];
-  const tabs = main.querySelector(".catalog-tabs");
+  const tabs = document.querySelector(".catalog-tabs.app-bottom-nav");
+  if (!tabs) { console.error("CARPULSE navigation bar missing"); return; }
   specs.forEach(([key, selectors]) => {
     const panel = document.createElement("section");
     panel.className = "tab-panel" + (key === "catalog" ? " active" : "");
