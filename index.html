@@ -1273,4 +1273,7 @@ o.insertAdjacentHTML("beforeend",'<p class="app-muted">'+esc(d.note)+' <a class=
 .vehicle-safety-pane .app-card{margin-top:0!important}
 @media(max-width:700px){.vehicle-detail-tabs{justify-content:flex-start}.vehicle-detail-tabs button{flex:0 0 auto}.vehicle-safety-pane #safetyForm,.vehicle-safety-pane #nhtsaForm{grid-template-columns:1fr!important}}
 </style>
+<script>
+(()=>{const params=new URLSearchParams(location.search);const vehicle=params.get("vehicle");if(vehicle){const input=document.getElementById("query");const form=document.getElementById("searchForm");if(input&&form){input.value=vehicle;form.requestSubmit();}}})();
+</script>
 </body></html>
