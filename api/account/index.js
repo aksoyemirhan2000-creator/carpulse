@@ -31,7 +31,8 @@ export default async function handler(req,res){
        q("ai_diagnoses","id,symptoms,result,status,created_at,vehicle_variant_id"),
        q("user_vehicles","id,nickname,current_mileage_km,is_primary,created_at,vehicle_variant_id"),
        q("user_notifications","id,message,kind,is_read,created_at"),
-       api(cfg.url,cfg.key,token,"/rest/v1/user_follows?select=followed_id,created_at&follower_id=eq."+user.id+"&order=created_at.desc&limit=100")
+       api(cfg.url,cfg.key,token,"/rest/v1/user_follows?select=followed_id,created_at&follower_id=eq."+user.id+"&order=created_at.desc&limit=100"),
+       api(cfg.url,cfg.key,token,"/rest/v1/maintenance_reminders?select=id,kind,title,due_date,due_mileage_km,completed_at,created_at&user_id=eq."+user.id+"&order=created_at.desc&limit=100")
      ]);
      const status=r=>String(r.status||"").toLowerCase();
      const profile=user.user_metadata||{};
