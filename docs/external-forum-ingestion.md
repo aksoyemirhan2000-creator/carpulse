@@ -79,7 +79,7 @@ LLM özeti kaynak metnini doğrulanmış teknik gerçeğe dönüştürmez; her k
 
 ## E. İnceleme / onay aracı
 
-- Edge Function: `supabase/functions/external-forum-admin/index.ts`, deployed `external-forum-admin` v3, JWT doğrulaması açık.
+- Edge Function: `supabase/functions/external-forum-admin/index.ts`, deployed `external-forum-admin` v4, JWT doğrulaması açık.
 - Yönetici erişimi `CARPULSE_ADMIN_EMAILS` secret allowlist'iyle kısıtlanır. Secret henüz yapılandırılmadıysa endpoint 503 verir; public yazma yoktur.
 - CLI: `scripts/external-forum-admin.mjs`.
 - İşlemler: list, approve, reject, edit, remove (soft remove), delete (hard delete), delete-source, check-links (sayfalı), bulk-approve.
