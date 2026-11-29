@@ -1,0 +1,33 @@
+const ORIGIN="https://carpulse-mu.vercel.app";
+const send=(res,status,body)=>{res.statusCode=status;res.setHeader("Content-Type","application/json; charset=utf-8");res.setHeader("Cache-Control","no-store");res.end(JSON.stringify(body));};
+function csrf(req){const c=String(req.headers.cookie||"").split(";").map(x=>x.trim()).find(x=>x.startsWith("cp_csrf="))?.slice(8);return !!c&&c===req.headers["x-csrf-token"]&&c.length>=24;}
+async function body(req){if(req.body&&typeof req.body==="object")return req.body;return await new Promise((resolve,reject)=>{let s="";req.on("data",x=>s+=x);req.on("end",()=>{try{resolve(JSON.parse(s||"{}"));}catch{reject(new Error("Invalid JSON"));}});req.on("error",reject);});}
+export default async function handler(req,res){
+ if(req.method!=="POST")return send(res,405,{error:"Method not allowed"});
+ if(req.headers.origin!==ORIGIN)return send(res,403,{error:"Origin not allowed"});
+ if(!csrf(req))return send(res,403,{error:"CSRF validation failed"});
+ const base=process.env.SUPABASE_URL,key=process.env.SUPABASE_ANON_KEY,service=process.env.SUPABASE_SERVICE_ROLE_KEY;
+ if(!base||!key||!service)return send(res,503,{error:"Server configuration missing: SUPABASE_URL, SUPABASE_ANON_KEY and SUPABASE_SERVICE_ROLE_KEY are required."});
+ const token=String(req.headers.authorization||"").replace(/^Bearer\s+/i,"");if(!token)return send(res,401,{error:"Authentication required"});
+ try{
+  const root=base.replace(/\/$/,"");const verified=await fetch(root+"/auth/v1/user",{headers:{apikey:key,Authorization:"Bearer "+token}});
+  if(!verified.ok)return send(res,401,{error:"Invalid session"});const user=await verified.json();if(!user.id||!user.email_confirmed_at)return send(res,403,{error:"Email verification required"});
+  const input=await body(req);if(!["delete","anonymize"].includes(input.published_disposition))return send(res,400,{error:"Invalid published_disposition"});
+  const adminHeaders={apikey:service,Authorization:"Bearer "+service,"Content-Type":"application/json"};
+  const reports=await fetch(root+"/rest/v1/problem_reports?user_id=eq."+user.id,{headers:adminHeaders});
+  if(!reports.ok)return send(res,503,{error:"Account data could not be prepared"});
+  if(input.published_disposition==="delete"){
+    const del=await fetch(root+"/rest/v1/problem_reports?user_id=eq."+user.id,{method:"DELETE",headers:{...adminHeaders,Prefer:"return=minimal"}});
+    if(!del.ok)return send(res,503,{error:"Published reports could not be deleted"});
+  }else{
+    const anon=await fetch(root+"/rest/v1/problem_reports?user_id=eq."+user.id+"&status=eq.published",{method:"PATCH",headers:{...adminHeaders,Prefer:"return=minimal"},body:JSON.stringify({user_id:null,author_label:"Anonim sürücü",title:"[Anonim] "+""})});
+    if(!anon.ok)return send(res,503,{error:"Anonymization schema is not ready. Apply the account privacy migration first."});
+    const remove=await fetch(root+"/rest/v1/problem_reports?user_id=eq."+user.id,{method:"DELETE",headers:{...adminHeaders,Prefer:"return=minimal"}});
+    if(!remove.ok)return send(res,503,{error:"Unpublished reports could not be removed"});
+  }
+  const deleted=await fetch(root+"/auth/v1/admin/users/"+user.id,{method:"DELETE",headers:adminHeaders});
+  if(!deleted.ok)return send(res,503,{error:"Account deletion did not complete; contact support before retrying"});
+  res.setHeader("Set-Cookie","cp_csrf=; Path=/; Secure; SameSite=Strict; Max-Age=0");
+  return send(res,200,{ok:true});
+ }catch{return send(res,400,{error:"Account deletion could not be completed"});}
+}
