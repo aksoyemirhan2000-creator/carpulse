@@ -47,11 +47,17 @@ try {
   errors.push("Vehicle SSR API syntax: " + error.message);
 }
 try {
+  const sitemapApi = fs.readFileSync(new URL("../api/sitemap.js", import.meta.url), "utf8");
+  new Function(sitemapApi.replace("export default async function handler", "async function handler"));
+} catch (error) {
+  errors.push("Sitemap API syntax: " + error.message);
+}
+try {
   JSON.parse(fs.readFileSync(new URL("../vercel.json", import.meta.url), "utf8"));
 } catch (error) {
   errors.push("vercel.json: " + error.message);
 }
-for (const file of ["gizlilik.html", "kullanim-kosullari.html", "icerik-moderasyonu.html", "robots.txt", "sitemap.xml"]) {
+for (const file of ["gizlilik.html", "kullanim-kosullari.html", "icerik-moderasyonu.html", "robots.txt", "sitemap.xml", "content-templates/model-page-editorial-checklist.md"]) {
   if (!fs.existsSync(new URL("../" + file, import.meta.url))) errors.push("Missing SEO/legal file: " + file);
 }
 if (!html.includes('class="catalog-tabs app-bottom-nav"') || !html.includes("main.appendChild(panel)")) {
