@@ -543,7 +543,7 @@ document.querySelectorAll(".tag").forEach(t=>t.addEventListener("click",()=>{doc
   const q=query.trim();if(!q)return;
   const notice=$("notice"),grid=$("vehicleGrid");notice.style.display="block";notice.textContent="Araç kataloğunda aranıyor...";
   const tokens=[...new Set(q.split(/[\s,;|]+/).map(x=>x.trim()).filter(x=>x.length>1))];
-  const columns="id,model_id,engine_name,fuel_type,transmission,year_from,year_to,generation_name,body_type,displacement_cc,cylinders,power_hp,torque_nm,drivetrain,zero_to_100_s,top_speed_kmh,fuel_economy_combined_l100";
+  const columns="id,model_id,engine_name,fuel_type,transmission,year_from,year_to,generation_name,body_type,displacement_cc,cylinders,power_hp,torque_nm,drivetrain,zero_to_100_s,top_speed_kmh,fuel_economy_combined_l100,source_id,verification_status,last_verified_at";
   const patternFor=token=>"%"+token.replace(/[,%()]/g," ")+"%";
   try{
    const tokenSets=[];
