@@ -721,7 +721,7 @@ document.querySelectorAll(".tag").forEach(t=>t.addEventListener("click",()=>{doc
   if(error){status("garageStatus",error.message,true);return;}await loadGarage();
  });
  function localVehicleTriage(symptoms,conditions){
-  const text=(symptoms+" "+conditions).normalize("NFD").replace(/[\\u0300-\\u036f]/g,"").toLowerCase().replace(/ı/g,"i");
+  const text=(symptoms+" "+conditions).normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().replace(/ı/g,"i");
   const rules=[
    {keys:["fren","pedal","durmuyor","tutmuyor","fren mesaf"],title:"Fren sistemi",reason:"Fren performansındaki değişim balata/disk, hidrolik, vakum desteği veya ABS gibi farklı sistemlerle ilişkili olabilir.",urgency:"stop",checks:["Aracı güvenli yerde durdur; kullanmaya devam etme.","Fren hidroliği kaçağı veya uyarı lambası varsa çekiciyle servise götür."],help:["Fren pedalında boşalma/sertleşme, fren mesafesinde uzama veya fren uyarısı varsa aracı kullanma."]},
    {keys:["direksiyon","titresim direksiyon","yon degistir","rot","arac saga","arac sola"],title:"Direksiyon ve ön takım",reason:"Lastik, jant, rot-balans, süspansiyon veya direksiyon bileşenleri kontrol edilmelidir.",urgency:"high",checks:["Lastiklerde gözle görülür hasar ve basınç farkı olup olmadığına güvenli mesafeden bak.","Direksiyon boşluğu veya aniden yön değiştirme varsa sürüşü bırak."],help:["Direksiyon kontrolü değiştiyse veya tekerden darbe/boşluk sesi geliyorsa profesyonel kontrol gerekir."]},
