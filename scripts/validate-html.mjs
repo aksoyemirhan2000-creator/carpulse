@@ -29,6 +29,8 @@ for (const required of [
   'id="reportFeed"',
   'id="notificationList"',
   'id="vehicleForm"',
+  'id="guestTriageForm"',
+  'id="guestTriageSymptoms"',
 ]) {
   if (!html.includes(required)) errors.push("Missing required UI element: " + required);
 }
@@ -64,3 +66,7 @@ if (!html.includes('class="catalog-tabs app-bottom-nav"') || !html.includes("mai
   errors.push("Tab navigation must mount tab panels inside main.");
 }
 if (!html.includes("<footer>") || !html.includes("</footer>")) errors.push("Footer markup is incomplete.");
+const guestSection = html.indexOf('id="guestTriage"');
+const memberSection = html.indexOf('id="communityApp"');
+if (guestSection < 0 || (memberSection >= 0 && guestSection > memberSection)) errors.push("Guest triage must be available outside the member-only workspace.");
+if (!html.includes("localVehicleTriage") || !html.includes("carpulse_guest_triage_v1")) errors.push("Guest triage logic or two-use guard is missing.");
