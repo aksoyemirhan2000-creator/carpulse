@@ -62,7 +62,7 @@ header{background:rgba(8,8,8,.96);border-bottom:1px solid #383838}
 .stats,.comment-line,.report-actions form{border-color:#383838}
 .cta{background:#171717;border:1px solid #444}
 .cta h2,.cta p{color:#fff}
-footer{border-color:#383838;color:#c2c2c2}
+footer{border-color:#383838;color:#c2c2c2}.footer-separator{color:#777;font-weight:800;padding:0 4px}
 .notice,.auth-message,.app-status{color:#f1f1f1}
 .auth-form input,.app-form input,.app-form textarea,.app-form select,.catalog-details{
  background:#101010;color:#fff;border:1px solid #505050;
@@ -117,7 +117,7 @@ button{letter-spacing:.01em}
 <header><div class="wrap nav">
   <a class="brand" href="#">CAR<span>PULSE</span></a>
   <nav class="links"><a href="#vehicles" data-tab-link="catalog">Araç kataloğu</a><a href="#issues" data-tab-link="issues">Arıza &amp; güvenlik</a><a href="#community" data-tab-link="community">Topluluk</a></nav>
-  <div class="actions"><button class="btn" id="lang">EN</button><button class="btn primary" id="share" data-i="share">Deneyimini paylaş</button></div>
+  <div class="actions"><button class="btn primary" id="share" data-i="share">Deneyimini paylaş</button></div>
 </div></header>
 <section class="hero"><div class="wrap">
   <div class="eyebrow" data-i="eyebrow">Sürücü deneyiminin yeni merkezi</div>
@@ -276,24 +276,25 @@ button{letter-spacing:.01em}
 <section class="app-card" id="safety-ratings" style="margin:42px 0">
  <div class="app-title-row"><div><h2>Çarpışma testi ve güvenlik puanları</h2><p>NHTSA NCAP · Test edilmiş araç varyantları</p></div><span class="status">Resmî test</span></div>
  <form id="safetyForm" class="app-form" style="grid-template-columns:repeat(3,minmax(0,1fr));align-items:end">
- <label>Marka<select id="safetyMake" required><option value="">Markalar yükleniyor...</option></select></label><label>Model<select id="safetyModel" required disabled><option value="">Önce marka seç</option></select></label><label>Model yılı<input id="safetyYear" type="number" min="2011" max="2027" value="2022" required></label><button class="btn primary" type="submit">Güvenlik puanlarını getir</button></form>
- <p id="safetyStatus" class="app-status" aria-live="polite">Örnek: Toyota · Camry · 2022. Yalnızca NHTSA tarafından test edilen varyantlar listelenir.</p><div id="safetyResults"></div>
- <p class="app-muted">Bu puanlar Euro NCAP değildir; ABD NHTSA test protokolüne aittir. Türkiye'de satılan aynı isimli modelin donanımı farklı olabilir.</p><a class="textlink" href="https://www.nhtsa.gov/ratings" target="_blank" rel="noopener">NHTSA güvenlik testleri ↗</a>
+ <label>Marka<input id="safetyMake" name="safetyMake" list="safetyMakeOptions" autocomplete="off" required placeholder="Örn. Toyota veya TOYOTA"><datalist id="safetyMakeOptions"></datalist></label><label>Model<input id="safetyModel" name="safetyModel" list="safetyModelOptions" autocomplete="off" required placeholder="Önce marka yaz" disabled><datalist id="safetyModelOptions"></datalist></label><label>Model yılı<input id="safetyYear" type="number" min="2011" max="2027" value="2022" required></label><button class="btn primary" type="submit">Güvenlik puanlarını getir</button></form>
+ <p id="safetyStatus" class="app-status" aria-live="polite">Test edilmiş varyantları arayın. <a class="textlink" href="/veri-nasil-calisir.html">Veri nasıl çalışır?</a></p><div id="safetyResults"></div>
+ <p class="app-muted">ABD NHTSA test sonuçlarıdır; Euro NCAP veya Türkiye donanımına eşdeğer değildir. <a class="textlink" href="/veri-nasil-calisir.html">Veri nasıl çalışır?</a></p><a class="textlink" href="https://www.nhtsa.gov/ratings" target="_blank" rel="noopener">NHTSA güvenlik testleri ↗</a>
 </section>
 <section class="app-card" id="official-data" style="margin:42px 0">
  <div class="app-title-row"><div><h2>Resmî arıza ve geri çağırma kayıtları</h2><p>ABD NHTSA açık verisinden canlı sorgu · Kaynak bağlantısı her zaman görünür</p></div><span class="status">Açık veri</span></div>
  <form id="nhtsaForm" class="app-form" style="grid-template-columns:repeat(3,minmax(0,1fr));align-items:end">
-  <label>Marka (NHTSA kataloğu)<select id="nhtsaMake" required><option value="">Markalar yükleniyor...</option></select></label>
-  <label>Model<select id="nhtsaModel" required disabled><option value="">Önce marka seç</option></select></label>
+  <label>Marka<input id="nhtsaMake" name="nhtsaMake" list="nhtsaMakeOptions" autocomplete="off" required placeholder="Örn. Honda / HONDA"><datalist id="nhtsaMakeOptions"></datalist></label>
+  <label>Model<input id="nhtsaModel" name="nhtsaModel" list="nhtsaModelOptions" autocomplete="off" required placeholder="Önce marka yaz" disabled><datalist id="nhtsaModelOptions"></datalist></label>
   <label>Model yılı<input id="nhtsaYear" required type="number" min="1980" max="2027" value="2021"></label>
   <button class="btn primary" type="submit">Resmî kayıtları getir</button>
  </form>
- <p id="nhtsaStatus" class="app-status" aria-live="polite">Örnek: Honda · Civic · 2021. Marka/model adları ABD NHTSA kataloğundaki yazımla girilmelidir.</p>
+ <p id="nhtsaStatus" class="app-status" aria-live="polite">Marka ve modeli Türkçe veya İngilizce yazın. <a class="textlink" href="/veri-nasil-calisir.html">Veri nasıl çalışır?</a></p>
  <div id="nhtsaResults"></div>
- <p class="app-muted">Önemli: NHTSA kayıtları ABD pazarından gelir. Şikâyetler tüketici beyanıdır, doğrulanmış arıza sayılmaz; geri çağırmalar ayrı resmî kayıtlardır. Türkiye'deki donanım, motor ve üretim partileri farklı olabilir. Bu veri Türkiye'deki arıza sıklığını temsil etmez.</p>
+ <p class="app-muted">NHTSA kayıtları ABD pazarına aittir; şikâyetler kullanıcı beyanıdır. <a class="textlink" href="/veri-nasil-calisir.html">Veri nasıl çalışır?</a></p>
  <p><a class="textlink" href="https://www.nhtsa.gov/nhtsa-datasets-and-apis" target="_blank" rel="noopener">NHTSA veri metodolojisi ve API dokümantasyonu ↗</a></p>
 </section>
-\n
+
+
 <section class="app-card" id="reliability-analysis" style="margin:42px 0">
  <div class="app-title-row"><div><h2>Arıza sıklığı ve güvenilirlik analizi</h2><p>Topluluk bildirimlerinden şeffaf özet · Sahte güvenilirlik puanı üretmez</p></div><span class="status">Veri temelli</span></div>
  <form id="reliabilityForm" class="app-form" style="grid-template-columns:repeat(3,minmax(0,1fr));align-items:end">
@@ -302,9 +303,9 @@ button{letter-spacing:.01em}
   <label>Model yılı<input id="reliabilityYear" type="number" min="1900" max="2100" placeholder="İsteğe bağlı"></label>
   <button class="btn primary" type="submit">Bildirim analizini çalıştır</button>
  </form>
- <p id="reliabilityStatus" class="app-status" aria-live="polite">Yalnızca CARPULSE'ta görüntülenmesine izin verilen sürücü bildirimleri sayılır. Kayıt yoksa puan veya sıralama gösterilmez.</p>
+ <p id="reliabilityStatus" class="app-status" aria-live="polite">Yayımlanmış topluluk bildirimleri özetlenir; sahte puan üretilmez. <a class="textlink" href="/veri-nasil-calisir.html">Veri nasıl çalışır?</a></p>
  <div id="reliabilityResults"></div>
- <p class="app-muted">Yöntem: Bildirim sayısı, bileşen dağılımı ve bildirim anındaki kilometre ayrı ayrı gösterilir. Araç parkı / satış adedi paydası bulunmadığından bunlar arıza oranı değildir; ülkeler veya modeller arasında doğrudan güvenilirlik karşılaştırması yapılamaz.</p>
+ <p class="app-muted">Bildirim sayıları arıza oranı değildir. <a class="textlink" href="/veri-nasil-calisir.html">Veri nasıl çalışır?</a></p>
 </section>
 <section class="app-card" id="issue-library" style="margin:42px 0">
  <div class="app-title-row"><div><h2>Kronik arıza ve teknik bülten kütüphanesi</h2><p>Kaynağı izlenebilir kayıtlar · Şikâyet, teknik bülten, resmî inceleme ve geri çağırma ayrı sınıflandırılır</p></div><span class="status">Kanıt odaklı</span></div>
@@ -314,7 +315,7 @@ button{letter-spacing:.01em}
   <label>Model yılı<input id="evidenceYear" type="number" min="1900" max="2100" placeholder="Örn. 2020"></label>
   <button class="btn primary" type="submit">Kütüphanede ara</button>
  </form>
- <p id="evidenceStatus" class="app-status" aria-live="polite">Kayıtlar yalnızca kaynak ve doğrulama seviyesiyle birlikte gösterilir. Henüz doğrulanmış kayıt yoksa sistem bunu açıkça söyler.</p>
+ <p id="evidenceStatus" class="app-status" aria-live="polite">Kaynak ve doğrulama seviyesi gösterilir. <a class="textlink" href="/veri-nasil-calisir.html">Veri nasıl çalışır?</a></p>
  <div id="evidenceResults"></div>
  <div class="app-grid" style="margin-top:20px">
   <article class="report-card"><h3>Üretici teknik bültenleri (TSB)</h3><p>NHTSA'nın yayımladığı teknik servis bülteni özetleri. Tüm üretici bültenlerini kapsamayabilir ve her bülten arıza kanıtı değildir.</p><a class="textlink" href="https://data.transportation.gov/d/hczg-qbhf" target="_blank" rel="noopener">Resmî TSB veri kümesi ↗</a></article>
@@ -329,20 +330,18 @@ button{letter-spacing:.01em}
  <label>Model yılı<input id="tsbYear" required type="number" min="1960" max="2100" value="2020"></label>
  <button class="btn primary" type="submit">Teknik bültenleri ara</button>
 </form>
-<p id="tsbStatus" class="app-status" aria-live="polite">Örnek: Honda · Civic · 2020. ABD NHTSA teknik bülten özetlerinde arama yapılır.</p>
+<p id="tsbStatus" class="app-status" aria-live="polite">ABD NHTSA teknik bülten özetlerinde arama yapılır. <a class="textlink" href="/veri-nasil-calisir.html">Veri nasıl çalışır?</a></p>
 <div id="tsbResults"></div>
- <p class="app-muted">Pazar uyarısı: Bu kaynakların çoğu ABD pazarı içindir. Aynı model adı Türkiye'de farklı motor, donanım veya üretim serisiyle satılmış olabilir. CARPULSE bunları Türkiye'deki arıza sıklığı gibi sunmaz.</p>
+ <p class="app-muted">Teknik kayıtların pazarı ve kapsamı değişebilir. <a class="textlink" href="/veri-nasil-calisir.html">Veri nasıl çalışır?</a></p>
 </section>
 </main>
-<footer><div class="wrap foot"><span>© 2026 CARPULSE · <span data-i="tagline">Real Drivers. Real Problems.</span></span><span data-i="disclaimer">Veriler kaynak ve referans dönemiyle sunulur. Topluluk bildirimleri kullanıcı beyanıdır.</span></div></footer>
+<footer><div class="wrap foot"><span>© 2026 CARPULSE · <span data-i="tagline">Real Drivers. Real Problems.</span></span><span class="footer-separator" aria-hidden="true">·</span><span data-i="disclaimer">Veriler kaynak ve referans dönemiyle sunulur. Topluluk bildirimleri kullanıcı beyanıdır.</span></div></footer>
 <script>
 const copy={
-tr:{authTitle:"CARPULSE hesabın",authIntro:"Deneyim paylaşmak ve topluluğa katılmak için giriş yap veya hesap oluştur.",loginTab:"Giriş yap",signupTab:"Kayıt ol",logout:"Çıkış yap",navVehicles:"Araçları keşfet",navIssues:"Sorunlar",navCommunity:"Topluluk",share:"Deneyimini paylaş",eyebrow:"Sürücü deneyiminin yeni merkezi",headline:'Aracını almadan önce <em>gerçekleri</em> öğren.',intro:"Gerçek sürücü deneyimlerini keşfet. Yaygın sorunları incele, çözümleri karşılaştır ve kendi deneyimini paylaş.",searchPlaceholder:"Marka, model, motor veya yıl ara...",searchButton:"Araç ara",searchHint:"Örnek aramalar",popularTitle:"Araç kataloğu",popularSub:"Katalog kayıtları; topluluk popülerliği veya arıza istatistiği değildir.",viewAll:"Tüm araçlar →",reports:"örnek bildirim",topics:"sorun başlığı",sample:"Demo veri",issuesTitle:"Öne çıkan sorun başlıkları",issuesSub:"Yalnızca kaynak gösterilebilen gerçek kayıtlar yayımlanır",sampleReports:"örnek bildirim",unverified:"• Doğrulama bekliyor",investigating:"İnceleniyor",issue1:"Soğuk çalıştırmada ses",issue2:"Multimedya bağlantı kesilmesi",issue3:"Ön takımdan ses gelmesi",communityTitle:"Topluluktan son paylaşımlar",communitySub:"Gerçek kullanıcı bildirimleri; örnek gönderi veya yapay etkileşim yok",join:"Katıl →",post1:"“Sorun hangi kilometrede başladı?”",post2:"“Serviste yapılan işlem sonrası sonuç”",demoPost:"Örnek topluluk gönderisi",ctaTitle:"Senin aracında neler yaşandı?",ctaText:"Deneyimini paylaş. Başka sürücülerin daha bilinçli karar vermesine yardımcı ol.",tagline:"Real Drivers. Real Problems.",disclaimer:"Veriler kaynak ve referans dönemiyle sunulur. Topluluk bildirimleri kullanıcı beyanıdır.",noResult:"“{q}” için henüz eşleşme bulunamadı. İlk araç kaydını birlikte ekleyebiliriz.",shareAlert:"Gönderi formunu bir sonraki geliştirme adımında ekleyeceğiz."},
-en:{authTitle:"Your CARPULSE account",authIntro:"Sign in or create an account to share experiences and join the community.",loginTab:"Sign in",signupTab:"Create account",logout:"Sign out",navVehicles:"Explore vehicles",navIssues:"Issues",navCommunity:"Community",share:"Share your experience",eyebrow:"The new home of driver experience",headline:'Know the <em>real story</em> before you buy.',intro:"Explore real driver experiences. Review reported issues, compare solutions and share what happened to you.",searchPlaceholder:"Search make, model, engine or year...",searchButton:"Find a car",searchHint:"Try a search",popularTitle:"Popular vehicle research",popularSub:"Examples of vehicles explored by the community",viewAll:"All vehicles →",reports:"sample reports",topics:"issue topics",sample:"Demo data",issuesTitle:"Highlighted issue topics",issuesSub:"Sample interface — not verified fault statistics",sampleReports:"sample reports",unverified:"• Awaiting verification",investigating:"Under review",issue1:"Noise during cold start",issue2:"Infotainment connection drops",issue3:"Front suspension noise",communityTitle:"Latest community posts",communitySub:"Experiences shared by drivers",join:"Join →",post1:"“At what mileage did the issue begin?”",post2:"“Update after the service repair”",demoPost:"Example community post",ctaTitle:"What happened with your car?",ctaText:"Share your experience and help other drivers make informed decisions.",tagline:"Real Drivers. Real Problems.",disclaimer:"Data is shown with its source and reference period. Community reports are user statements.",noResult:"No match found for “{q}” yet. We can add the first vehicle entry together.",shareAlert:"The post submission form will be added in the next development step."}
+tr:{authTitle:"CARPULSE hesabın",authIntro:"Deneyim paylaşmak ve topluluğa katılmak için giriş yap veya hesap oluştur.",loginTab:"Giriş yap",signupTab:"Kayıt ol",logout:"Çıkış yap",navVehicles:"Araçları keşfet",navIssues:"Sorunlar",navCommunity:"Topluluk",share:"Deneyimini paylaş",eyebrow:"Sürücü deneyiminin yeni merkezi",headline:'Aracını almadan önce <em>gerçekleri</em> öğren.',intro:"Gerçek sürücü deneyimlerini keşfet. Yaygın sorunları incele, çözümleri karşılaştır ve kendi deneyimini paylaş.",searchPlaceholder:"Marka, model, motor veya yıl ara...",searchButton:"Araç ara",searchHint:"Örnek aramalar",popularTitle:"Araç kataloğu",popularSub:"Katalog kayıtları; topluluk popülerliği veya arıza istatistiği değildir.",viewAll:"Tüm araçlar →",reports:"örnek bildirim",topics:"sorun başlığı",sample:"Demo veri",issuesTitle:"Öne çıkan sorun başlıkları",issuesSub:"Yalnızca kaynak gösterilebilen gerçek kayıtlar yayımlanır",sampleReports:"örnek bildirim",unverified:"• Doğrulama bekliyor",investigating:"İnceleniyor",issue1:"Soğuk çalıştırmada ses",issue2:"Multimedya bağlantı kesilmesi",issue3:"Ön takımdan ses gelmesi",communityTitle:"Topluluktan son paylaşımlar",communitySub:"Gerçek kullanıcı bildirimleri; örnek gönderi veya yapay etkileşim yok",join:"Katıl →",post1:"“Sorun hangi kilometrede başladı?”",post2:"“Serviste yapılan işlem sonrası sonuç”",demoPost:"Örnek topluluk gönderisi",ctaTitle:"Senin aracında neler yaşandı?",ctaText:"Deneyimini paylaş. Başka sürücülerin daha bilinçli karar vermesine yardımcı ol.",tagline:"Real Drivers. Real Problems.",disclaimer:"Veriler kaynak ve referans dönemiyle sunulur. Topluluk bildirimleri kullanıcı beyanıdır.",noResult:"“{q}” için henüz eşleşme bulunamadı. İlk araç kaydını birlikte ekleyebiliriz.",shareAlert:"Gönderi formunu bir sonraki geliştirme adımında ekleyeceğiz."}
 };
 let lang="tr";
-function setLang(l){lang=l;document.documentElement.lang=l;document.querySelectorAll("[data-i]").forEach(el=>{const k=el.dataset.i;if(copy[l][k])el.innerHTML=copy[l][k]});document.querySelectorAll("[data-ph]").forEach(el=>el.placeholder=copy[l][el.dataset.ph]);document.getElementById("lang").textContent=l==="tr"?"EN":"TR"}
-document.getElementById("lang").addEventListener("click",()=>setLang(lang==="tr"?"en":"tr"));
+
 document.getElementById("searchForm").addEventListener("submit",e=>{e.preventDefault();const q=document.getElementById("query").value.trim();if(!q)return;if(window.carpulseSearchCatalog){window.carpulseSearchCatalog(q);return;}const n=document.getElementById("notice");n.style.display="block";n.textContent=copy[lang].noResult.replace("{q}",q)});
 document.querySelectorAll(".tag").forEach(t=>t.addEventListener("click",()=>{document.getElementById("query").value=t.textContent;document.getElementById("searchForm").requestSubmit()}));
 // Share buttons are wired to the community tab by the navigation controller below.
@@ -702,8 +701,9 @@ document.querySelectorAll(".tag").forEach(t=>t.addEventListener("click",()=>{doc
  const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
  form.addEventListener("submit",async e=>{
   e.preventDefault();
-  const make=document.getElementById("nhtsaMake").value.trim();
-  const model=document.getElementById("nhtsaModel").value.trim();
+  const makeInput=document.getElementById("nhtsaMake"),modelInput=document.getElementById("nhtsaModel");
+  const make=(makeInput.dataset.officialValue||makeInput.value).trim();
+  const model=modelInput.value.trim();
   const year=document.getElementById("nhtsaYear").value;
   const status=document.getElementById("nhtsaStatus"),out=document.getElementById("nhtsaResults"),button=form.querySelector("button");
   button.disabled=true;status.textContent="NHTSA resmî kayıtları sorgulanıyor...";out.innerHTML="";
@@ -724,7 +724,8 @@ document.querySelectorAll(".tag").forEach(t=>t.addEventListener("click",()=>{doc
   finally{button.disabled=false;}
  });
 })();
-</script>\n<script>
+</script>
+<script>
 (()=>{
  const f=document.getElementById("safetyForm");if(!f)return;
  const esc=s=>String(s??"—").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -735,7 +736,7 @@ document.querySelectorAll(".tag").forEach(t=>t.addEventListener("click",()=>{doc
  form.addEventListener("submit",async e=>{
   e.preventDefault();const button=form.querySelector("button");button.disabled=true;status.textContent="NHTSA test verileri getiriliyor...";out.innerHTML="";
   try{
-   const q=new URLSearchParams({make:document.getElementById("safetyMake").value.trim(),model:document.getElementById("safetyModel").value.trim(),year:document.getElementById("safetyYear").value});
+   const makeInput=document.getElementById("safetyMake");const q=new URLSearchParams({make:(makeInput.dataset.officialValue||makeInput.value).trim(),model:document.getElementById("safetyModel").value.trim(),year:document.getElementById("safetyYear").value});
    const response=await fetch("https://flzwunfqbxjpovenufsw.supabase.co/functions/v1/nhtsa-safety-ratings?"+q,{headers:{apikey:"sb_publishable_zHd85e86rKD7I2Kj0L9EaQ_6o0PtIpy"}});
    const data=await response.json();if(!response.ok)throw new Error(data.error||"Sorgu başarısız");
    out.innerHTML=data.variants.length?data.variants.map((v,i)=>{
@@ -962,68 +963,102 @@ o.insertAdjacentHTML("beforeend",'<p class="app-muted">'+esc(d.note)+' <a class=
 
 
 <script>
-/* Official NHTSA vPIC dependent make/model selectors for both lookup forms. */
+/* NHTSA autocomplete: users can type freely; matched values are normalized to official catalog labels. */
 (() => {
  const api="https://vpic.nhtsa.dot.gov/api/vehicles";
- const forms=[
-  {make:"safetyMake",model:"safetyModel",year:"safetyYear"},
-  {make:"nhtsaMake",model:"nhtsaModel",year:"nhtsaYear"}
+ const configs=[
+  {make:"safetyMake",model:"safetyModel",makeList:"safetyMakeOptions",modelList:"safetyModelOptions"},
+  {make:"nhtsaMake",model:"nhtsaModel",makeList:"nhtsaMakeOptions",modelList:"nhtsaModelOptions"}
  ];
- const cache=new Map();
- const setOptions=(el,placeholder,items,valueFn,labelFn)=>{
-  el.innerHTML='<option value="">'+placeholder+'</option>'+items.map(x=>'<option value="'+String(valueFn(x)).replace(/&/g,"&amp;").replace(/"/g,"&quot;")+'">'+String(labelFn(x)).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;")+'</option>').join("");
- };
+ const cache=new Map(),catalog={makes:[],models:new Map()};
+ const normalize=s=>String(s||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLocaleLowerCase("en-US").replace(/[^a-z0-9]/g,"");
+ const esc=s=>String(s??"").replace(/[&<>"]/g,ch=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[ch]));
  async function getJson(url){
   if(cache.has(url))return cache.get(url);
-  const promise=fetch(url,{headers:{Accept:"application/json"}}).then(async r=>{
-   if(!r.ok)throw new Error("NHTSA kataloğu yanıt vermedi ("+r.status+").");
-   const d=await r.json();
-   if(d.Message && d.Results==null)throw new Error(d.Message);
-   return d.Results||[];
+  const promise=fetch(url,{headers:{Accept:"application/json"}}).then(async response=>{
+   if(!response.ok)throw new Error("NHTSA kataloğu yanıt vermedi ("+response.status+").");
+   const body=await response.json();return body.Results||[];
   });
-  cache.set(url,promise);
-  try{return await promise;}catch(e){cache.delete(url);throw e;}
+  cache.set(url,promise);try{return await promise;}catch(error){cache.delete(url);throw error;}
  }
- async function loadMakes(cfg){
+ function bestMatch(value,items,key=x=>x){
+  const q=normalize(value);if(!q)return null;
+  const exact=items.find(item=>normalize(key(item))===q);if(exact)return exact;
+  const starts=items.filter(item=>normalize(key(item)).startsWith(q));
+  if(starts.length===1)return starts[0];
+  const includes=items.filter(item=>normalize(key(item)).includes(q));
+  return includes.length===1?includes[0]:null;
+ }
+ function fillList(list,items,query,key=x=>x){
+  const q=normalize(query);
+  const filtered=items.filter(item=>!q||normalize(key(item)).includes(q)).slice(0,80);
+  list.innerHTML=filtered.map(item=>'<option value="'+esc(key(item))+'"></option>').join("");
+ }
+ async function initConfig(cfg){
   const make=document.getElementById(cfg.make),model=document.getElementById(cfg.model);
-  if(!make||!model)return;
+  const makeList=document.getElementById(cfg.makeList),modelList=document.getElementById(cfg.modelList);
+  if(!make||!model||!makeList||!modelList)return;
   make.disabled=true;model.disabled=true;
   try{
-   const rows=await getJson(api+"/GetMakesForVehicleType/car?format=json");
-   const unique=[...new Map(rows.filter(x=>x.MakeName).map(x=>[x.MakeName.toLowerCase(),{id:x.MakeId,name:x.MakeName}])).values()].sort((a,b)=>a.name.localeCompare(b.name));
-   setOptions(make,"Marka seç",unique,x=>x.name,x=>x.name);
+   if(!catalog.makes.length){
+    const rows=await getJson(api+"/GetMakesForVehicleType/car?format=json");
+    catalog.makes=[...new Set(rows.map(row=>row.MakeName).filter(Boolean))].sort((a,b)=>a.localeCompare(b));
+   }
+   fillList(makeList,catalog.makes,"");
    make.disabled=false;
-  }catch(err){
-   make.innerHTML='<option value="">Markalar yüklenemedi</option>';
+   make.addEventListener("input",()=>{
+    const match=bestMatch(make.value,catalog.makes);
+    model.value="";model.disabled=false;model.placeholder="Model adını yazın";
+    modelList.innerHTML="";
+    if(match)loadModels(cfg,match);
+    else{
+     const typed=normalize(make.value);
+     const candidates=catalog.makes.filter(name=>normalize(name).includes(typed));
+     if(candidates.length===1)loadModels(cfg,candidates[0]);
+    }
+   });
+   make.addEventListener("change",()=>{
+    const match=bestMatch(make.value,catalog.makes);
+    if(match){make.value=match;loadModels(cfg,match);}
+   });
+   model.addEventListener("input",()=>{
+    const rows=catalog.models.get(normalize(make.value))||[];
+    fillList(modelList,rows,model.value);
+   });
+   model.addEventListener("change",()=>{
+    const rows=catalog.models.get(normalize(make.value))||[];
+    const match=bestMatch(model.value,rows);
+    if(match)model.value=match;
+   });
+   model.disabled=false;model.placeholder="Önce marka yaz";
+  }catch(error){
+   make.disabled=false;model.disabled=false;
    const status=document.getElementById(cfg.make==="safetyMake"?"safetyStatus":"nhtsaStatus");
-   if(status)status.textContent="NHTSA marka listesi alınamadı. Biraz sonra tekrar deneyebilirsin. "+err.message;
+   if(status)status.textContent="Marka önerileri yüklenemedi. Marka ve modeli serbestçe yazabilirsiniz. "+error.message;
   }
-  make.addEventListener("change",()=>loadModels(cfg));
-  const year=document.getElementById(cfg.year);
-  year?.addEventListener("change",()=>{if(make.value)loadModels(cfg);});
  }
- async function loadModels(cfg){
-  const make=document.getElementById(cfg.make),model=document.getElementById(cfg.model),year=document.getElementById(cfg.year);
-  if(!make||!model)return;
-  model.disabled=true;model.innerHTML='<option value="">Modeller yükleniyor...</option>';
-  if(!make.value){model.innerHTML='<option value="">Önce marka seç</option>';return;}
+ async function loadModels(cfg,officialMake){
+  const model=document.getElementById(cfg.model),list=document.getElementById(cfg.modelList);
+  const year=document.getElementById(cfg.make==="safetyMake"?"safetyYear":"nhtsaYear");
+  const makeInput=document.getElementById(cfg.make);
   const y=Number(year?.value||0);
-  const endpoint=y>=1996
-   ?api+"/GetModelsForMakeYear/make/"+encodeURIComponent(make.value)+"/modelyear/"+y+"?format=json"
-   :api+"/GetModelsForMake/"+encodeURIComponent(make.value)+"?format=json";
+  const endpoint=y>=1996?api+"/GetModelsForMakeYear/make/"+encodeURIComponent(officialMake)+"/modelyear/"+y+"?format=json":api+"/GetModelsForMake/"+encodeURIComponent(officialMake)+"?format=json";
+  model.disabled=true;model.placeholder="Modeller yükleniyor...";
   try{
    const rows=await getJson(endpoint);
-   const names=[...new Set(rows.map(x=>x.Model_Name).filter(Boolean))].sort((a,b)=>a.localeCompare(b));
-   setOptions(model,"Model seç",names,x=>x,x=>x);
-   model.disabled=names.length===0;
-   if(!names.length)model.innerHTML='<option value="">Bu yıl için model bulunamadı</option>';
-  }catch(err){
-   model.innerHTML='<option value="">Modeller yüklenemedi</option>';
+   const names=[...new Set(rows.map(row=>row.Model_Name).filter(Boolean))].sort((a,b)=>a.localeCompare(b));
+   catalog.models.set(normalize(officialMake),names);
+   fillList(list,names,"");
+   model.disabled=false;model.placeholder="Model yazın veya öneriden seçin";
+   const match=bestMatch(model.value,names);if(match)model.value=match;
+   makeInput.dataset.officialValue=officialMake;
+  }catch(error){
+   model.disabled=false;model.placeholder="Modeli serbestçe yazabilirsiniz";
    const status=document.getElementById(cfg.make==="safetyMake"?"safetyStatus":"nhtsaStatus");
-   if(status)status.textContent="NHTSA model listesi alınamadı: "+err.message;
+   if(status)status.textContent="NHTSA model önerileri yüklenemedi; serbest metinle devam edebilirsiniz. "+error.message;
   }
  }
- forms.forEach(loadMakes);
+ configs.forEach(initConfig);
 })();
 </script>
 <style>
@@ -1110,4 +1145,5 @@ o.insertAdjacentHTML("beforeend",'<p class="app-muted">'+esc(d.note)+' <a class=
 .safety-summary .stat{min-width:0;flex:1}
 @media(max-width:480px){.safety-summary{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}.safety-detail-grid,.safety-meta{grid-template-columns:1fr}}
 </style>
+<style>@media(max-width:540px){.footer-separator{display:none}}</style>
 </body></html>
