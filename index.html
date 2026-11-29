@@ -155,6 +155,7 @@ body{padding-bottom:calc(100px + env(safe-area-inset-bottom))}
  header .links{display:none}
 }
 </style>
+  <link rel="stylesheet" href="/styles/theme.css">
 </head>
 <body>
 <header><div class="wrap nav">
@@ -1368,4 +1369,5 @@ o.insertAdjacentHTML("beforeend",'<p class="app-muted">'+esc(d.note)+' <a class=
 <script>
 (()=>{const params=new URLSearchParams(location.search);const vehicle=params.get("vehicle");if(vehicle){const input=document.getElementById("query");const form=document.getElementById("searchForm");if(input&&form){input.value=vehicle;form.requestSubmit();}}})();
 </script>
+  <script src="/scripts/theme.js" defer></script>
 </body></html>
