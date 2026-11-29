@@ -90,8 +90,8 @@ if (!html.includes("localVehicleTriage") || !html.includes("carpulse_guest_triag
 const adminHtml = fs.readFileSync(new URL("../yonetim.html", import.meta.url), "utf8");
 if (!adminHtml.includes('id="adminWorkspace"') || !adminHtml.includes('id="adminQueue"')) errors.push("Management dashboard sections are incomplete.");
 if (!adminHtml.includes('functions.invoke("moderate-content"')) errors.push("Management dashboard must use the protected moderation Edge Function.");
-for (const match of adminHtml.matchAll(/<script\\b([^>]*)>([\\s\\S]*?)<\\/script>/gi)) {
-  if (/\\bsrc\\s*=/.test(match[1]) || !match[2].trim()) continue;
+for (const match of adminHtml.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script>/gi)) {
+  if (/\bsrc\s*=/.test(match[1]) || !match[2].trim()) continue;
   try { new Function(match[2]); } catch (error) { errors.push("Management dashboard JavaScript: " + error.message); }
 }
 const pricingHtml = fs.readFileSync(new URL("../planlar.html", import.meta.url), "utf8");
