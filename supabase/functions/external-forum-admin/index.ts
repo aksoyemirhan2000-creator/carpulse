@@ -63,12 +63,13 @@ Deno.serve(async(req)=>{
       const {data,error}=await db.from("external_forum_records").upsert(accepted,{onConflict:"source_url",ignoreDuplicates:true}).select("id,source_url,status");
       if(error)throw error;return json({inserted:data?.length??0,records:data??[],note:"All imported records remain pending_review."},201);
     }
-    if(["approve","reject","remove","edit"].includes(action)){
+    if(["approve","reject","remove","edit","delete_record"].includes(action)){
       if(!body.id)return json({error:"Record id required"},400);
       const patch:any={};
       if(action==="approve")patch.status="published";
       if(action==="reject")patch.status="rejected";
       if(action==="remove"){patch.status="removed";patch.link_status="removed";}
+      if(action==="delete_record"){const {error}=await db.from("external_forum_records").delete().eq("id",body.id);if(error)throw error;return json({deleted:true,id:body.id});}
       if(action==="edit"){
         for(const k of ["title","summary","category","brand_id","model_id","engine_id","model_year_from","model_year_to","mileage_km","match_confidence","review_notes"])if(k in (body.patch??{}))patch[k]=body.patch[k];
         if(patch.summary&&(sentenceCount(patch.summary)>2||!piiFree(patch.summary)))return json({error:"Summary fails privacy or two-sentence validation"},400);
