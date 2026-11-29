@@ -2,7 +2,7 @@ const SUPABASE_URL="https://flzwunfqbxjpovenufsw.supabase.co";
 const SUPABASE_KEY="sb_publishable_zHd85e86rKD7I2Kj0L9EaQ_6o0PtIpy";
 const slug=v=>String(v||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().replace(/ı/g,"i").replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"");
 async function rows(table,query){const r=await fetch(SUPABASE_URL+"/rest/v1/"+table+"?"+query,{headers:{apikey:SUPABASE_KEY,Authorization:"Bearer "+SUPABASE_KEY}});if(!r.ok)throw new Error("Catalog unavailable");return r.json();}
-const candidates=["Renault|Clio","Fiat|Egea","Toyota|Corolla","Hyundai|i20","Renault|Megane","Togg|T10X","Togg|T10F","Dacia|Duster","Peugeot|208","Peugeot|2008","Citroën|C3","Opel|Corsa","Opel|Astra","Volkswagen|Golf","Volkswagen|Polo","Volkswagen|Passat","Škoda|SKODA Octavia","Honda|Civic","Honda|HR-V","Nissan|Qashqai","Ford|Focus","Ford|Puma","BMW|3 Series","Mercedes-Benz|MERCEDES BENZ C-Class","Tesla|Model Y"];
+const candidates=["Renault|Clio","Fiat|Egea","Toyota|Corolla","Hyundai|i20","Renault|Megane","Togg|T10X","Togg|T10F","Dacia|Duster","Peugeot|208","Peugeot|2008","Citroën|CITROEN C3","Opel|Corsa","Opel|Astra","Volkswagen|Golf","Volkswagen|Polo","Volkswagen|Passat","Škoda|SKODA Octavia","Honda|Civic","Honda|HR-V","Nissan|Qashqai","Ford|Focus","Ford|Puma","BMW|3 Series","Mercedes-Benz|MERCEDES BENZ C-Class","Tesla|Model Y"];
 export default async function handler(req,res){
  try{
   const [brands,models]=await Promise.all([rows("brands","select=id,name&limit=500"),rows("vehicle_models","select=id,brand_id,name&limit=5000")]);
