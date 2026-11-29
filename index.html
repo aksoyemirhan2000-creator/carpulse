@@ -156,12 +156,13 @@ body{padding-bottom:calc(100px + env(safe-area-inset-bottom))}
 }
 </style>
   <link rel="stylesheet" href="/styles/theme.css">
+  <link rel="stylesheet" href="/theme.css">
 </head>
 <body>
 <header><div class="wrap nav">
   <a class="brand" href="#">CAR<span>PULSE</span></a>
   
-  <div class="actions"><button class="btn" id="accountShortcut" type="button">Giriş yap / Kayıt ol</button><button class="btn primary" id="share" data-i="share">Deneyimini paylaş</button></div>
+  <div class="actions"><button class="btn" type="button" data-theme-toggle aria-label="Temayı değiştir" aria-pressed="false">◐</button><button class="btn" id="accountShortcut" type="button">Giriş yap / Kayıt ol</button><button class="btn primary" id="share" data-i="share">Deneyimini paylaş</button></div>
 </div></header>
 <section class="hero"><div class="wrap">
   <div class="eyebrow" data-i="eyebrow">Sürücü deneyiminin yeni merkezi</div>
@@ -1370,4 +1371,5 @@ o.insertAdjacentHTML("beforeend",'<p class="app-muted">'+esc(d.note)+' <a class=
 (()=>{const params=new URLSearchParams(location.search);const vehicle=params.get("vehicle");if(vehicle){const input=document.getElementById("query");const form=document.getElementById("searchForm");if(input&&form){input.value=vehicle;form.requestSubmit();}}})();
 </script>
   <script src="/scripts/theme.js" defer></script>
+  <script src="/theme.js" defer></script>
 </body></html>
