@@ -157,7 +157,7 @@ async function main(){
     const clean=redact(fields.body);
     if(piiDetected(clean)){console.log("SKIP possible PII:",u.href);continue;}
     const summary=await summarize(fields.title,clean);
-    if(!summary.summary||summary.summary.length>700||/[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}/i.test(summary.summary))continue;
+    if(!summary.summary||summary.summary.length>700||hasLongVerbatim(clean,summary.summary)||piiDetected(summary.summary))continue;
     const record={title:fields.title,summary:summary.summary,category:CATEGORIES.includes(summary.category)?summary.category:categoryFor(fields.title+" "+summary.summary),
       source_published_at:fields.published_at,source_url:u.href,source_id:source.id,
       brand_hint:summary.brand??"",model_hint:summary.model??"",engine_hint:summary.engine??"",
