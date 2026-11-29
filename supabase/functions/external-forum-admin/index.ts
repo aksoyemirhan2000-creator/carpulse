@@ -38,6 +38,7 @@ Deno.serve(async(req)=>{
       if(body.match_confidence)q=q.eq("match_confidence",body.match_confidence);
       if(body.category)q=q.eq("category",body.category);
       if(body.source_site)q=q.eq("source_site",body.source_site);
+      if(body.link_status)q=q.eq("link_status",body.link_status);
       const {data,error}=await q;if(error)throw error;return json({records:data});
     }
     if(action==="import"){
