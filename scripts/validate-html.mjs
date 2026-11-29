@@ -31,6 +31,8 @@ for (const required of [
   'id="vehicleForm"',
   'id="guestTriageForm"',
   'id="guestTriageSymptoms"',
+  'id="moderationPanel"',
+  'id="moderationQueue"',
 ]) {
   if (!html.includes(required)) errors.push("Missing required UI element: " + required);
 }
@@ -59,7 +61,7 @@ try {
 } catch (error) {
   errors.push("vercel.json: " + error.message);
 }
-for (const file of ["gizlilik.html", "kullanim-kosullari.html", "icerik-moderasyonu.html", "robots.txt", "sitemap.xml", "content-templates/model-page-editorial-checklist.md"]) {
+for (const file of ["gizlilik.html", "kullanim-kosullari.html", "icerik-moderasyonu.html", "robots.txt", "sitemap.xml", "content-templates/model-page-editorial-checklist.md", "docs/moderation-setup.md", "supabase/functions/moderate-content/index.ts"]) {
   if (!fs.existsSync(new URL("../" + file, import.meta.url))) errors.push("Missing SEO/legal file: " + file);
 }
 if (!html.includes('class="catalog-tabs app-bottom-nav"') || !html.includes("main.appendChild(panel)")) {
