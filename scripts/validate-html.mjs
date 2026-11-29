@@ -41,7 +41,7 @@ for (const required of [
 if (inlineCount < 2) errors.push("Expected the Supabase app scripts to be present.");
 
 const accountHtml = fs.readFileSync(new URL("../hesabim.html", import.meta.url), "utf8");
-if (!accountHtml.includes('id="accountWorkspace"') || !accountHtml.includes('data-account-tab="privacy"')) errors.push("Account dashboard sections are incomplete.");
+if (!accountHtml.includes('id="accountWorkspace"') || !accountHtml.includes('data-account-tab="profile"')) errors.push("Account dashboard sections are incomplete.");
 if (!accountHtml.includes('name="publishedDisposition"') || !accountHtml.includes('id="exportJson"')) errors.push("Account privacy controls or export actions are missing.");
 const accountJs = fs.readFileSync(new URL("./account.js", import.meta.url), "utf8");
 try { new Function(accountJs); } catch (error) { errors.push("Account dashboard JavaScript: " + error.message); }
