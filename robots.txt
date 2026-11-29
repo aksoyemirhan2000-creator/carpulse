@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 Disallow: /api/
-Sitemap: https://carpulse-mu.vercel.app/sitemap.xml
+Sitemap: https://carpulse-mu.vercel.app/api/sitemap
