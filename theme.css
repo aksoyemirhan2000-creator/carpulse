@@ -1,0 +1,13 @@
+/* CARPULSE theme tokens */
+:root{color-scheme:light dark;--cp-font:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;--cp-radius-sm:8px;--cp-radius-md:12px;--cp-radius-lg:18px;--cp-space-1:4px;--cp-space-2:8px;--cp-space-3:12px;--cp-space-4:16px;--cp-space-5:24px;--cp-space-6:32px;--cp-space-7:48px;--cp-focus:#155eef;--cp-bg:#f6f8fb;--cp-surface:#fff;--cp-surface-raised:#fff;--cp-text:#182230;--cp-muted:#475467;--cp-border:#d0d5dd;--cp-accent:#b54708;--cp-accent-contrast:#fff;--cp-success:#067647;--cp-danger:#b42318;font-family:var(--cp-font)}
+:root[data-theme=dark]{color-scheme:dark;--cp-bg:#0b111b;--cp-surface:#121c2a;--cp-surface-raised:#1a2738;--cp-text:#f2f4f7;--cp-muted:#c0cad7;--cp-border:#475467;--cp-accent:#ffb36b;--cp-accent-contrast:#1b120b;--cp-success:#75e0b4;--cp-danger:#fda29b;--cp-focus:#84adff}
+:root[data-theme=light]{color-scheme:light}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]):not([data-theme=dark]){color-scheme:dark;--cp-bg:#0b111b;--cp-surface:#121c2a;--cp-surface-raised:#1a2738;--cp-text:#f2f4f7;--cp-muted:#c0cad7;--cp-border:#475467;--cp-accent:#ffb36b;--cp-accent-contrast:#1b120b;--cp-success:#75e0b4;--cp-danger:#fda29b;--cp-focus:#84adff}}
+body{background:var(--cp-bg);color:var(--cp-text);font-family:var(--cp-font)}
+.cp-surface{background:var(--cp-surface);color:var(--cp-text);border:1px solid var(--cp-border);border-radius:var(--cp-radius-lg)}
+.cp-muted{color:var(--cp-muted)}
+.cp-button{min-height:44px;border:1px solid var(--cp-border);border-radius:var(--cp-radius-md);padding:10px 16px;background:var(--cp-surface-raised);color:var(--cp-text);font:inherit;font-weight:650;cursor:pointer}
+.cp-button-primary{background:var(--cp-accent);border-color:var(--cp-accent);color:var(--cp-accent-contrast)}
+.cp-input{width:100%;min-height:44px;padding:10px 12px;border:1px solid var(--cp-border);border-radius:var(--cp-radius-md);background:var(--cp-surface);color:var(--cp-text);font:inherit}
+:where(a,button,input,select,textarea,[tabindex]):focus-visible{outline:3px solid var(--cp-focus);outline-offset:3px}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
