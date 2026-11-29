@@ -1,0 +1,8 @@
+{
+  "rewrites": [
+    {
+      "source": "/:brand/:model/:engine",
+      "destination": "/api/vehicle?brand=:brand&model=:model&engine=:engine"
+    }
+  ]
+}
