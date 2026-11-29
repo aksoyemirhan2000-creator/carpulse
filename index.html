@@ -205,7 +205,7 @@ button{letter-spacing:.01em}
           <label>Kilometre<input id="aiMileage" type="number" min="0" max="2000000" placeholder="Örn. 85000"></label>
           <label>Belirtiler<textarea id="aiSymptoms" minlength="10" maxlength="5000" required placeholder="Ses, titreşim, uyarı lambası, ne zaman ortaya çıktığı..."></textarea></label>
           <label>Hangi koşulda oluyor?<input id="aiConditions" maxlength="1000" placeholder="Soğuk motor, hızlanma, rölanti vb."></label>
-          <button class="btn primary" type="submit">Ön analiz yap</button><div class="app-status" id="aiStatus" role="status"></div>
+          <button class="btn primary" type="submit">Ön analiz yap</button><div class="app-status" id="aiStatus" role="status"></div><p id="aiLoginHint" class="app-muted" hidden>Analizi başlatmak için <a class="textlink" href="#account">hesabına giriş yap ↗</a>. Formdaki belirtilerin silinmez.</p>
         </form>
         <div id="aiResult" class="comment-line" aria-live="polite"></div>
       </div>
@@ -417,7 +417,7 @@ document.querySelectorAll(".tag").forEach(t=>t.addEventListener("click",()=>{doc
  let currentUser=null, brands=[], models=[], variants=[], selectedVariant=null;
  const client=window.carpulseSupabase;
  if(!client)return;
- function authGate(){document.querySelectorAll("#communityApp input,#communityApp textarea,#communityApp select,#communityApp button").forEach(el=>{if(el.closest("#vehicleForm")||el.closest("#aiForm")){el.disabled=false;return;}el.disabled=!currentUser && el.id!=="refreshReports";});if(!currentUser){status("feedStatus","Paylaşım yapmak ve profilini düzenlemek için önce giriş yap.");status("aiStatus","Arıza ön analizi için giriş yapmalısın. Belirtilerini hazırlayabilir, giriş yaptıktan sonra analizi başlatabilirsin.");}}
+ function authGate(){document.querySelectorAll("#communityApp input,#communityApp textarea,#communityApp select,#communityApp button").forEach(el=>{if(el.closest("#vehicleForm")||el.closest("#aiForm")){el.disabled=false;return;}el.disabled=!currentUser && el.id!=="refreshReports";});const hint=$("aiLoginHint");if(hint)hint.hidden=!!currentUser;if(!currentUser){status("feedStatus","Paylaşım yapmak ve profilini düzenlemek için önce giriş yap.");status("aiStatus","Belirtilerini yazabilirsin; analizi başlatmak için giriş gerekiyor.");}}
  async function loadCatalog(){
   try{
    const {data,error}=await client.from("brands").select("id,name").order("name");
