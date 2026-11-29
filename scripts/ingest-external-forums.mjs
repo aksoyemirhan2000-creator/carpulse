@@ -82,7 +82,7 @@ function parseFeed(xml,kind){
  }
  return out;
 }
-function meta(html,name){const re=new RegExp('<meta[^>]+(?:property|name)=["\\']'+name+'["\\'][^>]+content=["\\']([^"\\']+)["\\']','i');return decode(html.match(re)?.[1]??"");}
+function meta(html,name){const tags=[...html.matchAll(/<meta\\b[^>]*>/gi)].map(x=>x[0]);const tag=tags.find(x=>new RegExp("(?:property|name)=[\\\"\\\']"+name+"[\\\"\\\']","i").test(x));return decode(tag?.match(/content=[\\\"\\\']([^\\\"\\\']+)/i)?.[1]??"");}
 function pageFields(html,url,feedItem){
  const title=meta(html,"og:title")||decode(html.match(/<title[^>]*>([\s\S]*?)<\/title>/i)?.[1]?.replace(/<[^>]+>/g,"").trim()??feedItem.title??"");
  const date=meta(html,"article:published_time")||html.match(/<time[^>]+datetime=["']([^"']+)/i)?.[1]||feedItem.published_at||null;
