@@ -17,7 +17,7 @@ async function call(payload){
 }
 const id=args.find(x=>!x.startsWith("--"));
 switch(command){
- case "list": {const f=flags();await call({action:"list",status:f.status,match_confidence:f.confidence,category:f.category,source_site:f.site,order:f.order,limit:f.limit});break;}
+ case "list": {const f=flags();await call({action:"list",status:f.status,match_confidence:f.confidence,category:f.category,source_site:f.site,link_status:f["link-status"],order:f.order,limit:f.limit});break;}
  case "approve": if(!id)throw new Error("approve <record-id>");else await call({action:"approve",id});break;
  case "reject": if(!id)throw new Error("reject <record-id>");else await call({action:"reject",id});break;
  case "remove": if(!id)throw new Error("remove <record-id>");else await call({action:"remove",id});break;
