@@ -105,15 +105,20 @@ Deno.serve(async(req)=>{
       if(error)throw error;return json({deleted:true});
     }
     if(action==="check_links"){
-      const {data,error}=await db.from("external_forum_records").select("id,source_url").in("status",["pending_review","published"]).limit(100);
-      if(error)throw error;const results=[];
-      for(const row of data??[]){
-        try{const r=await fetch(row.source_url,{method:"HEAD",redirect:"manual",signal:AbortSignal.timeout(10000)});
-          const status=r.status===404||r.status===410?"needs_check":r.ok?"ok":"needs_check";
-          await db.from("external_forum_records").update({link_status:status,last_link_checked_at:new Date().toISOString()}).eq("id",row.id);
-          results.push({id:row.id,status,http_status:r.status});
-        }catch{await db.from("external_forum_records").update({link_status:"needs_check",last_link_checked_at:new Date().toISOString()}).eq("id",row.id);results.push({id:row.id,status:"needs_check"});}
-        await new Promise(r=>setTimeout(r,2500));
+      const results=[];let offset=0;const batch=100;
+      while(true){
+        const {data,error}=await db.from("external_forum_records").select("id,source_url").in("status",["pending_review","published"]).range(offset,offset+batch-1);
+        if(error)throw error;
+        for(const row of data??[]){
+          try{const r=await fetch(row.source_url,{method:"HEAD",redirect:"manual",signal:AbortSignal.timeout(10000)});
+            const status=r.status===404||r.status===410?"needs_check":r.ok?"ok":"needs_check";
+            await db.from("external_forum_records").update({link_status:status,last_link_checked_at:new Date().toISOString()}).eq("id",row.id);
+            results.push({id:row.id,status,http_status:r.status});
+          }catch{await db.from("external_forum_records").update({link_status:"needs_check",last_link_checked_at:new Date().toISOString()}).eq("id",row.id);results.push({id:row.id,status:"needs_check"});}
+          await new Promise(r=>setTimeout(r,2500));
+        }
+        if(!data||data.length<batch)break;
+        offset+=batch;
       }
       return json({checked:results.length,results});
     }
