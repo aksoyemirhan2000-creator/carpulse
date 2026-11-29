@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="CARPULSE ücretsiz kullanım ve yakında sunulacak Plus üyeliği.">
+<title>Üyelik Planları | CARPULSE</title>
+<link rel="stylesheet" href="/styles/theme.css">
+<style>
+body{margin:0;background:var(--cp-bg);color:var(--cp-text);font-family:var(--cp-font)}
+.pricing-shell{max-width:1040px;margin:auto;padding:36px 18px 90px}
+.pricing-head{text-align:center;max-width:700px;margin:24px auto 34px}
+.pricing-head h1{font-size:clamp(30px,5vw,46px);line-height:1.1;margin:12px 0}
+.pricing-head p,.plan-muted{color:var(--cp-muted)}
+.pricing-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
+.plan{background:var(--cp-surface);border:1px solid var(--cp-border);border-radius:18px;padding:24px;display:flex;flex-direction:column;gap:16px}
+.plan.featured{border-color:var(--cp-accent);box-shadow:0 12px 36px #0000000d}
+.plan h2{margin:0}.plan-price{font-size:30px;font-weight:800}.plan ul{padding-left:20px;margin:0;display:grid;gap:9px}
+.plan .btn{min-height:44px}.plan .plan-muted{font-size:13px;margin:0}
+.notice{margin-top:22px;padding:16px;border:1px solid var(--cp-border);border-radius:12px;color:var(--cp-muted);background:var(--cp-surface)}
+@media(max-width:700px){.pricing-grid{grid-template-columns:1fr}.pricing-shell{padding:22px 14px 60px}}
+</style>
+</head>
+<body>
+<main class="pricing-shell">
+<a href="/">← CARPULSE</a>
+<header class="pricing-head">
+ <p class="plan-muted">CARPULSE ÜYELİK</p>
+ <h1>Aracın hakkında daha fazlasını öğren.</h1>
+ <p>Temel araç keşfi ve topluluk özellikleri ücretsiz kalır. İleri seviye araçlar için Plus üyeliği hazırlanıyor.</p>
+</header>
+<section class="pricing-grid" aria-label="Üyelik planları">
+ <article class="plan">
+  <div><p class="plan-muted">HERKES İÇİN</p><h2>Ücretsiz</h2></div>
+  <div class="plan-price">₺0 <span class="plan-muted">/ sürekli</span></div>
+  <ul>
+   <li>Araç marka, model ve motor kataloğu</li>
+   <li>Kaynaklı teknik araç profilleri</li>
+   <li>Topluluk bildirimlerini inceleme</li>
+   <li>Kişisel garaj ve temel hesap özellikleri</li>
+   <li>Üye olmadan iki adet yerel belirti ön değerlendirmesi</li>
+  </ul>
+  <a class="btn primary" href="/#vehicles">Ücretsiz keşfet</a>
+ </article>
+ <article class="plan featured">
+  <div><p class="plan-muted">GELİŞTİRİLİYOR</p><h2>CARPULSE Plus</h2></div>
+  <div class="plan-price">Yakında <span class="plan-muted">/ fiyat açıklanacak</span></div>
+  <ul>
+   <li>Daha geniş AI analiz kotası ve detaylı raporlar</li>
+   <li>Gelişmiş araç karşılaştırmaları</li>
+   <li>Bakım ve sahiplik maliyeti araçları</li>
+   <li>Gelişmiş garaj ve hatırlatıcı özellikleri</li>
+   <li>Reklamsız kullanım hedefi</li>
+  </ul>
+  <button class="btn" type="button" disabled aria-disabled="true">Ödeme henüz açılmadı</button>
+  <p class="plan-muted">Plus özellikleri ve fiyatlandırma kesinleştiğinde duyurulacak. Şu anda ödeme veya kart bilgisi alınmıyor.</p>
+ </article>
+</section>
+<div class="notice"><strong>Şeffaflık:</strong> CARPULSE şu anda ücretsiz kullanılabilir. Abonelik tahsilatı, otomatik yenileme veya ücretli özellik kilidi aktif değildir. Ödeme altyapısı, fiyatlar ve abonelik koşulları netleşmeden kullanıcıdan ödeme alınmayacaktır.</div>
+</main>
+<script src="/scripts/theme.js" defer></script>
+</body></html>
