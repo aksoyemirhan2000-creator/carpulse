@@ -64,7 +64,8 @@ function robotsAllows(txt,url,ua){
  const token=ua.split("/")[0].toLowerCase();
  const matched=groups.filter(g=>g.agents.includes(token));
  const selected=matched.length?matched:groups.filter(g=>g.agents.includes("*"));
- const rules=selected.flatMap(g=>g.rules).filter(r=>url.pathname.startsWith(r.path)).sort((a,b)=>b.path.length-a.path.length);
+ const path=url.pathname+url.search;
+ const rules=selected.flatMap(g=>g.rules).filter(r=>{const anchored=r.path.endsWith("$");const parts=(anchored?r.path.slice(0,-1):r.path).split("*");let pos=0;for(const part of parts){const idx=path.indexOf(part,pos);if(idx<0||(pos===0&&idx!==0))return false;pos=idx+part.length;}return !anchored||pos===path.length;}).sort((a,b)=>b.path.replaceAll("*","").replaceAll("$","").length-a.path.replaceAll("*","").replaceAll("$","").length);
  return !rules.length||rules[0].allow;
 }
 async function readCache(){try{return JSON.parse(await fs.readFile(CACHE_PATH,"utf8"));}catch{return {};}}
@@ -78,11 +79,12 @@ function parseFeed(xml,kind){
  for(const b of blocks){const x=b[2];const title=decode((x.match(/<title[^>]*>([\s\S]*?)<\/title>/i)?.[1]??"").replace(/<!\[CDATA\[|\]\]>/g,"").replace(/<[^>]+>/g,"").trim());
   let link=x.match(/<link[^>]*href=["']([^"']+)/i)?.[1]??x.match(/<link[^>]*>([\s\S]*?)<\/link>/i)?.[1]??x.match(/<guid[^>]*>([\s\S]*?)<\/guid>/i)?.[1];
   const date=x.match(/<(?:pubDate|published|updated|dc:date)[^>]*>([\s\S]*?)<\/(?:pubDate|published|updated|dc:date)>/i)?.[1];
-  if(link)out.push({url:decode(link.trim()),title,published_at:date?new Date(date).toISOString():null});
+  const parsedDate=date&&!Number.isNaN(Date.parse(date))?new Date(date).toISOString():null;
+  if(link)out.push({url:decode(link.trim()),title,published_at:parsedDate});
  }
  return out;
 }
-function meta(html,name){const tags=[...html.matchAll(/<meta\\b[^>]*>/gi)].map(x=>x[0]);const tag=tags.find(x=>new RegExp("(?:property|name)=[\\\"\\\']"+name+"[\\\"\\\']","i").test(x));return decode(tag?.match(/content=[\\\"\\\']([^\\\"\\\']+)/i)?.[1]??"");}
+function meta(html,name){const tags=[...html.matchAll(/<meta\b[^>]*>/gi)].map(x=>x[0]);const tag=tags.find(x=>{const a=x.match(/\b(?:property|name)=["']([^"']+)["']/i);return a?.[1]===name;});return decode(tag?.match(/\bcontent=["']([^"']*)["']/i)?.[1]??"");}
 function pageFields(html,url,feedItem){
  const title=meta(html,"og:title")||decode(html.match(/<title[^>]*>([\s\S]*?)<\/title>/i)?.[1]?.replace(/<[^>]+>/g,"").trim()??feedItem.title??"");
  const date=meta(html,"article:published_time")||html.match(/<time[^>]+datetime=["']([^"']+)/i)?.[1]||feedItem.published_at||null;
@@ -92,9 +94,9 @@ function pageFields(html,url,feedItem){
 }
 async function summarize(title,body){
  const prompt=`CARPULSE external-forum metadata summarizer. Output only JSON: {"summary":"...","category":"...","brand":"...","model":"...","engine":"...","model_year_from":null,"model_year_to":null,"mileage_km":null}.
-Rules: Use only explicit facts in input. Never infer vehicle/model/engine/year/mileage. If unknown use null or empty string. Summary must be Turkish, at most two original sentences, no verbatim phrases from source, no usernames or personal data, no diagnosis certainty. Do not label a problem chronic/common based on one discussion. Category must be one of: \${CATEGORIES.join(", ")}. Source title and redacted body:
-TITLE: \${title}
-TEXT: \${body.slice(0,7000)}`;
+Rules: Use only explicit facts in input. Never infer vehicle/model/engine/year/mileage. If unknown use null or empty string. Summary must be Turkish, at most two original sentences, no verbatim phrases from source, no usernames or personal data, no diagnosis certainty. Do not label a problem chronic/common based on one discussion. Category must be one of: ${CATEGORIES.join(", ")}. Source title and redacted body:
+TITLE: ${title}
+TEXT: ${body.slice(0,7000)}`;
  const r=await fetch("https://api.openai.com/v1/responses",{method:"POST",headers:{Authorization:"Bearer "+OPENAI_KEY,"Content-Type":"application/json"},body:JSON.stringify({model:OPENAI_MODEL,input:prompt,text:{format:{type:"json_object"}},max_output_tokens:500})});
  if(!r.ok)throw new Error("LLM request failed "+r.status);
  const d=await r.json();const txt=(d.output??[]).flatMap(x=>x.content??[]).filter(x=>x.type==="output_text").map(x=>x.text).join("");
