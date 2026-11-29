@@ -20,8 +20,14 @@ export default async function handler(req,res){
     const del=await fetch(root+"/rest/v1/problem_reports?user_id=eq."+user.id,{method:"DELETE",headers:{...adminHeaders,Prefer:"return=minimal"}});
     if(!del.ok)return send(res,503,{error:"Published reports could not be deleted"});
   }else{
-    const anon=await fetch(root+"/rest/v1/problem_reports?user_id=eq."+user.id+"&status=eq.published",{method:"PATCH",headers:{...adminHeaders,Prefer:"return=minimal"},body:JSON.stringify({user_id:null,author_label:"Anonim sürücü"})});
-    if(!anon.ok)return send(res,503,{error:"Anonymization schema is not ready. Apply the account privacy migration first."});
+    const published=await fetch(root+"/rest/v1/problem_reports?user_id=eq."+user.id+"&status=eq.published&select=id,title,description",{headers:adminHeaders});
+    if(!published.ok)return send(res,503,{error:"Published reports could not be loaded for anonymization"});
+    const rows=await published.json();
+    const scrub=value=>String(value||"").replace(/[A-Z0-9._%+-]+@[A-Z0-9.-]+\\.[A-Z]{2,}/gi,"[e-posta kaldırıldı]").replace(/(?:\\+?90[\\s-]?)?(?:0[\\s-]?)?5\\d{2}[\\s-]?\\d{3}[\\s-]?\\d{2}[\\s-]?\\d{2}/g,"[telefon kaldırıldı]").replace(/\\b\\d{2}[A-Z]{1,3}\\d{2,4}\\b/gi,"[plaka kaldırıldı]").slice(0,5000);
+    for(const row of rows){
+      const safe=await fetch(root+"/rest/v1/problem_reports?id=eq."+row.id,{method:"PATCH",headers:{...adminHeaders,Prefer:"return=minimal"},body:JSON.stringify({user_id:null,author_label:"Anonim sürücü",title:scrub(row.title),description:scrub(row.description)})});
+      if(!safe.ok)return send(res,503,{error:"A published report could not be anonymized"});
+    }
     const remove=await fetch(root+"/rest/v1/problem_reports?user_id=eq."+user.id,{method:"DELETE",headers:{...adminHeaders,Prefer:"return=minimal"}});
     if(!remove.ok)return send(res,503,{error:"Unpublished reports could not be removed"});
   }
