@@ -97,7 +97,6 @@ button{cursor:pointer}.admin-item button:disabled{opacity:.5;cursor:wait}
    await loadQueue();
   }catch(err){status.textContent="İşlem başarısız: "+(err.message||"Bilinmeyen hata");buttons.forEach(x=>x.disabled=false);}
  });
- client.auth.onAuthStateChange(()=>{authorized=false;workspace.hidden=true;init();});
  init();
 })();
 </script>
