@@ -21,6 +21,7 @@ switch(command){
  case "approve": if(!id)throw new Error("approve <record-id>");else await call({action:"approve",id});break;
  case "reject": if(!id)throw new Error("reject <record-id>");else await call({action:"reject",id});break;
  case "remove": if(!id)throw new Error("remove <record-id>");else await call({action:"remove",id});break;
+ case "delete": if(!id)throw new Error("delete <record-id>");else await call({action:"delete_record",id});break;
  case "edit": {const patch=value("--patch");if(!id||!patch)throw new Error('edit <record-id> --patch \'{"summary":"..."}\'');await call({action:"edit",id,patch:JSON.parse(patch)});break;}
  case "bulk-approve": {
    const f=flags(),filters={match_confidence:f["match-confidence"],category:f.category,source_site:f.site,model_id:f["model-id"]};
@@ -36,7 +37,7 @@ switch(command){
  case "help": default:
  console.log(\`Commands:
   list [--status pending_review] [--confidence high] [--category Motor] [--site "Oto Club Türkiye"]
-  approve <id> | reject <id> | remove <id>
+  approve <id> | reject <id> | remove <id> | delete <id>
   edit <id> --patch '{"summary":"..."}'
   bulk-approve --confidence high --category Motor             # dry-run only
   bulk-approve --confidence high --category Motor --apply --yes
