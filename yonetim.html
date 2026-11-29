@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>Yönetim Paneli | CARPULSE</title>
+<link rel="stylesheet" href="/styles/theme.css">
+<style>
+:root{font-family:var(--cp-font)}body{margin:0;background:var(--cp-bg);color:var(--cp-text)}
+.admin-shell{max-width:1120px;margin:auto;padding:28px 18px 80px}
+.admin-head{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;margin-bottom:22px}
+.admin-head h1{margin:8px 0}.muted{color:var(--cp-muted)}
+.admin-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:18px 0}
+.admin-stat,.admin-card{background:var(--cp-surface);border:1px solid var(--cp-border);border-radius:var(--cp-radius-md);padding:16px}
+.admin-stat strong{display:block;font-size:28px}.admin-stat span{color:var(--cp-muted);font-size:13px}
+.admin-list{display:grid;gap:12px;margin-top:16px}
+.admin-item{border:1px solid var(--cp-border);border-radius:12px;padding:16px;background:var(--cp-surface)}
+.admin-item h3{margin:4px 0 8px}.admin-meta{font-size:12px;color:var(--cp-muted)}
+.admin-item textarea{width:100%;min-height:68px;box-sizing:border-box;padding:10px;border:1px solid var(--cp-border);border-radius:8px;background:var(--cp-bg);color:var(--cp-text);margin:10px 0}
+.admin-actions{display:flex;gap:8px;flex-wrap:wrap}.admin-empty{padding:22px;border:1px dashed var(--cp-border);border-radius:12px;color:var(--cp-muted)}
+.admin-alert{padding:14px;border:1px solid var(--cp-border);border-radius:10px;margin:12px 0}
+.admin-alert.error{border-color:var(--cp-danger);color:var(--cp-danger)}
+button{cursor:pointer}.admin-item button:disabled{opacity:.5;cursor:wait}
+@media(max-width:680px){.admin-grid{grid-template-columns:1fr}.admin-shell{padding:20px 14px 60px}}
+</style>
+</head>
+<body>
+<main class="admin-shell">
+<header class="admin-head">
+ <div><a href="/">← CARPULSE</a><h1>Yönetim paneli</h1><p class="muted">Topluluk içeriklerini incele ve moderasyon kararlarını kayıt altına al.</p></div>
+ <div class="admin-actions"><button class="cp-theme-toggle" type="button" data-cp-theme-toggle>Tema</button><button class="btn" id="refreshQueue" type="button">Kuyruğu yenile</button></div>
+</header>
+<div id="adminAuth" class="admin-alert" role="status" aria-live="polite">Yetki kontrol ediliyor…</div>
+<section id="adminWorkspace" hidden>
+ <div class="admin-grid">
+  <div class="admin-stat"><strong id="pendingReports">—</strong><span>Bekleyen arıza bildirimi</span></div>
+  <div class="admin-stat"><strong id="pendingSolutions">—</strong><span>Bekleyen çözüm önerisi</span></div>
+  <div class="admin-stat"><strong id="queueTotal">—</strong><span>Toplam bekleyen içerik</span></div>
+ </div>
+ <div class="admin-card"><h2>İnceleme kuyruğu</h2><p class="muted">Yayımla veya reddet kararları denetim kaydına işlenir. Yayınlamadan önce kişisel verileri, güvenlik iddialarını ve kaynak türünü kontrol et.</p><div id="adminStatus" class="muted" role="status" aria-live="polite"></div><div id="adminQueue" class="admin-list"><div class="admin-empty">Kuyruk yükleniyor…</div></div></div>
+</section>
+</main>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="/scripts/theme.js" defer></script>
+<script>
+(()=>{
+ const $=id=>document.getElementById(id);
+ const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+ const client=window.supabase.createClient("https://flzwunfqbxjpovenufsw.supabase.co","sb_publishable_zHd85e86rKD7I2Kj0L9EaQ_6o0PtIpy");
+ const gate=$("adminAuth"),workspace=$("adminWorkspace"),queue=$("adminQueue"),status=$("adminStatus");
+ let authorized=false;
+ function card(type,item){
+  const isReport=type==="problem_report";
+  const title=isReport?item.title:(item.problem_reports?.title||"Çözüm önerisi");
+  const body=isReport?item.description:item.description;
+  const meta=isReport?[item.category,item.severity||"Şiddet belirtilmedi",item.mileage_km!=null?Number(item.mileage_km).toLocaleString("tr-TR")+" km":"Km belirtilmedi"].filter(Boolean).join(" · "):[item.repair_cost!=null?Number(item.repair_cost).toLocaleString("tr-TR")+" "+(item.currency||"TRY"):"Maliyet belirtilmedi"].join("");
+  return '<article class="admin-item" data-type="'+type+'" data-id="'+esc(item.id)+'"><div class="admin-meta">'+(isReport?"Arıza bildirimi":"Çözüm önerisi")+' · '+esc(meta)+'</div><h3>'+esc(title)+'</h3><p>'+esc(body)+'</p><label class="muted" for="reason-'+esc(item.id)+'">Karar notu (isteğe bağlı)</label><textarea id="reason-'+esc(item.id)+'" maxlength="1000" placeholder="Kişisel veri, kaynak, güvenlik veya moderasyon notu"></textarea><div class="admin-actions"><button class="btn primary" type="button" data-action="publish">Yayımla</button><button class="btn" type="button" data-action="reject">Reddet</button></div></article>';
+ }
+ async function loadQueue(){
+  if(!authorized)return;
+  $("refreshQueue").disabled=true;status.textContent="Bekleyen içerikler yükleniyor…";
+  try{
+   const {data,error}=await client.functions.invoke("moderate-content",{method:"GET"});
+   if(error)throw error;if(data?.error)throw new Error(data.error);
+   const reports=data.reports||[],solutions=data.solutions||[];
+   $("pendingReports").textContent=reports.length;$("pendingSolutions").textContent=solutions.length;$("queueTotal").textContent=reports.length+solutions.length;
+   const html=[...reports.map(x=>card("problem_report",x)),...solutions.map(x=>card("solution",x))].join("");
+   queue.innerHTML=html||'<div class="admin-empty">Bekleyen içerik yok. Yeni gönderiler geldiğinde burada görünecek.</div>';
+   status.textContent="Son güncelleme: "+new Date().toLocaleString("tr-TR")+" · En fazla 100'er kayıt gösterilir.";
+  }catch(e){status.textContent="Kuyruk yüklenemedi: "+(e.message||"Bağlantı hatası");}
+  finally{$("refreshQueue").disabled=false;}
+ }
+ async function init(){
+  try{
+   const {data:{session},error}=await client.auth.getSession();if(error)throw error;
+   if(!session){gate.innerHTML='Bu alan için moderatör girişi gerekli. <a href="/#account">Giriş yap</a>.';return;}
+   const {data,error:authError}=await client.functions.invoke("moderate-content",{method:"GET"});
+   if(authError)throw authError;if(data?.error)throw new Error(data.error);
+   authorized=true;gate.textContent="Yetki doğrulandı. Moderasyon işlemleri kayıt altına alınır.";workspace.hidden=false;
+   const reports=data.reports||[],solutions=data.solutions||[];
+   $("pendingReports").textContent=reports.length;$("pendingSolutions").textContent=solutions.length;$("queueTotal").textContent=reports.length+solutions.length;
+   const html=[...reports.map(x=>card("problem_report",x)),...solutions.map(x=>card("solution",x))].join("");
+   queue.innerHTML=html||'<div class="admin-empty">Bekleyen içerik yok.</div>';
+   status.textContent="Kuyruk yüklendi · "+new Date().toLocaleString("tr-TR");
+  }catch(e){gate.classList.add("error");gate.textContent="Yönetim paneline erişilemiyor: "+(e.message||"Yetki doğrulanamadı")+". Admin/moderatör rolünü kontrol et.";}
+ }
+ $("refreshQueue").addEventListener("click",loadQueue);
+ queue.addEventListener("click",async e=>{
+  const button=e.target.closest("[data-action]");if(!button)return;
+  const item=button.closest(".admin-item");if(!item)return;
+  const buttons=item.querySelectorAll("button");buttons.forEach(x=>x.disabled=true);
+  status.textContent="Karar kaydediliyor…";
+  try{
+   const {data,error}=await client.functions.invoke("moderate-content",{body:{target_type:item.dataset.type,target_id:item.dataset.id,action:button.dataset.action,reason:item.querySelector("textarea")?.value||""}});
+   if(error)throw error;if(data?.error)throw new Error(data.error);
+   status.textContent=button.dataset.action==="publish"?"İçerik yayımlandı.":"İçerik reddedildi.";
+   await loadQueue();
+  }catch(err){status.textContent="İşlem başarısız: "+(err.message||"Bilinmeyen hata");buttons.forEach(x=>x.disabled=false);}
+ });
+ client.auth.onAuthStateChange(()=>{authorized=false;workspace.hidden=true;init();});
+ init();
+})();
+</script>
+</body></html>
