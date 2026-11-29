@@ -162,7 +162,7 @@ body{padding-bottom:calc(100px + env(safe-area-inset-bottom))}
 <header><div class="wrap nav">
   <a class="brand" href="#">CAR<span>PULSE</span></a>
   
-  <div class="actions"><button class="btn" type="button" data-theme-toggle aria-label="Temayı değiştir" aria-pressed="false">◐</button><button class="btn" id="accountShortcut" type="button">Giriş yap / Kayıt ol</button><button class="btn primary" id="share" data-i="share">Deneyimini paylaş</button></div>
+  <div class="actions"><button class="btn" type="button" data-theme-toggle aria-label="Temayı değiştir" aria-pressed="false">◐</button><a class="btn" id="accountShortcut" href="/#account">Giriş yap / Kayıt ol</a><button class="btn primary" id="share" data-i="share">Deneyimini paylaş</button></div>
 </div></header>
 <section class="hero"><div class="wrap">
   <div class="eyebrow" data-i="eyebrow">Sürücü deneyiminin yeni merkezi</div>
@@ -466,7 +466,7 @@ document.querySelectorAll(".tag").forEach(t=>t.addEventListener("click",()=>{doc
  let currentUser=null, brands=[], models=[], variants=[], selectedVariant=null;
  const client=window.carpulseSupabase;
  if(!client)return;
- function authGate(){const privatePanel=$("communityApp");if(privatePanel)privatePanel.hidden=!currentUser;const meta=currentUser?.app_metadata||{};const roles=Array.isArray(meta.roles)?meta.roles:[];const canModerate=meta.role==="admin"||meta.role==="moderator"||roles.includes("admin")||roles.includes("moderator");const moderationPanel=$("moderationPanel");if(moderationPanel)moderationPanel.hidden=!canModerate;if(canModerate)loadModerationQueue();const accountTab=$("tab-garage");if(accountTab)accountTab.textContent=currentUser?"👤 Hesabım & garajım":"👤 Giriş yap / Kayıt ol";const shortcut=$("accountShortcut");if(shortcut)shortcut.textContent=currentUser?"Hesabım":"Giriş yap / Kayıt ol";document.querySelectorAll("#communityApp input,#communityApp textarea,#communityApp select,#communityApp button").forEach(el=>{if(el.closest("#vehicleForm")||el.closest("#aiForm")){el.disabled=false;return;}el.disabled=!currentUser && el.id!=="refreshReports";});const hint=$("aiLoginHint");if(hint)hint.hidden=!!currentUser;if(!currentUser){status("feedStatus","Paylaşım yapmak ve profilini düzenlemek için önce giriş yap.");status("aiStatus","Belirtilerini yazabilirsin; analizi başlatmak için giriş gerekiyor.");}}
+ function authGate(){const privatePanel=$("communityApp");if(privatePanel)privatePanel.hidden=!currentUser;const meta=currentUser?.app_metadata||{};const roles=Array.isArray(meta.roles)?meta.roles:[];const canModerate=meta.role==="admin"||meta.role==="moderator"||roles.includes("admin")||roles.includes("moderator");const moderationPanel=$("moderationPanel");if(moderationPanel)moderationPanel.hidden=!canModerate;if(canModerate)loadModerationQueue();const accountTab=$("tab-garage");if(accountTab)accountTab.textContent=currentUser?"👤 Hesabım & garajım":"👤 Giriş yap / Kayıt ol";const shortcut=$("accountShortcut");if(shortcut){shortcut.textContent=currentUser?"Hesabım":"Giriş yap / Kayıt ol";shortcut.href=currentUser?"/hesabim.html":"/#account";}document.querySelectorAll("#communityApp input,#communityApp textarea,#communityApp select,#communityApp button").forEach(el=>{if(el.closest("#vehicleForm")||el.closest("#aiForm")){el.disabled=false;return;}el.disabled=!currentUser && el.id!=="refreshReports";});const hint=$("aiLoginHint");if(hint)hint.hidden=!!currentUser;if(!currentUser){status("feedStatus","Paylaşım yapmak ve profilini düzenlemek için önce giriş yap.");status("aiStatus","Belirtilerini yazabilirsin; analizi başlatmak için giriş gerekiyor.");}}
  async function loadCatalog(){
   try{
    const {data,error}=await client.from("brands").select("id,name").order("name");
@@ -1371,6 +1371,5 @@ o.insertAdjacentHTML("beforeend",'<p class="app-muted">'+esc(d.note)+' <a class=
 <script>
 (()=>{const params=new URLSearchParams(location.search);const vehicle=params.get("vehicle");if(vehicle){const input=document.getElementById("query");const form=document.getElementById("searchForm");if(input&&form){input.value=vehicle;form.requestSubmit();}}})();
 </script>
-  <script src="/scripts/theme.js" defer></script>
   <script src="/theme.js" defer></script>
 </body></html>
