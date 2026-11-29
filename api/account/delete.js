@@ -20,7 +20,7 @@ export default async function handler(req,res){
     const del=await fetch(root+"/rest/v1/problem_reports?user_id=eq."+user.id,{method:"DELETE",headers:{...adminHeaders,Prefer:"return=minimal"}});
     if(!del.ok)return send(res,503,{error:"Published reports could not be deleted"});
   }else{
-    const anon=await fetch(root+"/rest/v1/problem_reports?user_id=eq."+user.id+"&status=eq.published",{method:"PATCH",headers:{...adminHeaders,Prefer:"return=minimal"},body:JSON.stringify({user_id:null,author_label:"Anonim sürücü",title:"[Anonim] "+""})});
+    const anon=await fetch(root+"/rest/v1/problem_reports?user_id=eq."+user.id+"&status=eq.published",{method:"PATCH",headers:{...adminHeaders,Prefer:"return=minimal"},body:JSON.stringify({user_id:null,author_label:"Anonim sürücü"})});
     if(!anon.ok)return send(res,503,{error:"Anonymization schema is not ready. Apply the account privacy migration first."});
     const remove=await fetch(root+"/rest/v1/problem_reports?user_id=eq."+user.id,{method:"DELETE",headers:{...adminHeaders,Prefer:"return=minimal"}});
     if(!remove.ok)return send(res,503,{error:"Unpublished reports could not be removed"});
