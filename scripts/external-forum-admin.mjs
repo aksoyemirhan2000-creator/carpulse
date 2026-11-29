@@ -8,7 +8,7 @@ const endpoint=base+"/functions/v1/external-forum-admin";
 if(!base||!anon||!jwt){console.error("Set SUPABASE_URL, SUPABASE_ANON_KEY and SUPABASE_ADMIN_JWT.");process.exit(2);}
 const [command,...args]=process.argv.slice(2);
 function value(flag){const i=args.indexOf(flag);return i>=0?args[i+1]:undefined;}
-function flags(){return Object.fromEntries(args.filter(x=>x.startsWith("--")).map((x,i,a)=>[x.slice(2),a[i+1]&&!a[i+1].startsWith("--")?a[i+1]:true]));}
+function flags(){const out={};for(let i=0;i<args.length;i++){if(!args[i].startsWith("--"))continue;const key=args[i].slice(2),next=args[i+1];if(next&&!next.startsWith("--")){out[key]=next;i++;}else out[key]=true;}return out;}
 async function call(payload){
  const r=await fetch(endpoint,{method:"POST",headers:{apikey:anon,Authorization:"Bearer "+jwt,"Content-Type":"application/json"},body:JSON.stringify(payload)});
  const data=await r.json().catch(()=>({}));
