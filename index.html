@@ -963,107 +963,102 @@ o.insertAdjacentHTML("beforeend",'<p class="app-muted">'+esc(d.note)+' <a class=
 
 
 <script>
-/* NHTSA autocomplete: users can type freely; matched values are normalized to official catalog labels. */
+/* Local catalogue autocomplete for NHTSA lookup forms.
+   Suggestions come from CARPULSE's Supabase vehicle catalogue so they do not depend on browser access to NHTSA vPIC.
+   The user may still enter any make/model manually; the NHTSA query remains a US-market reference lookup. */
 (() => {
- const api="https://vpic.nhtsa.dot.gov/api/vehicles";
+ const client=window.carpulseSupabase;
  const configs=[
-  {make:"safetyMake",model:"safetyModel",makeList:"safetyMakeOptions",modelList:"safetyModelOptions"},
-  {make:"nhtsaMake",model:"nhtsaModel",makeList:"nhtsaMakeOptions",modelList:"nhtsaModelOptions"}
+  {make:"safetyMake",model:"safetyModel",makeList:"safetyMakeOptions",modelList:"safetyModelOptions",status:"safetyStatus"},
+  {make:"nhtsaMake",model:"nhtsaModel",makeList:"nhtsaMakeOptions",modelList:"nhtsaModelOptions",status:"nhtsaStatus"}
  ];
- const cache=new Map(),catalog={makes:[],models:new Map()};
- const normalize=s=>String(s||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLocaleLowerCase("en-US").replace(/[^a-z0-9]/g,"");
- const esc=s=>String(s??"").replace(/[&<>"]/g,ch=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[ch]));
- async function getJson(url){
-  if(cache.has(url))return cache.get(url);
-  const promise=fetch(url,{headers:{Accept:"application/json"}}).then(async response=>{
-   if(!response.ok)throw new Error("NHTSA kataloğu yanıt vermedi ("+response.status+").");
-   const body=await response.json();return body.Results||[];
-  });
-  cache.set(url,promise);try{return await promise;}catch(error){cache.delete(url);throw error;}
+ const normalize=value=>String(value||"").replace(/ı/g,"i").replace(/İ/g,"I").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLocaleLowerCase("en-US").replace(/[^a-z0-9]/g,"");
+ const escapeHtml=value=>String(value??"").replace(/[&<>"]/g,char=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[char]));
+ const makeCache=new Map(),modelCache=new Map();
+ let makes=[];
+ function fill(list,items,query=""){
+  const q=normalize(query);
+  list.innerHTML=items.filter(item=>!q||normalize(item).includes(q)).slice(0,100).map(item=>'<option value="'+escapeHtml(item)+'"></option>').join("");
  }
- function bestMatch(value,items,key=x=>x){
+ async function loadMakes(){
+  if(makes.length)return makes;
+  if(!client)throw new Error("Araç kataloğu bağlantısı hazır değil.");
+  const {data,error}=await client.from("brands").select("id,name").order("name").range(0,999);
+  if(error)throw error;
+  makes=(data||[]).filter(row=>row.name).map(row=>({id:row.id,name:row.name}));
+  return makes;
+ }
+ async function loadModels(brand){
+  if(modelCache.has(brand.id))return modelCache.get(brand.id);
+  const {data,error}=await client.from("vehicle_models").select("name").eq("brand_id",brand.id).order("name").range(0,1999);
+  if(error)throw error;
+  const names=[...new Set((data||[]).map(row=>row.name).filter(Boolean))];
+  modelCache.set(brand.id,names);
+  return names;
+ }
+ function findBest(value,items,key=item=>item){
   const q=normalize(value);if(!q)return null;
   const exact=items.find(item=>normalize(key(item))===q);if(exact)return exact;
   const starts=items.filter(item=>normalize(key(item)).startsWith(q));
   if(starts.length===1)return starts[0];
-  const includes=items.filter(item=>normalize(key(item)).includes(q));
-  return includes.length===1?includes[0]:null;
+  const contains=items.filter(item=>normalize(key(item)).includes(q));
+  return contains.length===1?contains[0]:null;
  }
- function fillList(list,items,query,key=x=>x){
-  const q=normalize(query);
-  const filtered=items.filter(item=>!q||normalize(key(item)).includes(q)).slice(0,80);
-  list.innerHTML=filtered.map(item=>'<option value="'+esc(key(item))+'"></option>').join("");
- }
- async function initConfig(cfg){
+ async function init(cfg){
   const make=document.getElementById(cfg.make),model=document.getElementById(cfg.model);
   const makeList=document.getElementById(cfg.makeList),modelList=document.getElementById(cfg.modelList);
   if(!make||!model||!makeList||!modelList)return;
-  make.disabled=true;model.disabled=true;
   try{
-   if(!catalog.makes.length){
-    const rows=await getJson(api+"/GetMakesForVehicleType/car?format=json");
-    catalog.makes=[...new Set(rows.map(row=>row.MakeName).filter(Boolean))].sort((a,b)=>a.localeCompare(b));
-   }
-   fillList(makeList,catalog.makes,"");
-   make.disabled=false;
-   make.addEventListener("input",()=>{
-    delete make.dataset.officialValue;
-    const match=bestMatch(make.value,catalog.makes);
-    if(match)make.dataset.officialValue=match;
-    model.value="";model.disabled=false;model.placeholder="Model adını yazın";
-    modelList.innerHTML="";
-    if(match)loadModels(cfg,match);
-    else{
-     const typed=normalize(make.value);
-     const candidates=catalog.makes.filter(name=>normalize(name).includes(typed));
-     if(candidates.length===1)loadModels(cfg,candidates[0]);
+   const allMakes=await loadMakes();
+   fill(makeList,allMakes.map(row=>row.name));
+   make.disabled=false;model.disabled=false;model.placeholder="Önce marka yaz";
+   make.addEventListener("input",async()=>{
+    delete make.dataset.catalogBrandId;
+    model.value="";modelList.innerHTML="";
+    const match=findBest(make.value,allMakes,row=>row.name);
+    if(match){
+     make.dataset.catalogBrandId=match.id;
+     try{fill(modelList,await loadModels(match));model.placeholder="Model yazın veya listeden seçin";}
+     catch(error){model.placeholder="Modeli serbestçe yazabilirsiniz";}
+    }else{
+     const q=normalize(make.value);
+     fill(makeList,allMakes.map(row=>row.name),make.value);
+     const candidates=allMakes.filter(row=>normalize(row.name).includes(q));
+     if(q&&candidates.length===1){
+      make.dataset.catalogBrandId=candidates[0].id;
+      try{fill(modelList,await loadModels(candidates[0]));}catch(error){}
+     }
     }
    });
-   make.addEventListener("change",()=>{
-    const match=bestMatch(make.value,catalog.makes);
-    if(match){make.value=match;make.dataset.officialValue=match;loadModels(cfg,match);}
+   make.addEventListener("change",async()=>{
+    const match=findBest(make.value,allMakes,row=>row.name);
+    if(!match)return;
+    make.value=match.name;make.dataset.catalogBrandId=match.id;
+    try{fill(modelList,await loadModels(match));model.disabled=false;model.placeholder="Model yazın veya listeden seçin";}
+    catch(error){model.disabled=false;model.placeholder="Modeli serbestçe yazabilirsiniz";}
    });
    model.addEventListener("input",()=>{
-    const rows=catalog.models.get(normalize(make.value))||[];
-    fillList(modelList,rows,model.value);
+    const id=make.dataset.catalogBrandId;
+    if(!id)return;
+    const brand=allMakes.find(row=>String(row.id)===String(id));
+    if(brand&&modelCache.has(brand.id))fill(modelList,modelCache.get(brand.id),model.value);
    });
    model.addEventListener("change",()=>{
-    const officialMake=make.dataset.officialValue||make.value;
-    const rows=catalog.models.get(normalize(officialMake))||[];
-    const match=bestMatch(model.value,rows);
+    const id=make.dataset.catalogBrandId;
+    const brand=allMakes.find(row=>String(row.id)===String(id));
+    const names=brand?modelCache.get(brand.id)||[]:[];
+    const match=findBest(model.value,names);
     if(match)model.value=match;
    });
-   const yearInput=document.getElementById(cfg.make==="safetyMake"?"safetyYear":"nhtsaYear");
-   yearInput?.addEventListener("change",()=>{const officialMake=make.dataset.officialValue||bestMatch(make.value,catalog.makes);if(officialMake)loadModels(cfg,officialMake);});
-   model.disabled=false;model.placeholder="Önce marka yaz";
   }catch(error){
    make.disabled=false;model.disabled=false;
-   const status=document.getElementById(cfg.make==="safetyMake"?"safetyStatus":"nhtsaStatus");
-   if(status)status.textContent="Marka önerileri yüklenemedi. Marka ve modeli serbestçe yazabilirsiniz. "+error.message;
+   make.placeholder="Marka yazın";
+   model.placeholder="Model yazın";
+   const status=document.getElementById(cfg.status);
+   if(status)status.textContent="Otomatik öneriler şu anda yüklenemedi; marka ve modeli elle yazabilirsiniz. "+error.message;
   }
  }
- async function loadModels(cfg,officialMake){
-  const model=document.getElementById(cfg.model),list=document.getElementById(cfg.modelList);
-  const year=document.getElementById(cfg.make==="safetyMake"?"safetyYear":"nhtsaYear");
-  const makeInput=document.getElementById(cfg.make);
-  const y=Number(year?.value||0);
-  const endpoint=y>=1996?api+"/GetModelsForMakeYear/make/"+encodeURIComponent(officialMake)+"/modelyear/"+y+"?format=json":api+"/GetModelsForMake/"+encodeURIComponent(officialMake)+"?format=json";
-  model.disabled=true;model.placeholder="Modeller yükleniyor...";
-  try{
-   const rows=await getJson(endpoint);
-   const names=[...new Set(rows.map(row=>row.Model_Name).filter(Boolean))].sort((a,b)=>a.localeCompare(b));
-   catalog.models.set(normalize(officialMake),names);
-   fillList(list,names,"");
-   model.disabled=false;model.placeholder="Model yazın veya öneriden seçin";
-   const match=bestMatch(model.value,names);if(match)model.value=match;
-   makeInput.dataset.officialValue=officialMake;
-  }catch(error){
-   model.disabled=false;model.placeholder="Modeli serbestçe yazabilirsiniz";
-   const status=document.getElementById(cfg.make==="safetyMake"?"safetyStatus":"nhtsaStatus");
-   if(status)status.textContent="NHTSA model önerileri yüklenemedi; serbest metinle devam edebilirsiniz. "+error.message;
-  }
- }
- configs.forEach(initConfig);
+ configs.forEach(init);
 })();
 </script>
 <style>
