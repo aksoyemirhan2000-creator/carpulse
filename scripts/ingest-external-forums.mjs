@@ -108,6 +108,14 @@ async function catalogMatch(item,brands,models,variants){
  const engine=item.engine_hint?variants.find(v=>v.model_id===model.id&&norm(v.engine_name)===norm(item.engine_hint)):null;
  return engine?{brand_id:brand.id,model_id:model.id,engine_id:engine.id,match_confidence:"high"}:{brand_id:brand.id,model_id:model.id,engine_id:null,match_confidence:"medium"};
 }
+function hasLongVerbatim(source,summary){
+ const normalize=s=>norm(s).split(" ").filter(Boolean);
+ const a=normalize(source),b=normalize(summary);
+ if(b.length<7)return false;
+ const grams=new Set();for(let i=0;i<=a.length-7;i++)grams.add(a.slice(i,i+7).join(" "));
+ for(let i=0;i<=b.length-7;i++)if(grams.has(b.slice(i,i+7).join(" ")))return true;
+ return false;
+}
 function similarTitle(a,b){
  const aa=new Set(norm(a).split(" ").filter(x=>x.length>2)),bb=new Set(norm(b).split(" ").filter(x=>x.length>2));
  if(!aa.size||!bb.size)return false;let overlap=0;for(const x of aa)if(bb.has(x))overlap++;
