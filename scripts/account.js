@@ -35,12 +35,12 @@
       render($("#myNotifications"),d.notifications,x=>'<article class="account-alert"><p>'+esc(x.message)+'</p><small>'+esc(x.created_at)+'</small></article>',"Henüz bildirimin yok.");
       render($("#myFollowing"),d.following,x=>'<article class="account-alert">'+esc(x.display_name)+'</article>',"Henüz kimseyi takip etmiyorsun.");
       render($("#reminderList"),d.reminders,x=>'<article class="account-alert">'+esc(x.title)+' · '+esc(x.due_date||"")+' · '+esc(x.due_mileage_km??"")+' km</article>',"Henüz bakım hatırlatıcın yok.");
-      if(d.profile){$("#profileForm").elements.display_name.value=d.profile.display_name||"";$("#profileForm").elements.bio.value=d.profile.bio||"";}
+      if(d.profile){$("#profileForm").elements.display_name.value=d.profile.display_name||"";$("#profileForm").elements.bio.value=d.profile.bio||"";$("#profileForm").elements.email_notifications.value=String(d.profile.email_notifications!==false);}
     }catch(e){gate.textContent=e.message+' ';const a=document.createElement("a");a.href="/#account";a.textContent="Giriş yap";gate.append(a);}
   }
   document.querySelectorAll("[data-account-tab]").forEach(b=>b.addEventListener("click",()=>{document.querySelectorAll("[data-account-tab]").forEach(x=>x.setAttribute("aria-selected",String(x===b)));document.querySelectorAll("[data-account-pane]").forEach(x=>x.hidden=x.dataset.accountPane!==b.dataset.accountTab);}));
   ["reportSearch","reportStatus","reportFrom","reportTo"].forEach(id=>$("#"+id)?.addEventListener("input",filterReports));
-  $("#profileForm")?.addEventListener("submit",async e=>{e.preventDefault();const f=new FormData(e.currentTarget);try{await request("profile",{display_name:f.get("display_name"),bio:f.get("bio")});msg("Profil güncellendi.");}catch(x){msg(x.message);}});
+  $("#profileForm")?.addEventListener("submit",async e=>{e.preventDefault();const f=new FormData(e.currentTarget);try{await request("profile",{display_name:f.get("display_name"),bio:f.get("bio"),email_notifications:f.get("email_notifications")==="true"});msg("Profil güncellendi.");}catch(x){msg(x.message);}});
   $("#reminderForm")?.addEventListener("submit",async e=>{e.preventDefault();const f=new FormData(e.currentTarget);try{await request("reminder_create",Object.fromEntries(f));msg("Bakım hatırlatıcısı eklendi.");e.currentTarget.reset();await load();}catch(x){msg(x.message);}});
   async function download(format){const access=await token();const r=await fetch("/api/account/export?format="+format,{headers:{Authorization:"Bearer "+access}});if(!r.ok)throw new Error("Veri dışa aktarılamadı.");const blob=await r.blob(),a=document.createElement("a"),u=URL.createObjectURL(blob);a.href=u;a.download=format==="csv"?"carpulse-bildirimlerim.csv":"carpulse-verilerim.json";a.click();URL.revokeObjectURL(u);}
   $("#exportJson")?.addEventListener("click",()=>download("json").catch(e=>msg(e.message)));
