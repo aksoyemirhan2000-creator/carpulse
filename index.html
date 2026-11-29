@@ -1007,7 +1007,9 @@ o.insertAdjacentHTML("beforeend",'<p class="app-muted">'+esc(d.note)+' <a class=
    fillList(makeList,catalog.makes,"");
    make.disabled=false;
    make.addEventListener("input",()=>{
+    delete make.dataset.officialValue;
     const match=bestMatch(make.value,catalog.makes);
+    if(match)make.dataset.officialValue=match;
     model.value="";model.disabled=false;model.placeholder="Model adını yazın";
     modelList.innerHTML="";
     if(match)loadModels(cfg,match);
@@ -1019,17 +1021,20 @@ o.insertAdjacentHTML("beforeend",'<p class="app-muted">'+esc(d.note)+' <a class=
    });
    make.addEventListener("change",()=>{
     const match=bestMatch(make.value,catalog.makes);
-    if(match){make.value=match;loadModels(cfg,match);}
+    if(match){make.value=match;make.dataset.officialValue=match;loadModels(cfg,match);}
    });
    model.addEventListener("input",()=>{
     const rows=catalog.models.get(normalize(make.value))||[];
     fillList(modelList,rows,model.value);
    });
    model.addEventListener("change",()=>{
-    const rows=catalog.models.get(normalize(make.value))||[];
+    const officialMake=make.dataset.officialValue||make.value;
+    const rows=catalog.models.get(normalize(officialMake))||[];
     const match=bestMatch(model.value,rows);
     if(match)model.value=match;
    });
+   const yearInput=document.getElementById(cfg.make==="safetyMake"?"safetyYear":"nhtsaYear");
+   yearInput?.addEventListener("change",()=>{const officialMake=make.dataset.officialValue||bestMatch(make.value,catalog.makes);if(officialMake)loadModels(cfg,officialMake);});
    model.disabled=false;model.placeholder="Önce marka yaz";
   }catch(error){
    make.disabled=false;model.disabled=false;
@@ -1145,5 +1150,4 @@ o.insertAdjacentHTML("beforeend",'<p class="app-muted">'+esc(d.note)+' <a class=
 .safety-summary .stat{min-width:0;flex:1}
 @media(max-width:480px){.safety-summary{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}.safety-detail-grid,.safety-meta{grid-template-columns:1fr}}
 </style>
-<style>@media(max-width:540px){.footer-separator{display:none}}</style>
 </body></html>
