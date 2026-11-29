@@ -655,8 +655,6 @@ document.querySelectorAll(".tag").forEach(t=>t.addEventListener("click",()=>{doc
   }).join("");
   status("feedStatus",sol.error||com.error?"Bazı etkileşimler yüklenemedi.":"Son "+data.length+" bildirim gösteriliyor.");
  }
- $("brandSelect").addEventListener("change",fillModels);
- $("modelSelect").addEventListener("change",fillVariants);
  $("useVehicle").addEventListener("click",()=>{
   const id=$("variantSelect").value;selectedVariant=variants.find(v=>v.id===id)||null;
   if(!selectedVariant){status("vehicleStatus","Önce motor / versiyon seç.",true);return;}
@@ -1092,6 +1090,7 @@ o.insertAdjacentHTML("beforeend",'<p class="app-muted">'+esc(d.note)+' <a class=
   const specs=[["Model yılları",v.year_from&&v.year_to?v.year_from+"–"+v.year_to:(v.year_from||v.year_to||"Belirtilmemiş")],["Güç",v.power_hp?v.power_hp+" hp":"Veri yok"],["Motor",v.displacement_cc?Number(v.displacement_cc).toLocaleString("tr-TR")+" cc":"Veri yok"],["Şanzıman",v.transmission||"Veri yok"],["Yakıt",v.fuel_type||"Veri yok"],["Çekiş",v.drivetrain||"Veri yok"],["Tork",v.torque_nm?v.torque_nm+" Nm":"Veri yok"],["Gövde",v.body_type||"Veri yok"]];
   $("vehicleExperienceHeader").innerHTML='<div class="vehicle-cover"><div class="vehicle-kicker">CARPULSE ARAÇ DOSYASI</div><h2>'+esc(title)+'</h2><p>'+esc(version||"Versiyon bilgisi")+'</p><div class="vehicle-specs">'+specs.map(([k,val])=>'<div class="vehicle-spec"><small>'+esc(k)+'</small><strong>'+esc(val)+'</strong></div>').join("")+'</div><div class="vehicle-actions"><button class="btn primary" type="button" id="profileGarageAction">Garajıma ekle</button><button class="btn" type="button" id="profileReportAction">Sorun bildir</button><button class="btn" type="button" id="profileAiAction">Arıza ön analizi</button></div></div>';
   const performance=[v.zero_to_100_s?"0–100 km/s: "+v.zero_to_100_s+" sn":null,v.top_speed_kmh?"Azami hız: "+v.top_speed_kmh+" km/s":null,v.fuel_economy_combined_l100?"Birleşik tüketim: "+v.fuel_economy_combined_l100+" L/100 km":null].filter(Boolean).join(" · ");
+  let catalogSource=null;
   $("vehiclePane-overview").innerHTML='<div class="vehicle-empty">Teknik bilgiler katalog kaynağından gelir. Sürücü bildirimi veya doğrulanmış teknik kayıt bulunmuyorsa tahmin üretilmez.</div><div class="vehicle-data-card"><h4>Teknik performans</h4><p>'+esc(performance||"Bu versiyon için performans verisi bulunmuyor.")+'</p><p>Veri durumu: '+esc(v.verification_status||"Belirtilmemiş")+' · Son kontrol: '+esc(v.last_verified_at?new Date(v.last_verified_at).toLocaleDateString("tr-TR"):"Belirtilmemiş")+'</p>'+(catalogSource?'<p>Kaynak: '+esc(catalogSource.source_name)+' · '+esc(catalogSource.market_scope||"Pazar belirtilmemiş")+(catalogSource.source_url?' · <a class="textlink" href="'+esc(catalogSource.source_url)+'" target="_blank" rel="noopener">Kaynak ↗</a>':"")+(catalogSource.license_name?'<br>Lisans: '+esc(catalogSource.license_name)+(catalogSource.license_url?' · <a class="textlink" href="'+esc(catalogSource.license_url)+'" target="_blank" rel="noopener">Lisans ↗</a>':""):"")+'</p>':"")+'</div>';
   $("vehiclePane-reports").innerHTML='<div class="vehicle-empty">Sürücü bildirimleri yükleniyor…</div>';
   $("vehiclePane-evidence").innerHTML='<div class="vehicle-empty">Teknik kayıtlar yükleniyor…</div>';
@@ -1122,7 +1121,9 @@ o.insertAdjacentHTML("beforeend",'<p class="app-muted">'+esc(d.note)+' <a class=
    v.source_id?client.from("vehicle_catalog_sources").select("source_name,source_url,license_name,license_url,attribution_text,market_scope").eq("id",v.source_id).maybeSingle():Promise.resolve({data:null,error:null}),
    loadExternalForumRecords(model.id)
   ]);
-  const reports=results[0], evidence=results[1], catalogSource=results[2]?.data||null, external=results[3];
+  const reports=results[0], evidence=results[1], external=results[3];
+  catalogSource=results[2]?.data||null;
+  $("vehiclePane-overview").querySelector(".vehicle-data-card")?.insertAdjacentHTML("beforeend",catalogSource?'<p>Kaynak: '+esc(catalogSource.source_name)+' · '+esc(catalogSource.market_scope||"Pazar belirtilmemiş")+(catalogSource.source_url?' · <a class="textlink" href="'+esc(catalogSource.source_url)+'" target="_blank" rel="noopener">Kaynak ↗</a>':"")+(catalogSource.license_name?'<br>Lisans: '+esc(catalogSource.license_name)+(catalogSource.license_url?' · <a class="textlink" href="'+esc(catalogSource.license_url)+'" target="_blank" rel="noopener">Lisans ↗</a>':""):"")+'</p>':"");
   if(reports.error)$("vehiclePane-reports").innerHTML='<div class="vehicle-empty">Sürücü bildirimleri şu anda yüklenemedi.</div>';
   else if(!reports.data?.length)$("vehiclePane-reports").innerHTML='<div class="vehicle-empty">Bu versiyon için henüz yayımlanmış sürücü bildirimi yok. Bu, araçta sorun olmadığı anlamına gelmez.</div>';
   else $("vehiclePane-reports").innerHTML=reports.data.map(x=>'<article class="vehicle-data-card"><div class="vehicle-kicker">'+esc(x.category||"Sürücü bildirimi")+' · '+esc(x.mileage_km?Number(x.mileage_km).toLocaleString("tr-TR")+" km":"Kilometre belirtilmedi")+'</div><h4>'+esc(x.title)+'</h4><p>'+esc(x.description)+'</p><p style="margin-top:8px">Şiddet: '+esc(x.severity||"Belirtilmedi")+'</p></article>').join("");
