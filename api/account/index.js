@@ -65,6 +65,12 @@ export default async function handler(req,res){
     const created=await api(cfg.url,cfg.key,token,"/rest/v1/maintenance_reminders",{method:"POST",body:{user_id:user.id,kind,title,due_date:dueDate,due_mileage_km:dueKm}});
     return json(res,201,{ok:true,reminder:created?.[0]||null});
   }
+  if(action==="notification_read"){
+    const id=String(body.id||"");
+    if(!uuid(id))return json(res,400,{error:"Invalid notification id"});
+    await api(cfg.url,cfg.key,token,"/rest/v1/user_notifications?id=eq."+id+"&user_id=eq."+user.id,{method:"PATCH",body:{is_read:true}});
+    return json(res,200,{ok:true});
+  }
   if(action==="edit_report"){
     const id=String(body.id||""),title=String(body.title||"").trim(),description=String(body.description||"").trim();
     if(!uuid(id)||title.length<4||title.length>160||description.length<10||description.length>5000)return json(res,400,{error:"Invalid report data"});
