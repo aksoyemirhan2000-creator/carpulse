@@ -225,6 +225,8 @@ body{padding-bottom:calc(100px + env(safe-area-inset-bottom))}
 
   <section class="community-app" id="communityApp">
     <div class="app-title-row"><div><h2>CARPULSE topluluk merkezi</h2><p>Profilini yönet, aracını seç, sorun ve çözüm deneyimlerini paylaş.</p></div><span class="status">Canlı topluluk</span></div>
+<section class="app-card" id="moderationPanel" hidden style="margin:0 0 24px"><div class="app-title-row"><div><h3>Moderasyon kuyruğu</h3><p class="app-muted">Yalnızca sunucu tarafında moderator/admin rolü olan hesaplar erişebilir. Her işlem denetim kaydına yazılır.</p></div><button class="btn" type="button" id="refreshModeration">Kuyruğu yenile</button></div><div id="moderationStatus" class="app-status" role="status" aria-live="polite"></div><div id="moderationQueue" class="comment-line">Moderasyon kuyruğu yükleniyor…</div></section>
+
     <div class="app-grid">
       <div class="app-card">
         <h3>Garajım</h3>
@@ -462,7 +464,7 @@ document.querySelectorAll(".tag").forEach(t=>t.addEventListener("click",()=>{doc
  let currentUser=null, brands=[], models=[], variants=[], selectedVariant=null;
  const client=window.carpulseSupabase;
  if(!client)return;
- function authGate(){const privatePanel=$("communityApp");if(privatePanel)privatePanel.hidden=!currentUser;const accountTab=$("tab-garage");if(accountTab)accountTab.textContent=currentUser?"👤 Hesabım & garajım":"👤 Giriş yap / Kayıt ol";const shortcut=$("accountShortcut");if(shortcut)shortcut.textContent=currentUser?"Hesabım":"Giriş yap / Kayıt ol";document.querySelectorAll("#communityApp input,#communityApp textarea,#communityApp select,#communityApp button").forEach(el=>{if(el.closest("#vehicleForm")||el.closest("#aiForm")){el.disabled=false;return;}el.disabled=!currentUser && el.id!=="refreshReports";});const hint=$("aiLoginHint");if(hint)hint.hidden=!!currentUser;if(!currentUser){status("feedStatus","Paylaşım yapmak ve profilini düzenlemek için önce giriş yap.");status("aiStatus","Belirtilerini yazabilirsin; analizi başlatmak için giriş gerekiyor.");}}
+ function authGate(){const privatePanel=$("communityApp");if(privatePanel)privatePanel.hidden=!currentUser;const meta=currentUser?.app_metadata||{};const roles=Array.isArray(meta.roles)?meta.roles:[];const canModerate=meta.role==="admin"||meta.role==="moderator"||roles.includes("admin")||roles.includes("moderator");const moderationPanel=$("moderationPanel");if(moderationPanel)moderationPanel.hidden=!canModerate;if(canModerate)loadModerationQueue();const accountTab=$("tab-garage");if(accountTab)accountTab.textContent=currentUser?"👤 Hesabım & garajım":"👤 Giriş yap / Kayıt ol";const shortcut=$("accountShortcut");if(shortcut)shortcut.textContent=currentUser?"Hesabım":"Giriş yap / Kayıt ol";document.querySelectorAll("#communityApp input,#communityApp textarea,#communityApp select,#communityApp button").forEach(el=>{if(el.closest("#vehicleForm")||el.closest("#aiForm")){el.disabled=false;return;}el.disabled=!currentUser && el.id!=="refreshReports";});const hint=$("aiLoginHint");if(hint)hint.hidden=!!currentUser;if(!currentUser){status("feedStatus","Paylaşım yapmak ve profilini düzenlemek için önce giriş yap.");status("aiStatus","Belirtilerini yazabilirsin; analizi başlatmak için giriş gerekiyor.");}}
  async function loadCatalog(){
   try{
    const {data,error}=await client.from("brands").select("id,name").order("name");
@@ -698,6 +700,29 @@ document.querySelectorAll(".tag").forEach(t=>t.addEventListener("click",()=>{doc
   await loadFeed();
  });
  $("refreshReports").addEventListener("click",loadFeed);
+ async function loadModerationQueue(){
+  const host=$("moderationQueue");if(!host)return;
+  status("moderationStatus","Bekleyen içerikler yükleniyor…");
+  const {data,error}=await client.functions.invoke("moderate-content",{method:"GET"});
+  if(error||data?.error){host.textContent=data?.error||"Moderasyon kuyruğu yüklenemedi.";status("moderationStatus","Yetki veya bağlantı hatası.",true);return;}
+  const reports=(data.reports||[]).map(x=>{
+   const vehicle=x.vehicle_variants?.vehicle_models?.brands?.name?[x.vehicle_variants.vehicle_models.brands.name,x.vehicle_variants.vehicle_models.name,x.vehicle_variants.engine_name].filter(Boolean).join(" · "):"Araç bilgisi yok";
+   return '<article class="vehicle-data-card" data-moderation-item data-type="problem_report" data-id="'+esc(x.id)+'"><div class="vehicle-kicker">Arıza bildirimi · '+esc(x.category)+' · '+esc(x.severity||"Orta")+'</div><h4>'+esc(x.title)+'</h4><p>'+esc(x.description)+'</p><small>'+esc(vehicle)+' · '+esc(x.mileage_km!=null?Number(x.mileage_km).toLocaleString("tr-TR")+" km":"Km yok")+'</small><textarea data-reason maxlength="1000" placeholder="Moderasyon notu (isteğe bağlı)"></textarea><div class="vehicle-actions"><button class="btn primary" type="button" data-action="publish">Yayımla</button><button class="btn" type="button" data-action="reject">Reddet</button></div></article>';
+  }).join("");
+  const solutions=(data.solutions||[]).map(x=>'<article class="vehicle-data-card" data-moderation-item data-type="solution" data-id="'+esc(x.id)+'"><div class="vehicle-kicker">Çözüm önerisi · '+esc(x.problem_reports?.title||"Bildirim başlığı yok")+'</div><p>'+esc(x.description)+'</p><small>'+esc(x.repair_cost!=null?Number(x.repair_cost).toLocaleString("tr-TR")+" "+(x.currency||"TRY"):"Maliyet belirtilmedi")+'</small><textarea data-reason maxlength="1000" placeholder="Moderasyon notu (isteğe bağlı)"></textarea><div class="vehicle-actions"><button class="btn primary" type="button" data-action="publish">Yayımla</button><button class="btn" type="button" data-action="reject">Reddet</button></div></article>').join("");
+  host.innerHTML=reports+solutions||'<div class="vehicle-empty">Bekleyen içerik yok. Yeni gönderiler geldikçe burada görünür.</div>';
+  status("moderationStatus",(data.reports||[]).length+" bildirim · "+(data.solutions||[]).length+" çözüm bekliyor.");
+ }
+ $("refreshModeration")?.addEventListener("click",loadModerationQueue);
+ $("moderationQueue")?.addEventListener("click",async e=>{
+  const button=e.target.closest("[data-action]");if(!button)return;
+  const item=button.closest("[data-moderation-item]");if(!item)return;
+  button.disabled=true;status("moderationStatus","İçerik durumu güncelleniyor…");
+  const {data,error}=await client.functions.invoke("moderate-content",{body:{target_type:item.dataset.type,target_id:item.dataset.id,action:button.dataset.action,reason:item.querySelector("[data-reason]")?.value||""}});
+  if(error||data?.error){status("moderationStatus",data?.error||"Moderasyon işlemi başarısız.",true);button.disabled=false;return;}
+  status("moderationStatus",button.dataset.action==="publish"?"İçerik yayımlandı.":"İçerik reddedildi.");
+  await loadModerationQueue();
+ });
  async function loadGarage(){
   if(!currentUser){$("garageList").textContent="Garajını görmek için giriş yap.";return;}
   const {data,error}=await client.from("user_vehicles").select("id,nickname,current_mileage_km,is_primary,vehicle_variants(engine_name,vehicle_models(name,brands(name)))").order("created_at",{ascending:false});
