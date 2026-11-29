@@ -53,12 +53,6 @@ for (const file of ["api/account/index.js", "api/account/export.js", "api/accoun
 }
 if (!fs.existsSync(new URL("../supabase/migrations/202611290011_account_privacy_reminders.sql", import.meta.url))) errors.push("Missing account privacy/reminders migration.");
 
-if (errors.length) {
-  console.error(errors.join("\n"));
-  process.exit(1);
-}
-console.log("CARPULSE validation passed: " + inlineCount + " inline scripts parsed, " + ids.length + " IDs checked.");
-
 const api = fs.readFileSync(new URL("../api/vehicle.js", import.meta.url), "utf8");
 try {
   new Function(api.replace("export default async function handler", "async function handler"));
@@ -92,3 +86,20 @@ const guestSection = html.indexOf('id="guestTriage"');
 const memberSection = html.indexOf('id="communityApp"');
 if (guestSection < 0 || (memberSection >= 0 && guestSection > memberSection)) errors.push("Guest triage must be available outside the member-only workspace.");
 if (!html.includes("localVehicleTriage") || !html.includes("carpulse_guest_triage_v1")) errors.push("Guest triage logic or two-use guard is missing.");
+
+const adminHtml = fs.readFileSync(new URL("../yonetim.html", import.meta.url), "utf8");
+if (!adminHtml.includes('id="adminWorkspace"') || !adminHtml.includes('id="adminQueue"')) errors.push("Management dashboard sections are incomplete.");
+if (!adminHtml.includes('functions.invoke("moderate-content"')) errors.push("Management dashboard must use the protected moderation Edge Function.");
+for (const match of adminHtml.matchAll(/<script\\b([^>]*)>([\\s\\S]*?)<\\/script>/gi)) {
+  if (/\\bsrc\\s*=/.test(match[1]) || !match[2].trim()) continue;
+  try { new Function(match[2]); } catch (error) { errors.push("Management dashboard JavaScript: " + error.message); }
+}
+const pricingHtml = fs.readFileSync(new URL("../planlar.html", import.meta.url), "utf8");
+if (!pricingHtml.includes("CARPULSE Plus") || !pricingHtml.includes("Ödeme henüz açılmadı") || !pricingHtml.includes("kart bilgisi alınmıyor")) errors.push("Membership page must clearly disclose that paid checkout is not active.");
+if (!html.includes('href="/hesabim.html"') || !html.includes('id="adminShortcut"')) errors.push("Main navigation must expose the account and role-gated management destinations.");
+
+if (errors.length) {
+  console.error(errors.join("\\n"));
+  process.exit(1);
+}
+console.log("CARPULSE validation passed: " + inlineCount + " main inline scripts parsed, " + ids.length + " IDs checked, account/admin/pricing routes verified.");
