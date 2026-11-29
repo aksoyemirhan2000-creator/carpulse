@@ -236,14 +236,14 @@ body{padding-bottom:calc(100px + env(safe-area-inset-bottom))}
         <div id="garageList" class="comment-line">Garajın yükleniyor...</div>
       </div>
       <div class="app-card">
-        <h3>CARPULSE AI · Arıza ön analizi</h3>
-        <p class="app-muted">Belirtileri anlat. Olası nedenleri, güvenli kontrolleri ve aciliyet seviyesini incele. Bu çıktı kesin teşhis değildir.</p>
+        <h3>CARPULSE · Ücretsiz belirti ön değerlendirmesi</h3>
+        <p class="app-muted">Hesap açmadan 2 ücretsiz, kural tabanlı ön değerlendirme yap. Belirtiler sunucuya gönderilmez. Üye girişiyle AI servisi ayrıca kullanılabilir (servis anahtarı ve kota gerektirir).</p>
         <form class="app-form" id="aiForm">
           <label>Analiz edilecek araç<select id="aiVehicle"><option value="">Araç seçilmedi</option></select></label>
           <label>Kilometre<input id="aiMileage" type="number" min="0" max="2000000" placeholder="Örn. 85000"></label>
           <label>Belirtiler<textarea id="aiSymptoms" minlength="10" maxlength="5000" required placeholder="Ses, titreşim, uyarı lambası, ne zaman ortaya çıktığı..."></textarea></label>
           <label>Hangi koşulda oluyor?<input id="aiConditions" maxlength="1000" placeholder="Soğuk motor, hızlanma, rölanti vb."></label>
-          <button class="btn primary" type="submit">Ön analiz yap</button><div class="app-status" id="aiStatus" role="status"></div><p id="aiLoginHint" class="app-muted" hidden>Analizi başlatmak için <a class="textlink" href="#account">hesabına giriş yap ↗</a>. Formdaki belirtilerin silinmez.</p>
+          <button class="btn primary" type="submit">Ön analiz yap</button><div class="app-status" id="aiStatus" role="status"></div><p id="aiLoginHint" class="app-muted" hidden>Bu tarayıcıda ücretsiz ön değerlendirme hakkın bitti. Hesap açmadan yaptığın değerlendirmeler yalnızca cihazında işlenir.</p>
         </form>
         <div id="aiResult" class="comment-line" aria-live="polite"></div>
       </div>
@@ -720,18 +720,42 @@ document.querySelectorAll(".tag").forEach(t=>t.addEventListener("click",()=>{doc
   const {error}=await client.from("user_vehicles").delete().eq("id",b.dataset.id);
   if(error){status("garageStatus",error.message,true);return;}await loadGarage();
  });
+ function localVehicleTriage(symptoms,conditions){
+  const text=(symptoms+" "+conditions).normalize("NFD").replace(/[\\u0300-\\u036f]/g,"").toLowerCase().replace(/ı/g,"i");
+  const rules=[
+   {keys:["fren","pedal","durmuyor","tutmuyor","fren mesaf"],title:"Fren sistemi",reason:"Fren performansındaki değişim balata/disk, hidrolik, vakum desteği veya ABS gibi farklı sistemlerle ilişkili olabilir.",urgency:"stop",checks:["Aracı güvenli yerde durdur; kullanmaya devam etme.","Fren hidroliği kaçağı veya uyarı lambası varsa çekiciyle servise götür."],help:["Fren pedalında boşalma/sertleşme, fren mesafesinde uzama veya fren uyarısı varsa aracı kullanma."]},
+   {keys:["direksiyon","titresim direksiyon","yon degistir","rot","arac saga","arac sola"],title:"Direksiyon ve ön takım",reason:"Lastik, jant, rot-balans, süspansiyon veya direksiyon bileşenleri kontrol edilmelidir.",urgency:"high",checks:["Lastiklerde gözle görülür hasar ve basınç farkı olup olmadığına güvenli mesafeden bak.","Direksiyon boşluğu veya aniden yön değiştirme varsa sürüşü bırak."],help:["Direksiyon kontrolü değiştiyse veya tekerden darbe/boşluk sesi geliyorsa profesyonel kontrol gerekir."]},
+   {keys:["hararet","isi yuksel","motor sicak","overheat","sicaklik uyari"],title:"Soğutma sistemi / aşırı ısınma",reason:"Soğutma sıvısı kaybı, fan, termostat, pompa veya radyatör kaynaklı olabilir.",urgency:"stop",checks:["Güvenli yerde dur ve motoru kapat; sıcak soğutma sistemi kapağını açma.","Motor tamamen soğumadan sıvı seviyesine müdahale etme."],help:["Hararet uyarısı, buhar veya sıvı kaçağında aracı sürme; çekici ve servis kullan."]},
+   {keys:["duman","yanik kok","yakit kok","benzin kok","mazot kok","yakit siz"],title:"Duman, yanık veya yakıt kokusu",reason:"Elektrik tesisatı, yağ/sıvı kaçağı veya yakıt sistemi gibi güvenlik açısından kritik kaynaklar söz konusu olabilir.",urgency:"stop",checks:["Aracı durdur, motoru kapat ve sigara/alev kaynaklarından uzak dur.","Kaput altında alev veya yoğun duman varsa uzaklaş ve acil yardım çağır."],help:["Yakıt kokusu/kaçağı, duman veya yanık kokusunda aracı yeniden çalıştırma."]},
+   {keys:["aku","mars bas","calismiyor","marş","start almiyor","elektrik kes"],title:"Akü ve şarj sistemi",reason:"Akü zayıflığı, şarj sistemi, bağlantı noktaları veya marş motoru ihtimaller arasındadır.",urgency:"medium",checks:["Gösterge panelinde akü/şarj uyarısı olup olmadığını not et.","Akü kutup başlarına metal cisimle müdahale etme."],help:["Seyir sırasında elektrik kesilmesi veya şarj uyarısı varsa güvenli yerde durup servis desteği al."]},
+   {keys:["tekleme","silkele","rolanti","rölanti","cekis dus","motor sars","misfire"],title:"Motor çalışması ve ateşleme/yakıt",reason:"Ateşleme, yakıt beslemesi, hava kaçağı veya sensör verileri incelenebilir; tek belirtiyle parça teşhisi yapılamaz.",urgency:"medium",checks:["Arıza lambasının sabit mi yanıp söndüğünü not et.","Belirtinin soğuk/sıcak motorda ve hangi devirde oluştuğunu kaydet."],help:["Motor arıza lambası yanıp sönüyorsa, şiddetli sarsıntı veya güç kaybı varsa aracı zorlamadan servise başvur."]},
+   {keys:["ses","tikirti","vuruntu","ugultu","gicirti","tak tuk","sur","surtme"],title:"Mekanik ses / titreşim",reason:"Sesin geldiği bölge, hız, motor devri, frenleme ve yol koşulu ayrımı olmadan kaynağı belirlenemez.",urgency:"medium",checks:["Sesin hızla mı motor devriyle mi değiştiğini not et.","Sadece frenleme, dönüş, kasis veya soğuk çalıştırmada olup olmadığını kaydet."],help:["Sesle birlikte fren, direksiyon, hararet veya yağ basıncı uyarısı varsa aracı kullanma."]}
+  ];
+  const found=rules.filter(r=>r.keys.some(k=>text.includes(k)));
+  const critical=found.some(r=>r.urgency==="stop");
+  const urgency=critical?"stop":found.some(r=>r.urgency==="high")?"high":found.length?"medium":"unknown";
+  return {summary:found.length?"Belirtilerin şu sistemlerle ilişkili olabileceği görülüyor. Bu bir arıza teşhisi değildir.":"Metinde güvenilir bir belirti eşleşmesi bulunamadı. Daha somut koşul ve belirti bilgisi ekle.",urgency,possible_causes:found.map(r=>({cause:r.title,likelihood:"İncelenmeli",reasoning:r.reason})),safe_checks:[...new Set(found.flatMap(r=>r.checks))].slice(0,6),professional_help_when:[...new Set(found.flatMap(r=>r.help))].slice(0,6),disclaimer:"Bu ücretsiz sonuç, cihazında çalışan basit anahtar kelime kurallarıyla hazırlanır; yapay zekâ değildir, kesin teşhis veya güvenli sürüş onayı vermez. Eşleşme çıkmaması sorun olmadığı anlamına gelmez."};
+ }
  $("aiForm").addEventListener("submit",async e=>{
-  e.preventDefault();if(!currentUser){status("aiStatus","AI analizi için giriş yapmalısın.",true);return;}
-  const symptoms=$("aiSymptoms").value.trim();if(symptoms.length<10){status("aiStatus","Belirtileri biraz daha ayrıntılı yaz.",true);return;}
-  const button=$("aiForm").querySelector('button[type="submit"]');button.disabled=true;status("aiStatus","Belirtiler analiz ediliyor...");
-  $("aiResult").textContent="";
+  e.preventDefault();
+  const symptoms=$("aiSymptoms").value.trim();if(symptoms.length<10){status("aiStatus","Belirtileri en az 10 karakterle anlat.",true);return;}
+  const button=$("aiForm").querySelector('button[type="submit"]');button.disabled=true;$("aiResult").textContent="";
   try{
-   const {data,error}=await client.functions.invoke("diagnose",{body:{symptoms,vehicle_variant_id:$("aiVehicle").value||null,mileage_km:$("aiMileage").value?Number($("aiMileage").value):null,conditions:$("aiConditions").value.trim()}});
-   if(error)throw error;if(data?.error)throw new Error(data.error);
-   const x=data.result||{};
-   $("aiResult").innerHTML='<h4>'+esc(x.summary||"Ön analiz tamamlandı")+'</h4><p><strong>Aciliyet:</strong> '+esc(x.urgency||"Belirtilmedi")+'</p><h4>Olası nedenler</h4>'+((x.possible_causes||[]).map(c=>'<p><strong>'+esc(c.cause)+'</strong> · '+esc(c.likelihood)+'<br>'+esc(c.reasoning)+'</p>').join("")||'<p>Yeterli veri yok.</p>')+'<h4>Güvenli kontroller</h4><ul>'+((x.safe_checks||[]).map(t=>'<li>'+esc(t)+'</li>').join(""))+'</ul><h4>Servise başvurulması gereken durumlar</h4><ul>'+((x.professional_help_when||[]).map(t=>'<li>'+esc(t)+'</li>').join(""))+'</ul><p>'+esc(x.disclaimer||"Bu bir ön değerlendirmedir, kesin teşhis değildir.")+'</p>';
-   status("aiStatus","Analiz tamamlandı.");
-  }catch(err){status("aiStatus",err.message||"AI servisine ulaşılamadı.",true);}
+   let x;
+   if(!currentUser){
+    const key="carpulse_guest_triage_v1";let used=0;try{used=Number(localStorage.getItem(key)||0)}catch{}
+    if(used>=2){status("aiStatus","Ücretsiz 2 deneme kullanıldı. Daha sonra üye girişiyle devam edebilirsin.",true);return;}
+    try{localStorage.setItem(key,String(used+1))}catch{}
+    status("aiStatus","Belirtiler cihazında değerlendiriliyor...");x=localVehicleTriage(symptoms,$("aiConditions").value.trim());
+    status("aiStatus","Ücretsiz ön değerlendirme tamamlandı · "+(used+1)+"/2 deneme kullanıldı.");
+   }else{
+    status("aiStatus","AI servisi yanıtlıyor...");
+    const {data,error}=await client.functions.invoke("diagnose",{body:{symptoms,vehicle_variant_id:$("aiVehicle").value||null,mileage_km:$("aiMileage").value?Number($("aiMileage").value):null,conditions:$("aiConditions").value.trim()}});
+    if(error)throw error;if(data?.error)throw new Error(data.error);x=data.result||{};
+    status("aiStatus","AI ön analizi tamamlandı.");
+   }
+   $("aiResult").innerHTML='<h4>'+esc(x.summary||"Ön analiz tamamlandı")+'</h4><p><strong>Aciliyet:</strong> '+esc(x.urgency||"Belirtilmedi")+'</p><h4>Olası alanlar</h4>'+((x.possible_causes||[]).map(c=>'<p><strong>'+esc(c.cause)+'</strong> · '+esc(c.likelihood)+'<br>'+esc(c.reasoning)+'</p>').join("")||'<p>Yeterli veri yok.</p>')+'<h4>Güvenli kontroller</h4><ul>'+((x.safe_checks||[]).map(t=>'<li>'+esc(t)+'</li>').join(""))+'</ul><h4>Servise başvurulması gereken durumlar</h4><ul>'+((x.professional_help_when||[]).map(t=>'<li>'+esc(t)+'</li>').join(""))+'</ul><p>'+esc(x.disclaimer||"Bu bir ön değerlendirmedir, kesin teşhis değildir.")+'</p>';
+  }catch(err){status("aiStatus",currentUser?(err.message||"AI servisine ulaşılamadı."):"Ön değerlendirme yapılamadı.",true);}
   finally{button.disabled=false;}
  });
  $("reportFeed").addEventListener("click",async e=>{
