@@ -91,10 +91,10 @@ function pageFields(html,url,feedItem){
  return {title:title.slice(0,240),published_at:date&& !Number.isNaN(Date.parse(date))?new Date(date).toISOString():null,body};
 }
 async function summarize(title,body){
- const prompt=\`CARPULSE external-forum metadata summarizer. Output only JSON: {"summary":"...","category":"...","brand":"...","model":"...","engine":"...","model_year_from":null,"model_year_to":null,"mileage_km":null}.
+ const prompt=`CARPULSE external-forum metadata summarizer. Output only JSON: {"summary":"...","category":"...","brand":"...","model":"...","engine":"...","model_year_from":null,"model_year_to":null,"mileage_km":null}.
 Rules: Use only explicit facts in input. Never infer vehicle/model/engine/year/mileage. If unknown use null or empty string. Summary must be Turkish, at most two original sentences, no verbatim phrases from source, no usernames or personal data, no diagnosis certainty. Do not label a problem chronic/common based on one discussion. Category must be one of: \${CATEGORIES.join(", ")}. Source title and redacted body:
 TITLE: \${title}
-TEXT: \${body.slice(0,7000)}\`;
+TEXT: \${body.slice(0,7000)}`;
  const r=await fetch("https://api.openai.com/v1/responses",{method:"POST",headers:{Authorization:"Bearer "+OPENAI_KEY,"Content-Type":"application/json"},body:JSON.stringify({model:OPENAI_MODEL,input:prompt,text:{format:{type:"json_object"}},max_output_tokens:500})});
  if(!r.ok)throw new Error("LLM request failed "+r.status);
  const d=await r.json();const txt=(d.output??[]).flatMap(x=>x.content??[]).filter(x=>x.type==="output_text").map(x=>x.text).join("");
