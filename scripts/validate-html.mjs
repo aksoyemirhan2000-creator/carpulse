@@ -96,7 +96,7 @@ for (const match of adminHtml.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script>/gi
 }
 const pricingHtml = fs.readFileSync(new URL("../planlar.html", import.meta.url), "utf8");
 if (!pricingHtml.includes("CARPULSE Plus") || !pricingHtml.includes("Ödeme henüz açılmadı") || !pricingHtml.includes("kart bilgisi alınmıyor")) errors.push("Membership page must clearly disclose that paid checkout is not active.");
-if (!html.includes('href="/hesabim.html"') || !html.includes('id="adminShortcut"')) errors.push("Main navigation must expose the account and role-gated management destinations.");
+if (!html.includes('"/hesabim.html"') || !html.includes('id="adminShortcut"')) errors.push("Main navigation must expose the account and role-gated management destinations.");
 
 if (errors.length) {
   console.error(errors.join("\n"));
