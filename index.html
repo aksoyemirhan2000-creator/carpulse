@@ -916,7 +916,7 @@ o.insertAdjacentHTML("beforeend",'<p class="app-muted">'+esc(d.note)+' <a class=
       if (node) panel.appendChild(node);
     });
     panels[key] = panel;
-    tabs.after(panel);
+    main.appendChild(panel);
   });
   const oldTwo = main.querySelector(".two");
   if (oldTwo) {
