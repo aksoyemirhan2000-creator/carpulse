@@ -56,7 +56,21 @@ export default async function handler(req,res){
     const r=await fetch(cfg.url+"/auth/v1/user",{method:"PUT",headers:{apikey:cfg.key,Authorization:"Bearer "+token,"Content-Type":"application/json"},body:JSON.stringify({data:{...user.user_metadata,display_name:name,bio,email_notifications:body.email_notifications!==false}})});
     if(!r.ok)return json(res,400,{error:"Profile could not be updated"});return json(res,200,{ok:true});
   }
-  if(action==="reminder_create"){\n    const kind=String(body.kind||"");const title=String(body.title||"").trim();const dueDate=body.due_date?String(body.due_date):null;const dueKm=body.due_mileage_km===""||body.due_mileage_km==null?null:Number(body.due_mileage_km);\n    if(!["oil","inspection","insurance","casco","other"].includes(kind)||!title||title.length>120||(!dueDate&&dueKm===null)|| (dueKm!==null&&(!Number.isInteger(dueKm)||dueKm<0||dueKm>2000000)) || (dueDate&&!/^\\d{4}-\\d{2}-\\d{2}$/.test(dueDate)))return json(res,400,{error:"Invalid reminder data"});\n    const created=await api(cfg.url,cfg.key,token,"/rest/v1/maintenance_reminders",{method:"POST",body:{user_id:user.id,kind,title,due_date:dueDate,due_mileage_km:dueKm}});return json(res,201,{ok:true,reminder:created?.[0]||null});\n  }\n  if(action==="edit_report"){const id=String(body.id||"");const title=String(body.title||"").trim();const description=String(body.description||"").trim();if(!uuid(id)||title.length<4||title.length>160||description.length<10||description.length>5000)return json(res,400,{error:"Invalid report data"});const result=await api(cfg.url,cfg.key,token,"/rest/v1/problem_reports?id=eq."+id+"&user_id=eq."+user.id+"&status=in.(pending,pending_review,published)",{method:"PATCH",body:{title,description}});return json(res,200,{ok:true});}
+  if(action==="reminder_create"){
+    const kind=String(body.kind||"");
+    const title=String(body.title||"").trim();
+    const dueDate=body.due_date?String(body.due_date):null;
+    const dueKm=body.due_mileage_km===""||body.due_mileage_km==null?null:Number(body.due_mileage_km);
+    if(!["oil","inspection","insurance","casco","other"].includes(kind)||!title||title.length>120||(!dueDate&&dueKm===null)||(dueKm!==null&&(!Number.isInteger(dueKm)||dueKm<0||dueKm>2000000))||(dueDate&&!/^\\d{4}-\\d{2}-\\d{2}$/.test(dueDate)))return json(res,400,{error:"Invalid reminder data"});
+    const created=await api(cfg.url,cfg.key,token,"/rest/v1/maintenance_reminders",{method:"POST",body:{user_id:user.id,kind,title,due_date:dueDate,due_mileage_km:dueKm}});
+    return json(res,201,{ok:true,reminder:created?.[0]||null});
+  }
+  if(action==="edit_report"){
+    const id=String(body.id||""),title=String(body.title||"").trim(),description=String(body.description||"").trim();
+    if(!uuid(id)||title.length<4||title.length>160||description.length<10||description.length>5000)return json(res,400,{error:"Invalid report data"});
+    await api(cfg.url,cfg.key,token,"/rest/v1/problem_reports?id=eq."+id+"&user_id=eq."+user.id+"&status=in.(pending,pending_review,published)",{method:"PATCH",body:{title,description}});
+    return json(res,200,{ok:true});
+  }
   return json(res,400,{error:"Unsupported action"});
  }catch(e){return json(res,e.status||400,{error:"İşlem tamamlanamadı."});}
 }
