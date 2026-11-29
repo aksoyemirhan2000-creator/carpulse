@@ -33,7 +33,7 @@ Kaynak referansları: Oto Club koşulları citeturn929467view1; Otomobi
 
 ## C. Veri modeli
 
-Migration: `supabase/migrations/202611290008_external_forum_ingestion.sql`
+Migration: `supabase/migrations/202611290008_external_forum_ingestion.sql`; eşleşme tutarlılığı: `202611290010_external_forum_match_integrity.sql`
 
 Tablolar:
 
@@ -79,10 +79,10 @@ LLM özeti kaynak metnini doğrulanmış teknik gerçeğe dönüştürmez; her k
 
 ## E. İnceleme / onay aracı
 
-- Edge Function: `supabase/functions/external-forum-admin/index.ts`, deployed `external-forum-admin` v2, JWT doğrulaması açık.
+- Edge Function: `supabase/functions/external-forum-admin/index.ts`, deployed `external-forum-admin` v3, JWT doğrulaması açık.
 - Yönetici erişimi `CARPULSE_ADMIN_EMAILS` secret allowlist'iyle kısıtlanır. Secret henüz yapılandırılmadıysa endpoint 503 verir; public yazma yoktur.
 - CLI: `scripts/external-forum-admin.mjs`.
-- İşlemler: list, approve, reject, edit, remove (soft remove), delete (hard delete), delete-source, check-links, bulk-approve.
+- İşlemler: list, approve, reject, edit, remove (soft remove), delete (hard delete), delete-source, check-links (sayfalı), bulk-approve.
 - Toplu onay önce dry-run sayısı döndürür; en az bir filtre zorunludur. Gerçek yayın için `--apply --yes` gerekir.
 - Kaynak silme işlemi önce o kaynağın tüm kayıtlarını siler, sonra kaynak satırını siler.
 - Link kontrolünde 404/410 ve diğer başarısızlıklar `link_status='needs_check'` olur.
@@ -92,7 +92,7 @@ LLM özeti kaynak metnini doğrulanmış teknik gerçeğe dönüştürmez; her k
 Kök `index.html` içinde araç profiline beşinci sekme eklendi: **Dış kaynak forum arşivi**.
 
 - Sadece `source_type='external_forum'` ve `status='published'` kayıtları sorgulanır.
-- Model ID üzerinden eşleşir; motoru belirtilmiş kayıtlar yalnızca seçili varyantla eşleşirse gösterilir.
+- Model ID üzerinden eşleşir; motoru belirtilmiş kayıtlar yalnızca seçili varyantla eşleşirse gösterilir. Supabase sonuçları 500'lük sayfalarla çekilir; eski kayıtlar sayfa limitinde kaybolmaz.
 - Tarih aralığı, kategori ve eskiden yeniye/yeniden eskiye sıralama filtreleri var.
 - Kartta başlık, kısa özet, `Dış kaynak · [site]`, orijinal tarih ve kaynak linki görünür.
 - Sabit uyarı: “Bu kayıtlar forumlardan derlenmiş dış kaynaklardır, CARPULSE kullanıcı bildirimi değildir ve doğrulanmış arıza istatistiği sayılmaz.”
@@ -117,7 +117,7 @@ Service role key'i tarayıcıya, Git'e veya istemci .env dosyasına koyma. `CARP
 
 ### Sıra
 
-1. Migration'lar zaten Supabase projesine uygulandı. Yeni kurulumda 008 ve 009 migration'larını sırayla uygula.
+1. Migration'lar zaten Supabase projesine uygulandı. Yeni kurulumda 008, 009 ve 010 migration'larını sırayla uygula.
 2. `external-forum-admin` Edge Function v2 deploy edildi; JWT doğrulaması açık. Yönetici e-posta secret'ı tanımlanmadan kullanılamaz.
 3. Kaynak izin kontrolü: robots.txt ve terms sayfalarını insan olarak incele; gerekiyorsa forum sahibinden yazılı izin al. Yalnızca izin doğrulandıktan sonra `robots_status='allowed'`, `terms_status='approved'`, kontrol zamanları, RSS/sitemap adresi ve `fetch_enabled=true` ayarlanabilir. Şu an hiçbir kaynak bu koşulları karşılamıyor.
 4. Node 20+ ile:
