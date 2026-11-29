@@ -95,6 +95,7 @@ for (const match of adminHtml.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script>/gi
   try { new Function(match[2]); } catch (error) { errors.push("Management dashboard JavaScript: " + error.message); }
 }
 const pricingHtml = fs.readFileSync(new URL("../planlar.html", import.meta.url), "utf8");
+if (!fs.readFileSync(new URL("../sitemap.xml", import.meta.url), "utf8").includes("/planlar.html")) errors.push("Membership page must be included in the sitemap.");
 if (!pricingHtml.includes("CARPULSE Plus") || !pricingHtml.includes("Ödeme henüz açılmadı") || !pricingHtml.includes("kart bilgisi alınmıyor")) errors.push("Membership page must clearly disclose that paid checkout is not active.");
 if (!html.includes('"/hesabim.html"') || !html.includes('id="adminShortcut"')) errors.push("Main navigation must expose the account and role-gated management destinations.");
 
