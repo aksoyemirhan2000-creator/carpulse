@@ -10,10 +10,10 @@ export default async function handler(req,res){
   for(const pair of candidates){const [bn,mn]=pair.split("|");const b=brands.find(x=>slug(x.name)===slug(bn));if(!b)continue;const m=models.find(x=>x.brand_id===b.id&&slug(x.name)===slug(mn));if(m)targets.push({b,m});}
   const ids=targets.map(x=>x.m.id);
   if(!ids.length){res.setHeader("Content-Type","application/xml");res.status(200).send('<?xml version="1.0"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"></urlset>');return;}
-  const variants=await rows("vehicle_variants","select=model_id,generation_name,engine_name,year_from,year_to,power_hp,displacement_cc,fuel_type&model_id=in.("+ids.join(",")+")&limit=5000");
+  const variants=await rows("vehicle_variants","select=model_id,generation_name,engine_name,year_from,year_to,power_hp,displacement_cc,fuel_type,transmission,drivetrain,torque_nm&model_id=in.("+ids.join(",")+")&limit=5000");
   const urls=[];
   for(const v of variants){
-   const facts=[v.year_from||v.year_to,v.power_hp,v.displacement_cc,v.fuel_type].filter(Boolean);
+   const facts=[v.year_from||v.year_to,v.power_hp,v.displacement_cc,v.fuel_type,v.transmission,v.drivetrain,v.torque_nm].filter(Boolean);
    if(facts.length<2)continue;
    const t=targets.find(x=>x.m.id===v.model_id);if(!t)continue;
    const engine=slug([v.generation_name,v.engine_name].filter(Boolean).join(" "))||slug(v.engine_name||v.generation_name);
