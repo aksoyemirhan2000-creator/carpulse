@@ -111,13 +111,34 @@ button{letter-spacing:.01em}
 @media(max-width:540px){.catalog-filter .app-form{grid-template-columns:1fr}#vehicleGrid.grid{grid-template-columns:1fr}.catalog-toolbar{align-items:flex-start;flex-direction:column}}
 
 .vehicle-experience{display:none;margin-top:22px;border:1px solid #454545;border-radius:16px;overflow:hidden;background:#111}.vehicle-experience.visible{display:block}.vehicle-cover{padding:24px;background:linear-gradient(120deg,#242424,#111);border-bottom:1px solid #444}.vehicle-kicker{font-size:11px;letter-spacing:1.5px;text-transform:uppercase;color:#bbb;font-weight:800}.vehicle-cover h2{font-size:clamp(24px,4vw,34px);margin:7px 0 4px}.vehicle-cover p{color:#ccc;margin:0;font-size:14px}.vehicle-specs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:9px;margin-top:18px}.vehicle-spec{padding:11px;background:#171717;border:1px solid #444;border-radius:10px}.vehicle-spec small{display:block;color:#aaa;font-size:10px;text-transform:uppercase}.vehicle-spec strong{display:block;margin-top:3px;font-size:14px}.vehicle-actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:18px}.vehicle-detail-tabs{display:flex;overflow:auto;border-bottom:1px solid #444}.vehicle-detail-tabs button{flex:1;min-width:max-content;padding:14px 17px;background:#171717;color:#ccc;border:0;border-right:1px solid #333;font-weight:750;cursor:pointer}.vehicle-detail-tabs button.active{background:#fff;color:#111}.vehicle-detail-pane{display:none;padding:20px}.vehicle-detail-pane.active{display:block}.vehicle-data-card{padding:14px;border:1px solid #414141;border-radius:11px;margin:9px 0;background:#171717}.vehicle-data-card h4{margin:0 0 6px}.vehicle-data-card p{margin:0;color:#ccc;font-size:13px;line-height:1.6}.vehicle-empty{padding:18px;border:1px dashed #555;border-radius:11px;color:#bbb;font-size:13px;line-height:1.6}@media(max-width:700px){.vehicle-specs{grid-template-columns:repeat(2,minmax(0,1fr))}.vehicle-cover{padding:18px}.vehicle-detail-pane{padding:14px}}
+/* Account access and mobile-first navigation */
+#accountShortcut{white-space:nowrap;min-height:42px}
+.mobile-quick-nav{display:none}
+@media(max-width:700px){
+ header{height:66px}
+ header .nav{gap:10px}
+ header .actions{margin-left:auto;gap:6px}
+ #accountShortcut{display:inline-flex;align-items:center;justify-content:center;padding:9px 11px;font-size:12px;min-height:40px}
+ #share{display:none!important}
+ .mobile-quick-nav{
+  position:fixed;left:10px;right:10px;bottom:calc(10px + env(safe-area-inset-bottom));
+  z-index:30;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;
+  padding:7px;background:rgba(20,20,20,.96);border:1px solid #444;border-radius:16px;
+  box-shadow:0 8px 30px #0009;backdrop-filter:blur(16px)
+ }
+ .mobile-quick-nav button{border:0;background:transparent;color:#eee;border-radius:10px;min-width:0;padding:7px 2px;display:flex;flex-direction:column;align-items:center;gap:3px;font-size:18px}
+ .mobile-quick-nav button small{font-size:10px;font-weight:700;white-space:nowrap}
+ .mobile-quick-nav button:active{background:#333}
+ body{padding-bottom:calc(88px + env(safe-area-inset-bottom))}
+ .catalog-tabs{top:66px}
+}
 </style>
 </head>
 <body>
 <header><div class="wrap nav">
   <a class="brand" href="#">CAR<span>PULSE</span></a>
   <nav class="links"><a href="#vehicles" data-tab-link="catalog">Araç kataloğu</a><a href="#issues" data-tab-link="issues">Arıza &amp; güvenlik</a><a href="#community" data-tab-link="community">Topluluk</a></nav>
-  <div class="actions"><button class="btn primary" id="share" data-i="share">Deneyimini paylaş</button></div>
+  <div class="actions"><button class="btn" id="accountShortcut" type="button">Giriş yap / Kayıt ol</button><button class="btn primary" id="share" data-i="share">Deneyimini paylaş</button></div>
 </div></header>
 <section class="hero"><div class="wrap">
   <div class="eyebrow" data-i="eyebrow">Sürücü deneyiminin yeni merkezi</div>
@@ -334,7 +355,30 @@ button{letter-spacing:.01em}
 <div id="tsbResults"></div>
  <p class="app-muted">Teknik kayıtların pazarı ve kapsamı değişebilir. <a class="textlink" href="/veri-nasil-calisir.html">Veri nasıl çalışır?</a></p>
 </section>
+<script>
+(() => {
+ const openAccount=()=>{
+  document.getElementById("tab-garage")?.click();
+  requestAnimationFrame(()=>document.getElementById("account")?.scrollIntoView({behavior:"smooth",block:"start"}));
+ };
+ document.getElementById("accountShortcut")?.addEventListener("click",openAccount);
+ document.querySelectorAll("[data-mobile-tab]").forEach(button=>{
+  button.addEventListener("click",()=>{
+   const target=button.dataset.mobileTab;
+   document.getElementById("tab-"+target)?.click();
+   if(target==="garage")requestAnimationFrame(()=>document.getElementById("account")?.scrollIntoView({behavior:"smooth",block:"start"}));
+   else requestAnimationFrame(()=>document.querySelector(".catalog-tabs")?.scrollIntoView({behavior:"smooth",block:"start"}));
+  });
+ });
+})();
+</script>
 </main>
+<nav class="mobile-quick-nav" aria-label="Hızlı gezinme">
+ <button type="button" data-mobile-tab="catalog" aria-label="Araç kataloğu"><span>🚘</span><small>Araçlar</small></button>
+ <button type="button" data-mobile-tab="issues" aria-label="Arıza ve güvenlik"><span>🔧</span><small>Arıza</small></button>
+ <button type="button" data-mobile-tab="community" aria-label="Topluluk"><span>💬</span><small>Topluluk</small></button>
+ <button type="button" data-mobile-tab="garage" aria-label="Giriş yap veya hesabım"><span>👤</span><small>Hesap</small></button>
+</nav>
 <footer><div class="wrap foot"><span>© 2026 CARPULSE · <span data-i="tagline">Real Drivers. Real Problems.</span></span><span class="footer-separator" aria-hidden="true">·</span><span data-i="disclaimer">Veriler kaynak ve referans dönemiyle sunulur. Topluluk bildirimleri kullanıcı beyanıdır.</span></div></footer>
 <script>
 const copy={
@@ -416,7 +460,7 @@ document.querySelectorAll(".tag").forEach(t=>t.addEventListener("click",()=>{doc
  let currentUser=null, brands=[], models=[], variants=[], selectedVariant=null;
  const client=window.carpulseSupabase;
  if(!client)return;
- function authGate(){const privatePanel=$("communityApp");if(privatePanel)privatePanel.hidden=!currentUser;const accountTab=$("tab-garage");if(accountTab)accountTab.textContent=currentUser?"👤 Hesabım & garajım":"👤 Giriş yap / Kayıt ol";document.querySelectorAll("#communityApp input,#communityApp textarea,#communityApp select,#communityApp button").forEach(el=>{if(el.closest("#vehicleForm")||el.closest("#aiForm")){el.disabled=false;return;}el.disabled=!currentUser && el.id!=="refreshReports";});const hint=$("aiLoginHint");if(hint)hint.hidden=!!currentUser;if(!currentUser){status("feedStatus","Paylaşım yapmak ve profilini düzenlemek için önce giriş yap.");status("aiStatus","Belirtilerini yazabilirsin; analizi başlatmak için giriş gerekiyor.");}}
+ function authGate(){const privatePanel=$("communityApp");if(privatePanel)privatePanel.hidden=!currentUser;const accountTab=$("tab-garage");if(accountTab)accountTab.textContent=currentUser?"👤 Hesabım & garajım":"👤 Giriş yap / Kayıt ol";const shortcut=$("accountShortcut");if(shortcut)shortcut.textContent=currentUser?"Hesabım":"Giriş yap / Kayıt ol";document.querySelectorAll("#communityApp input,#communityApp textarea,#communityApp select,#communityApp button").forEach(el=>{if(el.closest("#vehicleForm")||el.closest("#aiForm")){el.disabled=false;return;}el.disabled=!currentUser && el.id!=="refreshReports";});const hint=$("aiLoginHint");if(hint)hint.hidden=!!currentUser;if(!currentUser){status("feedStatus","Paylaşım yapmak ve profilini düzenlemek için önce giriş yap.");status("aiStatus","Belirtilerini yazabilirsin; analizi başlatmak için giriş gerekiyor.");}}
  async function loadCatalog(){
   try{
    const {data,error}=await client.from("brands").select("id,name").order("name");
