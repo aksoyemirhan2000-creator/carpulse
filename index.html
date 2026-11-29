@@ -555,12 +555,14 @@ document.querySelectorAll(".tag").forEach(t=>t.addEventListener("click",()=>{doc
     else cards.push({model,variant:null,brand});
    });
    const shown=cards.slice(0,30);
-   notice.textContent='"'+q+'" için '+shown.length+' araç/versiyon eşleşmesi bulundu.';
+   notice.textContent='"'+q+'" için '+shown.length+' araç/versiyon eşleşmesi bulundu. Sonuçlardan birini seçerek araç dosyasını açabilirsin.';
    grid.innerHTML=shown.map(({model,variant,brand})=>{
     const buttonLabel=variant?"Araç profilini aç":"Motor seçeneklerini gör";
     return '<article class="catalog-result"><div class="make">'+esc(brand?.name||"")+'</div><h3>'+esc(model.name)+'</h3><p>'+esc(variant?variantLabel(variant):"Versiyon seçimi gerekli")+'</p><p>'+esc(variant?variantSpecs(variant).join(" · "):"Motor ve donanım seçeneklerini görüntüle.")+'</p><button type="button" class="btn catalog-select" data-model-id="'+model.id+'" data-variant-id="'+(variant?.id||"")+'">'+buttonLabel+'</button></article>';
    }).join("");
-  }catch(err){notice.textContent="Arama yapılamadı: "+(err.message||err);grid.innerHTML='<div class="catalog-empty">Arama sırasında bir sorun oluştu. Marka ve model seçicisini kullanarak devam edebilirsin.</div>';}
+   // Bring the actual result cards into view after a hero search.
+   requestAnimationFrame(()=>grid.scrollIntoView({behavior:"smooth",block:"start"}));
+  }catch(err){notice.textContent="Arama yapılamadı: "+(err.message||err);grid.innerHTML='<div class="catalog-empty">Arama sırasında bir sorun oluştu. Marka ve model seçicisini kullanarak devam edebilirsin.</div>';requestAnimationFrame(()=>grid.scrollIntoView({behavior:"smooth",block:"start"}));}
  }
  function normalizeSearch(value){return String(value||"").replace(/ı/g,"i").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLocaleLowerCase("tr-TR").replace(/[^a-z0-9]/g,"");}
  window.carpulseSearchCatalog=searchCatalog;
