@@ -130,7 +130,7 @@ async function main(){
    if(feed.status===304)continue;
    if(!feed.ok)throw new Error("Feed HTTP "+feed.status);
    cache[source.discovery_url]={etag:feed.headers.get("etag"),lastModified:feed.headers.get("last-modified"),checkedAt:new Date().toISOString()};
-   const items=parseFeed(await feed.text(),source.discovery_type).filter(x=>x.url&&issueTerms.test(x.title??"")).slice(0,50);
+   const items=parseFeed(await feed.text(),source.discovery_type).filter(x=>x.url&&(source.discovery_type==="sitemap"||issueTerms.test(x.title??""))).slice(0,50);
    for(const item of items){
     let u;try{u=new URL(item.url);}catch{continue;}
     if(u.protocol!=="https:"||u.hostname!==new URL(source.base_url).hostname)continue;
@@ -141,7 +141,7 @@ async function main(){
     if(!page.ok){cache[u.href]={seen:true,linkStatus:"needs_check",checkedAt:new Date().toISOString()};continue;}
     const fields=pageFields(await page.text(),u.href,item);
     if(!fields.title||!issueTerms.test(fields.title+" "+fields.body)){cache[u.href]={seen:true,checkedAt:new Date().toISOString()};continue;}
-    if(!ENABLE_LLM){console.log("DISCOVERED (not ingested; summary requires manual/LLM review):",u.href);cache[u.href]={seen:true,checkedAt:new Date().toISOString()};continue;}
+    if(!ENABLE_LLM){console.log("DISCOVERED (not ingested; summary requires manual/LLM review):",u.href);cache[u.href]={discovered:true,checkedAt:new Date().toISOString()};continue;}
     const clean=redact(fields.body);
     if(piiDetected(clean)){console.log("SKIP possible PII:",u.href);continue;}
     const summary=await summarize(fields.title,clean);
@@ -153,7 +153,6 @@ async function main(){
     const result=await admin({action:"import",records:[record]});
     staged+=result.inserted??0;cache[u.href]={seen:true,checkedAt:new Date().toISOString()};
    }
-   await rest("external_forum_sources?id=eq."+source.id); // verifies registry id remains resolvable; source audit timestamps are maintained by operator
   }catch(e){console.error("Source skipped:",source.source_site,String(e));}
  }
  await writeCache(cache);
