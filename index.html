@@ -170,13 +170,17 @@ body{padding-bottom:calc(100px + env(safe-area-inset-bottom))}
   <div class="actions"><button class="btn" type="button" data-theme-toggle aria-label="Temayı değiştir" aria-pressed="false">◐</button><a class="btn" id="accountShortcut" href="/#account">Giriş yap</a></div>
 </div></header>
 <section class="hero"><div class="wrap">
-  <div class="eyebrow" data-i="eyebrow">Sürücü deneyiminin yeni merkezi</div>
+  <div class="eyebrow" data-i="eyebrow">Gerçek kaynaklar · Gerçek sürücü deneyimleri</div>
   <h1 data-i="headline">Aracını almadan önce <em>gerçekleri</em> öğren.</h1>
-  <p data-i="intro">Gerçek sürücü deneyimlerini keşfet. Yaygın sorunları incele, çözümleri karşılaştır ve kendi deneyimini paylaş.</p>
-  <form class="search" id="searchForm"><input id="query" data-ph="searchPlaceholder" placeholder="Marka, model, motor veya yıl ara..."><button type="submit" data-i="searchButton">Araç ara</button></form>
-  <div class="notice" id="notice"></div>
-  <div class="searchhint" data-i="searchHint">Örnek aramalar</div>
-  <div class="quick"><span class="tag">Renault Clio 1.0 TCe</span><span class="tag">Toyota Corolla 1.5</span><span class="tag">BMW 218i</span><span class="tag">Renault 5 E-Tech</span></div>
+  <p data-i="intro">Güvenlik testlerini, geri çağırmaları ve sürücü deneyimlerini kaynaklarıyla birlikte incele.</p>
+  <form class="search" id="searchForm"><label class="sr-only" for="query">Marka, model, motor veya yıl ara</label><input id="query" data-ph="searchPlaceholder" placeholder="Marka, model, motor veya yıl ara..." autocomplete="off"><button type="submit" data-i="searchButton">Ara</button></form>
+  <div class="notice" id="notice" role="status" aria-live="polite"></div>
+  <div class="home-actions" aria-label="Hızlı işlemler">
+    <a class="home-action" href="#vehicles" data-tab-link="catalog"><span class="home-action-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M3 13l1.6-5A2 2 0 0 1 6.5 6.5h11A2 2 0 0 1 19.4 8l1.6 5v5h-2v-2H5v2H3z"/><path d="M6 13h12M7 17h.01M17 17h.01"/></svg></span><span><strong>Araç araştırıyorum</strong><small>Güvenlik, geri çağırma ve deneyimleri incele</small></span><span class="home-action-arrow" aria-hidden="true">→</span></a>
+    <a class="home-action" href="#guestTriage" data-tab-link="issues"><span class="home-action-icon warning" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M14.7 6.3a5 5 0 0 0-6.9 6.9L3 18l3 3 4.8-4.8a5 5 0 0 0 6.9-6.9l-3 3-3-3z"/></svg></span><span><strong>Aracımda sorun var</strong><small>Belirtiyi seç, güvenli yönlendirmeyi gör</small></span><span class="home-action-arrow" aria-hidden="true">→</span></a>
+    <a class="home-action" href="#official-data" data-tab-link="issues"><span class="home-action-icon success" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M20 7v5h-5"/><path d="M4 17v-5h5"/><path d="M5.6 9A7 7 0 0 1 18 6l2 6M4 12l2 6a7 7 0 0 0 12.4-3"/></svg></span><span><strong>Geri çağırma var mı?</strong><small>Resmî kayıtları ve kapsam uyarılarını gör</small></span><span class="home-action-arrow" aria-hidden="true">→</span></a>
+  </div>
+  <p class="home-data-note">Veriler kaynak ve doğrulama durumuyla gösterilir. <a href="/veri-nasil-calisir.html">Veri nasıl çalışır?</a></p>
 </div></section>
 <main class="wrap">
   
