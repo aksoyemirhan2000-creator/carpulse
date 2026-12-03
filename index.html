@@ -159,10 +159,15 @@ body{padding-bottom:calc(100px + env(safe-area-inset-bottom))}
   <link rel="stylesheet" href="/theme.css">
 </head>
 <body>
-<header><div class="wrap nav">
-  <a class="brand" href="#">CAR<span>PULSE</span></a>
-  
-  <div class="actions"><button class="btn" type="button" data-theme-toggle aria-label="Temayı değiştir" aria-pressed="false">◐</button><a class="btn" id="accountShortcut" href="/#account">Giriş yap / Kayıt ol</a><button class="btn primary" id="share" data-i="share">Deneyimini paylaş</button></div>
+<header id="top"><div class="wrap nav">
+  <a class="brand" href="#top" aria-label="CARPULSE ana sayfa">CAR<span>PULSE</span></a>
+  <nav class="links" aria-label="Ana menü">
+    <a href="#top">Ana sayfa</a>
+    <a href="#vehicles" data-tab-link="catalog">Araç ara</a>
+    <a href="#guestTriage" data-tab-link="issues">Arıza kontrolü</a>
+    <a href="/hesabim.html">Hesabım</a>
+  </nav>
+  <div class="actions"><button class="btn" type="button" data-theme-toggle aria-label="Temayı değiştir" aria-pressed="false">◐</button><a class="btn" id="accountShortcut" href="/#account">Giriş yap</a></div>
 </div></header>
 <section class="hero"><div class="wrap">
   <div class="eyebrow" data-i="eyebrow">Sürücü deneyiminin yeni merkezi</div>
@@ -380,11 +385,11 @@ body{padding-bottom:calc(100px + env(safe-area-inset-bottom))}
  <p class="app-muted">Teknik kayıtların pazarı ve kapsamı değişebilir. <a class="textlink" href="/veri-nasil-calisir.html">Veri nasıl çalışır?</a></p>
 </section>
 </main>
-<nav class="catalog-tabs app-bottom-nav" aria-label="Ana gezinme" role="tablist">
-    <button type="button" role="tab" id="tab-catalog" aria-controls="panel-catalog" aria-selected="true" data-tab="catalog">🚘 Araç kataloğu</button>
-    <button type="button" role="tab" id="tab-issues" aria-controls="panel-issues" aria-selected="false" data-tab="issues">🔧 Arıza &amp; güvenlik</button>
-    <button type="button" role="tab" id="tab-community" aria-controls="panel-community" aria-selected="false" data-tab="community">💬 Topluluk</button>
-    <button type="button" role="tab" id="tab-garage" aria-controls="panel-garage" aria-selected="false" data-tab="garage">👤 Giriş yap / Hesabım</button>
+<nav class="catalog-tabs app-bottom-nav" aria-label="Ana gezinme">
+    <a href="#top" aria-label="Ana sayfa"><svg aria-hidden="true" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1z"/></svg><span>Ana sayfa</span></a>
+    <button type="button" id="tab-catalog" aria-controls="panel-catalog" aria-selected="true" data-tab="catalog"><svg aria-hidden="true" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="10.8" cy="10.8" r="6.8"/><path d="m16 16 5 5"/></svg><span>Araç ara</span></button>
+    <button type="button" id="tab-issues" aria-controls="panel-issues" aria-selected="false" data-tab="issues"><svg aria-hidden="true" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14.7 6.3a5 5 0 0 0-6.9 6.9L3 18l3 3 4.8-4.8a5 5 0 0 0 6.9-6.9l-3 3-3-3z"/></svg><span>Arıza kontrolü</span></button>
+    <button type="button" id="tab-garage" aria-controls="panel-garage" aria-selected="false" data-tab="garage"><svg aria-hidden="true" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg><span>Hesabım</span></button>
   </nav><footer><div class="wrap foot"><span>© 2026 CARPULSE · <span data-i="tagline">Real Drivers. Real Problems.</span></span><span class="footer-separator" aria-hidden="true">·</span><span data-i="disclaimer">Veriler kaynak ve referans dönemiyle sunulur. Topluluk bildirimleri kullanıcı beyanıdır.</span><span><a href="/hakkinda.html">Hakkında</a> · <a href="/planlar.html">Üyelik planları</a> · <a href="/iletisim.html">İletişim</a> · <a href="/gizlilik.html">Gizlilik</a> · <a href="/kvkk.html">KVKK</a> · <a href="/kullanim-kosullari.html">Kullanım şartları</a> · <a href="/veri-nasil-calisir.html">Veri nasıl çalışır?</a> · <a href="/icerik-moderasyonu.html">Moderasyon &amp; itiraz</a></span></div></footer>
 <script>
 const copy={
@@ -960,7 +965,7 @@ o.insertAdjacentHTML("beforeend",'<p class="app-muted">'+esc(d.note)+' <a class=
   const panels = {};
   const specs = [
     ["catalog", ["#vehicles"]],
-    ["issues", ["#issues", "#safety-ratings", "#official-data", "#reliability-analysis", "#issue-library"]],
+    ["issues", ["#issues", "#guestTriage", "#safety-ratings", "#official-data", "#reliability-analysis", "#issue-library"]],
     ["community", ["#community", "#communityApp", ".cta"]],
     ["garage", ["#account"]]
   ];
