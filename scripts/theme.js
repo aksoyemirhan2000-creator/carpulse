@@ -1,46 +1,75 @@
 (() => {
+  "use strict";
+
   const KEY = "carpulse-theme";
   const root = document.documentElement;
+  const toggleSelector = "[data-theme-toggle], [data-cp-theme-toggle]";
   const allowed = new Set(["light", "dark"]);
-  const stored = (() => {
-    try { return localStorage.getItem(KEY); } catch { return null; }
-  })();
-  if (allowed.has(stored)) root.dataset.theme = stored;
-  else delete root.dataset.theme;
 
-  const current = () => {
+  const readPreference = () => {
+    try {
+      const value = localStorage.getItem(KEY);
+      return allowed.has(value) ? value : "system";
+    } catch {
+      return "system";
+    }
+  };
+
+  let preference = readPreference();
+
+  const currentTheme = () => {
     if (allowed.has(root.dataset.theme)) return root.dataset.theme;
-    return matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+    return window.matchMedia?.("(prefers-color-scheme: dark)").matches ? "dark" : "light";
   };
-  const updateButton = (button) => {
-    const theme = current();
-    button.setAttribute("aria-label", theme === "dark" ? "Açık temaya geç" : "Koyu temaya geç");
-    button.setAttribute("aria-pressed", String(theme === "dark"));
-    button.textContent = theme === "dark" ? "☀ Açık tema" : "☾ Koyu tema";
+
+  const updateButtons = () => {
+    const theme = currentTheme();
+    document.querySelectorAll(toggleSelector).forEach((button) => {
+      const dark = theme === "dark";
+      button.setAttribute("aria-label", dark ? "Açık temaya geç" : "Koyu temaya geç");
+      button.setAttribute("aria-pressed", String(dark));
+      if (button.dataset.themeToggle !== undefined) {
+        button.textContent = dark ? "☀" : "◐";
+      } else {
+        button.textContent = dark ? "☀ Açık tema" : "☾ Koyu tema";
+      }
+    });
   };
-  const apply = (theme) => {
-    if (!allowed.has(theme)) return;
-    root.dataset.theme = theme;
-    try { localStorage.setItem(KEY, theme); } catch { /* Private browsing: session-only preference. */ }
-    document.querySelectorAll("[data-cp-theme-toggle]").forEach(updateButton);
+
+  const apply = (value) => {
+    preference = value;
+    if (allowed.has(value)) root.dataset.theme = value;
+    else delete root.dataset.theme;
+
+    try {
+      if (value === "system") localStorage.removeItem(KEY);
+      else localStorage.setItem(KEY, value);
+    } catch {
+      // Keep the current page usable when storage is unavailable.
+    }
+    updateButtons();
   };
-  const mount = () => {
-    const actions = document.querySelector(".actions");
-    if (!actions || document.querySelector("[data-cp-theme-toggle]")) return;
-    const button = document.createElement("button");
-    button.type = "button";
-    button.className = "cp-theme-toggle";
-    button.dataset.cpThemeToggle = "";
-    button.addEventListener("click", () => apply(current() === "dark" ? "light" : "dark"));
-    actions.append(button);
-    updateButton(button);
-  };
-  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", mount, { once: true });
-  else mount();
-  matchMedia("(prefers-color-scheme: dark)").addEventListener?.("change", () => {
-    if (!allowed.has(stored) && !localStorage.getItem(KEY)) {
+
+  // Respect the existing page button; do not create a duplicate control.
+  document.addEventListener("click", (event) => {
+    const button = event.target.closest(toggleSelector);
+    if (!button) return;
+    apply(currentTheme() === "dark" ? "light" : "dark");
+  });
+
+  if (preference === "system") delete root.dataset.theme;
+  else root.dataset.theme = preference;
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", updateButtons, { once: true });
+  } else {
+    updateButtons();
+  }
+
+  window.matchMedia?.("(prefers-color-scheme: dark)").addEventListener?.("change", () => {
+    if (preference === "system") {
       delete root.dataset.theme;
-      document.querySelectorAll("[data-cp-theme-toggle]").forEach(updateButton);
+      updateButtons();
     }
   });
 })();
