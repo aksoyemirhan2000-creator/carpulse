@@ -1,38 +1,75 @@
-(function () {
+(() => {
   "use strict";
+
   const KEY = "carpulse-theme";
   const root = document.documentElement;
-  function apply(theme) {
-    if (theme === "light" || theme === "dark") root.dataset.theme = theme;
-    else delete root.dataset.theme;
-    const button = document.querySelector("[data-theme-toggle]");
-    if (button) {
-      const active = root.dataset.theme || "system";
-      button.setAttribute("aria-label", active === "dark" ? "Açık temaya geç" : "Koyu temaya geç");
-      button.setAttribute("aria-pressed", String(active === "dark"));
-      button.textContent = active === "dark" ? "☀" : "◐";
+  const toggleSelector = "[data-theme-toggle], [data-cp-theme-toggle]";
+  const allowed = new Set(["light", "dark"]);
+
+  const readPreference = () => {
+    try {
+      const value = localStorage.getItem(KEY);
+      return allowed.has(value) ? value : "system";
+    } catch {
+      return "system";
     }
-  }
-  let saved = "system";
-  try { saved = localStorage.getItem(KEY) || "system"; } catch (_) {}
-  apply(saved);
-  document.addEventListener("click", function (event) {
-    const button = event.target.closest("[data-theme-toggle]");
-    if (!button) return;
-    const next = (root.dataset.theme || (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light")) === "dark" ? "light" : "dark";
-    try { localStorage.setItem(KEY, next); } catch (_) {}
-    apply(next);
-  });
-  if (window.matchMedia) {
-    const media = matchMedia("(prefers-color-scheme: dark)");
-    media.addEventListener?.("change", function () {
-      let choice = "system";
-      try { choice = localStorage.getItem(KEY) || "system"; } catch (_) {}
-      if (choice === "system") apply("system");
+  };
+
+  let preference = readPreference();
+
+  const currentTheme = () => {
+    if (allowed.has(root.dataset.theme)) return root.dataset.theme;
+    return window.matchMedia?.("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+  };
+
+  const updateButtons = () => {
+    const theme = currentTheme();
+    document.querySelectorAll(toggleSelector).forEach((button) => {
+      const dark = theme === "dark";
+      button.setAttribute("aria-label", dark ? "Açık temaya geç" : "Koyu temaya geç");
+      button.setAttribute("aria-pressed", String(dark));
+      if (button.dataset.themeToggle !== undefined) {
+        button.textContent = dark ? "☀" : "◐";
+      } else {
+        button.textContent = dark ? "☀ Açık tema" : "☾ Koyu tema";
+      }
     });
+  };
+
+  const apply = (value) => {
+    preference = value;
+    if (allowed.has(value)) root.dataset.theme = value;
+    else delete root.dataset.theme;
+
+    try {
+      if (value === "system") localStorage.removeItem(KEY);
+      else localStorage.setItem(KEY, value);
+    } catch {
+      // Keep the current page usable when storage is unavailable.
+    }
+    updateButtons();
+  };
+
+  // Respect the existing page button; do not create a duplicate control.
+  document.addEventListener("click", (event) => {
+    const button = event.target.closest(toggleSelector);
+    if (!button) return;
+    apply(currentTheme() === "dark" ? "light" : "dark");
+  });
+
+  if (preference === "system") delete root.dataset.theme;
+  else root.dataset.theme = preference;
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", updateButtons, { once: true });
+  } else {
+    updateButtons();
   }
-  document.addEventListener("DOMContentLoaded", function () {
-    if (!document.querySelector("[data-theme-toggle]")) return;
-    apply(saved);
+
+  window.matchMedia?.("(prefers-color-scheme: dark)").addEventListener?.("change", () => {
+    if (preference === "system") {
+      delete root.dataset.theme;
+      updateButtons();
+    }
   });
 })();
