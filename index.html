@@ -197,7 +197,7 @@ body{padding-bottom:calc(100px + env(safe-area-inset-bottom))}
         <div class="grid" id="vehicleGrid"><div class="catalog-empty">Aradığın aracı bulmak için üstteki arama alanını veya soldaki filtreleri kullan.</div></div>
       </div>
     </div>
-    <section id="vehicleExperience" class="vehicle-experience" aria-live="polite"><div id="vehicleExperienceHeader"></div><div class="vehicle-detail-tabs" role="tablist" aria-label="Araç detayları"><button type="button" class="active" data-vehicle-tab="overview">Genel bakış</button><button type="button" data-vehicle-tab="reports">Sürücü deneyimleri</button><button type="button" data-vehicle-tab="evidence">Teknik kayıtlar</button><button type="button" data-vehicle-tab="safety">Güvenlik &amp; geri çağırmalar</button><button type="button" data-vehicle-tab="external">Dış kaynak & resmî arşiv</button></div><div id="vehiclePane-overview" class="vehicle-detail-pane active"></div><div id="vehiclePane-reports" class="vehicle-detail-pane"></div><div id="vehiclePane-evidence" class="vehicle-detail-pane"></div><div id="vehiclePane-safety" class="vehicle-detail-pane"></div><div id="vehiclePane-external" class="vehicle-detail-pane"></div></section>
+    <section id="vehicleExperience" class="vehicle-experience" aria-live="polite"><div id="vehicleExperienceHeader"></div><div class="vehicle-detail-tabs" role="tablist" aria-label="Araç detayları"><button type="button" role="tab" aria-controls="vehiclePane-overview" aria-selected="true" class="active" data-vehicle-tab="overview">Özet</button><button type="button" role="tab" aria-controls="vehiclePane-safety" aria-selected="false" data-vehicle-tab="safety">Güvenlik</button><button type="button" role="tab" aria-controls="vehiclePane-external" aria-selected="false" data-vehicle-tab="external">Geri çağırma</button><button type="button" role="tab" aria-controls="vehiclePane-reports" aria-selected="false" data-vehicle-tab="reports">Deneyim</button></div><div id="vehiclePane-overview" class="vehicle-detail-pane active"></div><div id="vehiclePane-reports" class="vehicle-detail-pane"></div><div id="vehiclePane-evidence" class="vehicle-detail-pane"></div><div id="vehiclePane-safety" class="vehicle-detail-pane"></div><div id="vehiclePane-external" class="vehicle-detail-pane"></div></section>
   </section>
   <div class="two">
     <section id="issues"><div class="sectionhead"><div><h2>Arıza verileri</h2><p>Yalnızca kaynak gösterilebilen gerçek kayıtlar yayımlanır.</p></div></div>
@@ -1087,14 +1087,28 @@ o.insertAdjacentHTML("beforeend",'<p class="app-muted">'+esc(d.note)+' <a class=
   }
   return {data:rows,error:null};
  }
- function detailTab(name){
-  document.querySelectorAll("[data-vehicle-tab]").forEach(b=>b.classList.toggle("active",b.dataset.vehicleTab===name));
-  ["overview","reports","evidence","safety","external"].forEach(k=>$("vehiclePane-"+k).classList.toggle("active",k===name));
+ function detailTab(name,updateUrl=true){
+  const allowed=["overview","reports","evidence","safety","external"];
+  if(!allowed.includes(name))name="overview";
+  document.querySelectorAll("[data-vehicle-tab]").forEach(b=>{
+   const active=b.dataset.vehicleTab===name;
+   b.classList.toggle("active",active);
+   b.setAttribute("aria-selected",String(active));
+  });
+  ["overview","reports","evidence","safety","external"].forEach(k=>{
+   const pane=$("vehiclePane-"+k);if(pane)pane.classList.toggle("active",k===name);
+  });
+  if(updateUrl){
+   const url=new URL(location.href);url.searchParams.set("vehicle_tab",name);
+   history.replaceState(null,"",url.pathname+url.search+url.hash);
+  }
  }
- document.querySelectorAll("[data-vehicle-tab]").forEach(b=>b.addEventListener("click",()=>detailTab(b.dataset.vehicleTab)));
+ document.querySelectorAll("[data-vehicle-tab]").forEach(b=>b.addEventListener("click",()=>detailTab(b.dataset.vehicleTab,true)));
  async function showProfile(brand,model,v){
   if(!brand||!model||!v)return;
-  panel.classList.add("visible");panel.scrollIntoView({behavior:"smooth",block:"start"});detailTab("overview");
+  panel.classList.add("visible");panel.scrollIntoView({behavior:"smooth",block:"start"});
+  const requestedTab=new URLSearchParams(location.search).get("vehicle_tab");
+  detailTab(["overview","reports","safety","external"].includes(requestedTab)?requestedTab:"overview",false);
   const title=[brand.name,model.name].join(" "), version=[v.generation_name,v.engine_name,v.fuel_type,v.transmission].filter(Boolean).join(" · ");
   const specs=[["Model yılları",v.year_from&&v.year_to?v.year_from+"–"+v.year_to:(v.year_from||v.year_to||"Belirtilmemiş")],["Güç",v.power_hp?v.power_hp+" hp":"Veri yok"],["Motor",v.displacement_cc?Number(v.displacement_cc).toLocaleString("tr-TR")+" cc":"Veri yok"],["Şanzıman",v.transmission||"Veri yok"],["Yakıt",v.fuel_type||"Veri yok"],["Çekiş",v.drivetrain||"Veri yok"],["Tork",v.torque_nm?v.torque_nm+" Nm":"Veri yok"],["Gövde",v.body_type||"Veri yok"]];
   $("vehicleExperienceHeader").innerHTML='<div class="vehicle-cover"><div class="vehicle-kicker">CARPULSE ARAÇ DOSYASI</div><h2>'+esc(title)+'</h2><p>'+esc(version||"Versiyon bilgisi")+'</p><div class="vehicle-specs">'+specs.map(([k,val])=>'<div class="vehicle-spec"><small>'+esc(k)+'</small><strong>'+esc(val)+'</strong></div>').join("")+'</div><div class="vehicle-actions"><button class="btn primary" type="button" id="profileGarageAction">Garajıma ekle</button><button class="btn" type="button" id="profileReportAction">Sorun bildir</button><button class="btn" type="button" id="profileAiAction">Arıza ön analizi</button></div></div>';
@@ -1132,6 +1146,15 @@ o.insertAdjacentHTML("beforeend",'<p class="app-muted">'+esc(d.note)+' <a class=
   ]);
   const reports=results[0], evidence=results[1], external=results[3];
   catalogSource=results[2]?.data||null;
+  const ncapRows=(evidence.data||[]).filter(x=>x.record_type==="euro_ncap");
+  const recallRows=(evidence.data||[]).filter(x=>x.record_type==="recall_official");
+  const summaryHtml='<div class="vehicle-summary-grid">'+
+   '<article class="vehicle-data-card"><h4>Euro NCAP</h4><strong class="vehicle-summary-value">'+(evidence.error?"—":ncapRows.length)+'</strong><p>'+(evidence.error?"Güvenlik kayıtları yüklenemedi":ncapRows.length?"Resmî değerlendirme kaydı":"Henüz eşleşen değerlendirme yok")+'</p>'+(ncapRows.length?'<p>'+ncapRows.slice(0,2).map(x=>esc(x.issue_title)+' · '+esc(x.stars??"—")+'/5 yıldız').join("<br>")+'</p>':"")+'</article>'+
+   '<article class="vehicle-data-card"><h4>Geri çağırma</h4><strong class="vehicle-summary-value">'+(evidence.error?"—":recallRows.length)+'</strong><p>'+(evidence.error?"Geri çağırma kayıtları yüklenemedi":recallRows.length?"Kaynakta bulunan kayıt":"Eşleşen kayıt bulunamadı")+'</p><p class="app-muted">Türkiye kapsamı VIN ile yetkili servisten doğrulanmalıdır.</p></article>'+
+   '<article class="vehicle-data-card"><h4>Sürücü deneyimleri</h4><strong class="vehicle-summary-value">'+(reports.error?"—":(reports.data||[]).length)+'</strong><p>'+(reports.error?"Deneyimler yüklenemedi":reports.data?.length?"Yayımlanmış bildirim":"Henüz bildirim yok")+'</p><button class="btn" type="button" id="summaryShareExperience">İlk deneyimi paylaş</button></article>'+
+  '</div>';
+  $("vehiclePane-overview").insertAdjacentHTML("afterbegin",summaryHtml);
+  $("summaryShareExperience")?.addEventListener("click",()=>{if(!currentUser){document.getElementById("tab-garage").click();$("authMessage").textContent="Deneyim paylaşmak için giriş yap veya hesap oluştur.";return;}document.getElementById("tab-community").click();$("reportVehicle").value=v.id;$("reportForm").scrollIntoView({behavior:"smooth",block:"center"});});
   $("vehiclePane-overview").querySelector(".vehicle-data-card")?.insertAdjacentHTML("beforeend",catalogSource?'<p>Kaynak: '+esc(catalogSource.source_name)+' · '+esc(catalogSource.market_scope||"Pazar belirtilmemiş")+(catalogSource.source_url?' · <a class="textlink" href="'+esc(catalogSource.source_url)+'" target="_blank" rel="noopener">Kaynak ↗</a>':"")+(catalogSource.license_name?'<br>Lisans: '+esc(catalogSource.license_name)+(catalogSource.license_url?' · <a class="textlink" href="'+esc(catalogSource.license_url)+'" target="_blank" rel="noopener">Lisans ↗</a>':""):"")+'</p>':"");
   if(reports.error)$("vehiclePane-reports").innerHTML='<div class="vehicle-empty">Sürücü bildirimleri şu anda yüklenemedi.</div>';
   else if(!reports.data?.length)$("vehiclePane-reports").innerHTML='<div class="vehicle-empty">Bu versiyon için henüz yayımlanmış sürücü bildirimi yok. Bu, araçta sorun olmadığı anlamına gelmez.</div>';
