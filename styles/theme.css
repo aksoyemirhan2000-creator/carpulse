@@ -146,3 +146,12 @@ body{padding-bottom:calc(88px + env(safe-area-inset-bottom))}
 .home-data-note{margin:18px 0 0;color:var(--cp-muted)!important;font-size:13px}
 .home-data-note a{font-weight:650}
 @media(max-width:700px){.home-actions{grid-template-columns:1fr;gap:9px;margin-top:20px}.home-action{min-height:82px;padding:13px}.home-action strong{font-size:15px}.home-action small{font-size:12px}.home-data-note{margin-top:14px}}
+
+
+.vehicle-summary-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:0 0 18px}
+.vehicle-summary-grid .vehicle-data-card{margin:0;min-width:0}
+.vehicle-summary-grid h4{margin:0 0 8px;font-size:16px}
+.vehicle-summary-value{display:block;margin:2px 0 5px;color:var(--cp-accent);font-family:var(--cp-heading);font-size:28px;line-height:1.2}
+.vehicle-summary-grid p{margin:4px 0;color:var(--cp-muted);font-size:13px}
+.vehicle-summary-grid .btn{margin-top:8px}
+@media(max-width:700px){.vehicle-summary-grid{grid-template-columns:1fr;gap:9px}.vehicle-summary-value{font-size:24px}}
