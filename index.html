@@ -188,7 +188,7 @@ body{padding-bottom:calc(100px + env(safe-area-inset-bottom))}
         <div class="grid" id="vehicleGrid"><div class="catalog-empty">Aradığın aracı bulmak için üstteki arama alanını veya soldaki filtreleri kullan.</div></div>
       </div>
     </div>
-    <section id="vehicleExperience" class="vehicle-experience" aria-live="polite"><div id="vehicleExperienceHeader"></div><div class="vehicle-detail-tabs" role="tablist" aria-label="Araç detayları"><button type="button" class="active" data-vehicle-tab="overview">Genel bakış</button><button type="button" data-vehicle-tab="reports">Sürücü deneyimleri</button><button type="button" data-vehicle-tab="evidence">Teknik kayıtlar</button><button type="button" data-vehicle-tab="safety">Güvenlik &amp; geri çağırmalar</button><button type="button" data-vehicle-tab="external">Dış kaynak forum arşivi</button></div><div id="vehiclePane-overview" class="vehicle-detail-pane active"></div><div id="vehiclePane-reports" class="vehicle-detail-pane"></div><div id="vehiclePane-evidence" class="vehicle-detail-pane"></div><div id="vehiclePane-safety" class="vehicle-detail-pane"></div><div id="vehiclePane-external" class="vehicle-detail-pane"></div></section>
+    <section id="vehicleExperience" class="vehicle-experience" aria-live="polite"><div id="vehicleExperienceHeader"></div><div class="vehicle-detail-tabs" role="tablist" aria-label="Araç detayları"><button type="button" class="active" data-vehicle-tab="overview">Genel bakış</button><button type="button" data-vehicle-tab="reports">Sürücü deneyimleri</button><button type="button" data-vehicle-tab="evidence">Teknik kayıtlar</button><button type="button" data-vehicle-tab="safety">Güvenlik &amp; geri çağırmalar</button><button type="button" data-vehicle-tab="external">Dış kaynak & resmî arşiv</button></div><div id="vehiclePane-overview" class="vehicle-detail-pane active"></div><div id="vehiclePane-reports" class="vehicle-detail-pane"></div><div id="vehiclePane-evidence" class="vehicle-detail-pane"></div><div id="vehiclePane-safety" class="vehicle-detail-pane"></div><div id="vehiclePane-external" class="vehicle-detail-pane"></div></section>
   </section>
   <div class="two">
     <section id="issues"><div class="sectionhead"><div><h2>Arıza verileri</h2><p>Yalnızca kaynak gösterilebilen gerçek kayıtlar yayımlanır.</p></div></div>
@@ -1094,7 +1094,7 @@ o.insertAdjacentHTML("beforeend",'<p class="app-muted">'+esc(d.note)+' <a class=
   $("vehiclePane-overview").innerHTML='<div class="vehicle-empty">Teknik bilgiler katalog kaynağından gelir. Sürücü bildirimi veya doğrulanmış teknik kayıt bulunmuyorsa tahmin üretilmez.</div><div class="vehicle-data-card"><h4>Teknik performans</h4><p>'+esc(performance||"Bu versiyon için performans verisi bulunmuyor.")+'</p><p>Veri durumu: '+esc(v.verification_status||"Belirtilmemiş")+' · Son kontrol: '+esc(v.last_verified_at?new Date(v.last_verified_at).toLocaleDateString("tr-TR"):"Belirtilmemiş")+'</p>'+(catalogSource?'<p>Kaynak: '+esc(catalogSource.source_name)+' · '+esc(catalogSource.market_scope||"Pazar belirtilmemiş")+(catalogSource.source_url?' · <a class="textlink" href="'+esc(catalogSource.source_url)+'" target="_blank" rel="noopener">Kaynak ↗</a>':"")+(catalogSource.license_name?'<br>Lisans: '+esc(catalogSource.license_name)+(catalogSource.license_url?' · <a class="textlink" href="'+esc(catalogSource.license_url)+'" target="_blank" rel="noopener">Lisans ↗</a>':""):"")+'</p>':"")+'</div>';
   $("vehiclePane-reports").innerHTML='<div class="vehicle-empty">Sürücü bildirimleri yükleniyor…</div>';
   $("vehiclePane-evidence").innerHTML='<div class="vehicle-empty">Teknik kayıtlar yükleniyor…</div>';
-  $("vehiclePane-external").innerHTML='<div class="vehicle-empty">Dış kaynak forum kayıtları yükleniyor…</div>';
+  $("vehiclePane-external").innerHTML='<div class="vehicle-empty">Dış kaynak ve resmî kayıtlar yükleniyor…</div>';
   const safetyPane=$("vehiclePane-safety");
   if(safetyPane&&!safetyPane.dataset.mounted){["safety-ratings","official-data"].forEach(id=>{const node=$(id);if(node)safetyPane.appendChild(node);});safetyPane.dataset.mounted="1";}
   ["safetyMake","nhtsaMake"].forEach(id=>{if($(id))$(id).value=brand.name;});
@@ -1117,7 +1117,7 @@ o.insertAdjacentHTML("beforeend",'<p class="app-muted">'+esc(d.note)+' <a class=
   $("profileAiAction").onclick=()=>{$("aiVehicle").value=v.id;document.getElementById("tab-community").click();$("aiForm").scrollIntoView({behavior:"smooth",block:"center"});};
   const results=await Promise.all([
    client.from("problem_reports").select("id,title,description,category,mileage_km,severity,created_at").eq("vehicle_id",v.id).eq("status","published").order("created_at",{ascending:false}).limit(20),
-   client.from("vehicle_issue_evidence").select("issue_title,summary,evidence_type,source_name,source_url,source_reference,market,verification_status,model_year_start,model_year_end,observed_at").ilike("make",brand.name).ilike("model",model.name).order("created_at",{ascending:false}).limit(20),
+   client.from("vehicle_issue_evidence").select("issue_title,summary,evidence_type,source_name,source_url,source_reference,market,verification_status,model_year_start,model_year_end,observed_at,record_type,stars,scores,affected_models,evidence_text,verification_note,market_note").ilike("make",brand.name).ilike("model",model.name).order("created_at",{ascending:false}).limit(20),
    v.source_id?client.from("vehicle_catalog_sources").select("source_name,source_url,license_name,license_url,attribution_text,market_scope").eq("id",v.source_id).maybeSingle():Promise.resolve({data:null,error:null}),
    loadExternalForumRecords(model.id)
   ]);
@@ -1136,6 +1136,19 @@ o.insertAdjacentHTML("beforeend",'<p class="app-muted">'+esc(d.note)+' <a class=
    const eligible=(external.data||[]).filter(x=>!x.engine_id||x.engine_id===v.id);
    const categories=["Motor","Şanzıman","Elektrik / Elektronik","Soğutma","Fren","Süspansiyon","Kaporta / İç trim","Diğer"];
    externalPane.innerHTML='<div class="vehicle-data-card"><p class="vehicle-kicker">DIŞ KAYNAK ARŞİVİ</p><p class="vehicle-empty" style="margin:0 0 14px">Bu kayıtlar forumlardan derlenmiş dış kaynaklardır, CARPULSE kullanıcı bildirimi değildir ve doğrulanmış arıza istatistiği sayılmaz.</p><div class="external-forum-filters" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px"><label>Kategori<select id="externalForumCategory"><option value="">Tüm kategoriler</option>'+categories.map(x=>'<option>'+esc(x)+'</option>').join("")+'</select></label><label>Başlangıç tarihi<input type="date" id="externalForumFrom"></label><label>Bitiş tarihi<input type="date" id="externalForumTo"></label><label>Sıralama<select id="externalForumOrder"><option value="desc">Yeniden eskiye</option><option value="asc">Eskiden yeniye</option></select></label></div><p class="app-muted" id="externalForumCount" style="margin:10px 0 0"></p></div><div id="externalForumList"></div>';
+   const officialRecords=(evidence.data||[]).filter(x=>x.record_type);
+   if(officialRecords.length){
+    const officialHtml=officialRecords.map(x=>{
+     const score=x.scores||{};
+     const scoreHtml=x.record_type==="euro_ncap"
+      ? '<div class="stats" style="margin:12px 0"><div class="stat"><strong>'+esc(x.stars??"—")+'/5</strong><small>Euro NCAP yıldızı</small></div><div class="stat"><strong>'+esc(score.adult??"—")+'%</strong><small>Yetişkin</small></div><div class="stat"><strong>'+esc(score.child??"—")+'%</strong><small>Çocuk</small></div><div class="stat"><strong>'+esc(score.vru??"—")+'%</strong><small>Yol kullanıcısı</small></div><div class="stat"><strong>'+esc(score.safety_assist??"—")+'%</strong><small>Güvenlik asistanı</small></div></div>'
+      : '';
+     const affected=x.affected_models?.length?'<p><b>Kapsamdaki versiyonlar:</b> '+esc(x.affected_models.join(" · "))+'</p>':'';
+     const marketNote=x.market_note?'<p class="app-muted"><b>Türkiye notu:</b> '+esc(x.market_note)+'</p>':'';
+     return '<article class="vehicle-data-card"><div class="vehicle-kicker">'+(x.record_type==="euro_ncap"?"EURO NCAP GÜVENLİK TESTİ":"RESMÎ GERİ ÇAĞIRMA")+' · '+esc(x.market)+' · Kaynak kontrol edildi</div><h4>'+esc(x.issue_title)+'</h4><p>'+esc(x.summary)+'</p>'+scoreHtml+'<p><b>Model yılı:</b> '+esc(x.model_year_start||"—")+'–'+esc(x.model_year_end||"Güncel")+' · <b>Bileşen:</b> '+esc(x.component||"—")+'</p>'+affected+marketNote+'<p class="app-muted">Kaynak: '+esc(x.source_name)+' · '+esc(x.source_reference||"Değerlendirme kaydı")+' · '+esc(x.observed_at?new Date(x.observed_at).toLocaleDateString("tr-TR"):"Tarih belirtilmemiş")+'</p>'+(x.source_url?'<a class="textlink" href="'+esc(x.source_url)+'" target="_blank" rel="noopener noreferrer">Resmî kaynağı aç ↗</a>':'')+'</article>';
+    }).join("");
+    externalPane.insertAdjacentHTML("afterbegin",'<section><div class="sectionhead"><div><h3>Resmî güvenlik ve geri çağırma kayıtları</h3><p>Euro NCAP ve resmî geri çağırma kaynakları. Forum gönderileriyle karıştırılmadan ayrı gösterilir.</p></div></div>'+officialHtml+'</section>');
+   }
    const list=$("externalForumList"),count=$("externalForumCount");
    const renderExternal=()=>{
     const category=$("externalForumCategory").value,from=$("externalForumFrom").value,to=$("externalForumTo").value,order=$("externalForumOrder").value;
