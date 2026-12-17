@@ -22,6 +22,10 @@ jobs:
           node-version: 22
       - name: Validate frontend HTML and inline JavaScript
         run: node scripts/validate-html.mjs
+      - name: Check Kelec TR module and API syntax
+        run: |
+          node --check --input-type=module < kelec-tr/app.js
+          node --check api/kelec/config.js
       - name: Check ingestion and moderation CLI syntax
         run: |
           node --check scripts/ingest-external-forums.mjs
