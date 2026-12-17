@@ -1,0 +1,10 @@
+{
+  "name": "Kelec TR",
+  "short_name": "Kelec",
+  "start_url": "/kelec-tr/",
+  "scope": "/kelec-tr/",
+  "display": "standalone",
+  "background_color": "#090d12",
+  "theme_color": "#090d12",
+  "lang": "tr"
+}
