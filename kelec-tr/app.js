@@ -31,7 +31,7 @@ async function renderSession(session) {
   dashboard.classList.toggle('hidden', !signedIn);
   $('logout').classList.toggle('hidden', !signedIn);
   if (!signedIn) return;
-  $('user-email').textContent = session.user.email || 'Kelec kullanıcısı';
+  $('user-email').textContent = session.user.email || 'CARPULSE kullanıcısı';
   await loadVehicles();
 }
 
