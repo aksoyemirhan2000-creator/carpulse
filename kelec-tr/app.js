@@ -38,9 +38,49 @@ async function renderSession(session) {
 $('login-form').addEventListener('submit', async (event) => {
   event.preventDefault();
   const email = $('email').value.trim();
-  message(authMessage, 'Giriş bağlantısı gönderiliyor…');
-  const { error } = await supabase.auth.signInWithOtp({ email, options: { emailRedirectTo: location.origin + '/kelec-tr/' } });
-  message(authMessage, error ? error.message : 'Giriş bağlantısı e-posta adresine gönderildi. Gelen kutunu kontrol et.', !!error);
+  const button = $('login-form').querySelector('button[type="submit"]');
+  if (!supabase) {
+    message(authMessage, 'Bağlantı henüz hazır değil. Sayfayı yenileyip tekrar dene.', true);
+    return;
+  }
+  if (!email) {
+    message(authMessage, 'Lütfen geçerli bir e-posta adresi gir.', true);
+    return;
+  }
+
+  button.disabled = true;
+  button.textContent = 'Gönderiliyor…';
+  message(authMessage, 'Supabase e-posta servisine bağlanılıyor…');
+
+  try {
+    const request = supabase.auth.signInWithOtp({
+      email,
+      options: { emailRedirectTo: location.origin + '/kelec-tr/' }
+    });
+    const result = await Promise.race([
+      request,
+      new Promise((_, reject) => setTimeout(() => reject(new Error(
+        'Supabase 20 saniye içinde yanıt vermedi. Ağ bağlantısını ve Supabase Auth e-posta/SMTP ayarlarını kontrol et.'
+      )), 20000))
+    ]);
+    if (result.error) {
+      const raw = result.error.message || 'Bilinmeyen doğrulama hatası.';
+      const lower = raw.toLowerCase();
+      if (lower.includes('email address not authorized') || lower.includes('email_address_not_authorized')) {
+        throw new Error('Supabase varsayılan e-posta servisi bu adresi kabul etmiyor. Herkese e-posta göndermek için özel SMTP kurulmalı.');
+      }
+      if (lower.includes('rate limit') || lower.includes('over_email_send_rate_limit')) {
+        throw new Error('E-posta gönderim sınırına ulaşıldı. Supabase varsayılan servisi saatte yalnızca 2 e-posta gönderir; özel SMTP kurulmalı.');
+      }
+      throw new Error(raw);
+    }
+    message(authMessage, 'Giriş bağlantısı gönderildi. Gelen kutunu ve Gereksiz/Spam klasörünü kontrol et.');
+  } catch (error) {
+    message(authMessage, error.message || 'E-posta gönderilemedi. Biraz sonra tekrar dene.', true);
+  } finally {
+    button.disabled = false;
+    button.textContent = 'Giriş bağlantısı gönder';
+  }
 });
 
 $('logout').addEventListener('click', async () => {
