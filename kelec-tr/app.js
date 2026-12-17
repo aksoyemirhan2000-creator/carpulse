@@ -12,7 +12,7 @@ function escapeHtml(value) { return String(value ?? '').replace(/[&<>"']/g, c =>
 
 async function init() {
   try {
-    const response = await fetch('/api/kelec/config', { headers: { accept: 'application/json' }, cache: 'no-store' });
+    const response = await fetch('/api/kelec-config', { headers: { accept: 'application/json' }, cache: 'no-store' });
     if (!response.ok) throw new Error('Sunucu yapılandırması henüz tamamlanmamış.');
     const config = await response.json();
     if (!config.url || !config.key) throw new Error('Supabase bağlantı ayarları eksik.');
