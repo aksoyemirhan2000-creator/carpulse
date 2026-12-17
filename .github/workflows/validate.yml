@@ -25,7 +25,7 @@ jobs:
       - name: Check Kelec TR module and API syntax
         run: |
           node --check --input-type=module < kelec-tr/app.js
-          node --check api/kelec/config.js
+          node --check api/kelec-config.js
       - name: Check ingestion and moderation CLI syntax
         run: |
           node --check scripts/ingest-external-forums.mjs
