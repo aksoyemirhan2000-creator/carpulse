@@ -46,6 +46,8 @@ Deno.serve(async(req)=>{
    const scrub=(value:string)=>String(value??"")
     .replace(/[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}/gi,"[e-posta kaldırıldı]")
     .replace(/(?:\+?90[\s-]?)?(?:0[\s-]?)?5\d{2}[\s-]?\d{3}[\s-]?\d{2}[\s-]?\d{2}/g,"[telefon kaldırıldı]")
+    .replace(/\b[A-HJ-NPR-Z0-9]{17}\b/gi,"[VIN kaldırıldı]")
+    .replace(/\b\d{11}\b/g,"[kimlik numarası kaldırıldı]")
     .replace(/\b\d{2}[A-Z]{1,3}\d{2,4}\b/gi,"[plaka kaldırıldı]").slice(0,5000);
    for(const row of published){
     const {error}=await admin.from("problem_reports").update({user_id:null,author_label:"Anonim sürücü",title:scrub(row.title),description:scrub(row.description)}).eq("id",row.id).eq("user_id",user.id);
