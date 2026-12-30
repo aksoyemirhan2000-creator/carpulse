@@ -58,3 +58,37 @@ Euro NCAP links below are official model assessment pages. The assessment year a
 4. Euro NCAP assessment year, rating validity, tested variant and any reassessment are displayed beside the link.
 5. The homepage must state that NHTSA records are US-market data and are not a proxy for Turkish-market failure rates.
 6. Product owner approves the resulting public dataset before publication.
+
+## NHTSA model-query links — first-pass only
+
+The following links call the official NHTSA complaints and recalls APIs using **2025 as a test query year only**. This does not assert that every candidate is sold in the United States or that a result exists. Before publication, select the exact model year and confirm NHTSA's normalized make/model names. Empty results must not be interpreted as proof of no defects.
+
+| Candidate | NHTSA complaints (2025 query) | NHTSA recalls (2025 query) |
+|---|---|---|
+| Renault Clio | [Complaints API](https://api.nhtsa.gov/complaints/complaintsByVehicle?make=RENAULT&model=CLIO&modelYear=2025) | [Recalls API](https://api.nhtsa.gov/recalls/recallsByVehicle?make=RENAULT&model=CLIO&modelYear=2025) |
+| Togg T10X | [Complaints API](https://api.nhtsa.gov/complaints/complaintsByVehicle?make=TOGG&model=T10X&modelYear=2025) | [Recalls API](https://api.nhtsa.gov/recalls/recallsByVehicle?make=TOGG&model=T10X&modelYear=2025) |
+| Renault Megane Sedan | [Complaints API](https://api.nhtsa.gov/complaints/complaintsByVehicle?make=RENAULT&model=MEGANE&modelYear=2025) | [Recalls API](https://api.nhtsa.gov/recalls/recallsByVehicle?make=RENAULT&model=MEGANE&modelYear=2025) |
+| Toyota Corolla | [Complaints API](https://api.nhtsa.gov/complaints/complaintsByVehicle?make=TOYOTA&model=COROLLA&modelYear=2025) | [Recalls API](https://api.nhtsa.gov/recalls/recallsByVehicle?make=TOYOTA&model=COROLLA&modelYear=2025) |
+| Renault Duster | [Complaints API](https://api.nhtsa.gov/complaints/complaintsByVehicle?make=RENAULT&model=DUSTER&modelYear=2025) | [Recalls API](https://api.nhtsa.gov/recalls/recallsByVehicle?make=RENAULT&model=DUSTER&modelYear=2025) |
+| Volkswagen Taigo | [Complaints API](https://api.nhtsa.gov/complaints/complaintsByVehicle?make=VOLKSWAGEN&model=TAIGO&modelYear=2025) | [Recalls API](https://api.nhtsa.gov/recalls/recallsByVehicle?make=VOLKSWAGEN&model=TAIGO&modelYear=2025) |
+| Hyundai i20 | [Complaints API](https://api.nhtsa.gov/complaints/complaintsByVehicle?make=HYUNDAI&model=I20&modelYear=2025) | [Recalls API](https://api.nhtsa.gov/recalls/recallsByVehicle?make=HYUNDAI&model=I20&modelYear=2025) |
+| Togg T10F | [Complaints API](https://api.nhtsa.gov/complaints/complaintsByVehicle?make=TOGG&model=T10F&modelYear=2025) | [Recalls API](https://api.nhtsa.gov/recalls/recallsByVehicle?make=TOGG&model=T10F&modelYear=2025) |
+| Toyota C-HR | [Complaints API](https://api.nhtsa.gov/complaints/complaintsByVehicle?make=TOYOTA&model=C-HR&modelYear=2025) | [Recalls API](https://api.nhtsa.gov/recalls/recallsByVehicle?make=TOYOTA&model=C-HR&modelYear=2025) |
+| Peugeot 2008 | [Complaints API](https://api.nhtsa.gov/complaints/complaintsByVehicle?make=PEUGEOT&model=2008&modelYear=2025) | [Recalls API](https://api.nhtsa.gov/recalls/recallsByVehicle?make=PEUGEOT&model=2008&modelYear=2025) |
+| Nissan Qashqai | [Complaints API](https://api.nhtsa.gov/complaints/complaintsByVehicle?make=NISSAN&model=QASHQAI&modelYear=2025) | [Recalls API](https://api.nhtsa.gov/recalls/recallsByVehicle?make=NISSAN&model=QASHQAI&modelYear=2025) |
+| Kia Sportage | [Complaints API](https://api.nhtsa.gov/complaints/complaintsByVehicle?make=KIA&model=SPORTAGE&modelYear=2025) | [Recalls API](https://api.nhtsa.gov/recalls/recallsByVehicle?make=KIA&model=SPORTAGE&modelYear=2025) |
+| KG Mobility Torres | [Complaints API](https://api.nhtsa.gov/complaints/complaintsByVehicle?make=KG%20MOBILITY&model=TORRES&modelYear=2025) | [Recalls API](https://api.nhtsa.gov/recalls/recallsByVehicle?make=KG%20MOBILITY&model=TORRES&modelYear=2025) |
+| Renault Boreal | [Complaints API](https://api.nhtsa.gov/complaints/complaintsByVehicle?make=RENAULT&model=BOREAL&modelYear=2025) | [Recalls API](https://api.nhtsa.gov/recalls/recallsByVehicle?make=RENAULT&model=BOREAL&modelYear=2025) |
+| Hyundai Tucson | [Complaints API](https://api.nhtsa.gov/complaints/complaintsByVehicle?make=HYUNDAI&model=TUCSON&modelYear=2025) | [Recalls API](https://api.nhtsa.gov/recalls/recallsByVehicle?make=HYUNDAI&model=TUCSON&modelYear=2025) |
+| Volkswagen Tiguan | [Complaints API](https://api.nhtsa.gov/complaints/complaintsByVehicle?make=VOLKSWAGEN&model=TIGUAN&modelYear=2025) | [Recalls API](https://api.nhtsa.gov/recalls/recallsByVehicle?make=VOLKSWAGEN&model=TIGUAN&modelYear=2025) |
+| Hyundai Bayon | [Complaints API](https://api.nhtsa.gov/complaints/complaintsByVehicle?make=HYUNDAI&model=BAYON&modelYear=2025) | [Recalls API](https://api.nhtsa.gov/recalls/recallsByVehicle?make=HYUNDAI&model=BAYON&modelYear=2025) |
+| Citroen C3 | [Complaints API](https://api.nhtsa.gov/complaints/complaintsByVehicle?make=CITROEN&model=C3&modelYear=2025) | [Recalls API](https://api.nhtsa.gov/recalls/recallsByVehicle?make=CITROEN&model=C3&modelYear=2025) |
+| Volkswagen T-Roc | [Complaints API](https://api.nhtsa.gov/complaints/complaintsByVehicle?make=VOLKSWAGEN&model=T-ROC&modelYear=2025) | [Recalls API](https://api.nhtsa.gov/recalls/recallsByVehicle?make=VOLKSWAGEN&model=T-ROC&modelYear=2025) |
+| Chery Tiggo 7 | [Complaints API](https://api.nhtsa.gov/complaints/complaintsByVehicle?make=CHERY&model=TIGGO%207&modelYear=2025) | [Recalls API](https://api.nhtsa.gov/recalls/recallsByVehicle?make=CHERY&model=TIGGO%207&modelYear=2025) |
+| Peugeot 3008 | [Complaints API](https://api.nhtsa.gov/complaints/complaintsByVehicle?make=PEUGEOT&model=3008&modelYear=2025) | [Recalls API](https://api.nhtsa.gov/recalls/recallsByVehicle?make=PEUGEOT&model=3008&modelYear=2025) |
+| Opel Frontera | [Complaints API](https://api.nhtsa.gov/complaints/complaintsByVehicle?make=OPEL&model=FRONTERA&modelYear=2025) | [Recalls API](https://api.nhtsa.gov/recalls/recallsByVehicle?make=OPEL&model=FRONTERA&modelYear=2025) |
+| Dacia Sandero | [Complaints API](https://api.nhtsa.gov/complaints/complaintsByVehicle?make=DACIA&model=SANDERO&modelYear=2025) | [Recalls API](https://api.nhtsa.gov/recalls/recallsByVehicle?make=DACIA&model=SANDERO&modelYear=2025) |
+| Skoda Kamiq | [Complaints API](https://api.nhtsa.gov/complaints/complaintsByVehicle?make=SKODA&model=KAMIQ&modelYear=2025) | [Recalls API](https://api.nhtsa.gov/recalls/recallsByVehicle?make=SKODA&model=KAMIQ&modelYear=2025) |
+| BMW X1 | [Complaints API](https://api.nhtsa.gov/complaints/complaintsByVehicle?make=BMW&model=X1&modelYear=2025) | [Recalls API](https://api.nhtsa.gov/recalls/recallsByVehicle?make=BMW&model=X1&modelYear=2025) |
+
+**Publication gate:** the URLs above are query templates/first-pass lookups, not validated dataset results. Fetch and inspect the API response for each exact model-year before showing any counts or records on the public site. Record the response timestamp, raw record IDs, and zero-result cases.
