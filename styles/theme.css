@@ -155,3 +155,92 @@ body{padding-bottom:calc(88px + env(safe-area-inset-bottom))}
 .vehicle-summary-grid p{margin:4px 0;color:var(--cp-muted);font-size:13px}
 .vehicle-summary-grid .btn{margin-top:8px}
 @media(max-width:700px){.vehicle-summary-grid{grid-template-columns:1fr;gap:9px}.vehicle-summary-value{font-size:24px}}
+
+
+/* CARPULSE 2026 visual refresh — rounded volumes + precision-cut geometry */
+:root{
+ --cp-bg:#090c10;--cp-surface:#111820;--cp-surface-raised:#18222d;
+ --cp-text:#f4f6f8;--cp-muted:#a0acb8;--cp-border:#293642;
+ --cp-accent:#ff6b2c;--cp-accent-soft:rgba(255,107,44,.13);
+ --cp-accent-contrast:#17100c;--cp-radius-sm:12px;--cp-radius-md:20px;--cp-radius-lg:28px;
+}
+:root[data-theme="light"]{
+ --cp-bg:#f3f5f7;--cp-surface:#fff;--cp-surface-raised:#e9edf1;
+ --cp-text:#101820;--cp-muted:#586674;--cp-border:#d5dce2;
+ --cp-accent:#e85a20;--cp-accent-soft:rgba(232,90,32,.10);--cp-accent-contrast:#fff;
+}
+html{scroll-padding-top:90px}
+body{background:
+ radial-gradient(ellipse at 12% 0%,rgba(255,107,44,.075),transparent 34rem),
+ var(--cp-bg)!important}
+header{background:color-mix(in srgb,var(--cp-bg) 88%,transparent)!important;border-bottom-color:color-mix(in srgb,var(--cp-border) 72%,transparent)!important}
+header .nav{min-height:76px}
+.brand{font-size:25px!important;letter-spacing:-1.2px}
+.brand span{color:var(--cp-accent)!important}
+header .links a{border-radius:999px;transition:background .2s ease,color .2s ease,transform .2s ease}
+header .links a:hover{transform:translateY(-1px)}
+.btn,.cp-button{border-radius:999px!important;transition:transform .2s ease,background .2s ease,border-color .2s ease,box-shadow .2s ease}
+.btn:hover,.cp-button:hover{transform:translateY(-2px);border-color:var(--cp-accent)!important;box-shadow:0 8px 22px rgba(0,0,0,.16)}
+.btn.primary,.search button,.cp-button-primary{background:var(--cp-accent)!important;border-color:var(--cp-accent)!important;color:var(--cp-accent-contrast)!important}
+.hero{position:relative;isolation:isolate;overflow:hidden;padding:clamp(62px,9vw,112px) 0 68px!important;background:transparent!important;text-align:left!important}
+.hero:before{content:"";position:absolute;z-index:-1;right:-12vw;top:8%;width:min(58vw,720px);aspect-ratio:1;border:1px solid color-mix(in srgb,var(--cp-accent) 28%,transparent);border-radius:48% 52% 58% 42% / 43% 46% 54% 57%;transform:rotate(-17deg);box-shadow:0 0 0 34px color-mix(in srgb,var(--cp-accent) 3%,transparent),0 0 0 78px color-mix(in srgb,var(--cp-accent) 2%,transparent);pointer-events:none}
+.hero:after{content:"";position:absolute;z-index:-1;right:6%;top:24%;width:clamp(90px,13vw,180px);height:clamp(90px,13vw,180px);border:1px solid var(--cp-border);border-radius:22% 78% 18% 82% / 25% 20% 80% 75%;transform:rotate(28deg);opacity:.75}
+.hero .wrap{position:relative}
+.hero .eyebrow{display:inline-flex;align-items:center;gap:9px;padding:8px 13px;border:1px solid color-mix(in srgb,var(--cp-accent) 38%,var(--cp-border));border-radius:999px;color:var(--cp-accent)!important;background:var(--cp-accent-soft);font-size:11px;letter-spacing:1.5px}
+.hero h1{max-width:760px!important;margin:22px 0!important;font-size:clamp(42px,7vw,78px)!important;line-height:.99!important;letter-spacing:-.065em!important}
+.hero h1 em{color:var(--cp-accent)!important}
+.hero p{max-width:620px!important;margin:0 0 30px!important;font-size:clamp(15px,1.6vw,18px)!important;line-height:1.7}
+.search{max-width:700px!important;margin:0!important;padding:7px!important;border-radius:999px!important;background:var(--cp-surface)!important;border:1px solid var(--cp-border)!important;box-shadow:0 18px 55px rgba(0,0,0,.2)!important}
+.search input{padding-left:20px!important}
+.search button{min-height:48px;border-radius:999px!important;padding:0 25px!important}
+.home-actions{max-width:100%!important;grid-template-columns:repeat(3,minmax(0,1fr));gap:13px!important}
+.home-action{position:relative;overflow:hidden;min-height:112px;border-radius:22px 22px 8px 22px!important;background:linear-gradient(145deg,var(--cp-surface),var(--cp-surface-raised))!important;border-color:var(--cp-border)!important;transition:transform .22s ease,border-color .22s ease,box-shadow .22s ease}
+.home-action:after{content:"";position:absolute;right:-25px;bottom:-40px;width:110px;height:110px;border:1px solid color-mix(in srgb,var(--cp-accent) 28%,transparent);border-radius:50%;pointer-events:none}
+.home-action:hover{transform:translateY(-4px);border-color:var(--cp-accent)!important;box-shadow:0 16px 34px rgba(0,0,0,.16)}
+.home-action-icon{border-radius:15px 15px 5px 15px!important;background:var(--cp-accent-soft)!important;color:var(--cp-accent)!important}
+:where(.card,.app-card,.auth-panel,.report-card,.catalog-result,.issue,.post,.vehicle-data-card,.vehicle-cover,.catalog-filter){
+ border-radius:22px 22px 8px 22px!important;
+ transition:border-color .2s ease,transform .2s ease,box-shadow .2s ease;
+}
+.catalog-result:hover,.report-card:hover,.vehicle-data-card:hover{border-color:color-mix(in srgb,var(--cp-accent) 58%,var(--cp-border))!important}
+.catalog-result h3,.report-card h3,.vehicle-data-card h4{letter-spacing:-.035em}
+.catalog-result .make,.vehicle-kicker,.make{color:var(--cp-accent)!important}
+.catalog-tabs button{border-radius:999px!important}
+.catalog-tabs.app-bottom-nav{border-radius:999px!important;padding:8px!important;background:color-mix(in srgb,var(--cp-surface) 94%,transparent)!important;backdrop-filter:blur(22px)}
+.catalog-tabs.app-bottom-nav button{border-radius:999px!important}
+.catalog-tabs.app-bottom-nav button[aria-selected="true"]{background:var(--cp-accent-soft)!important;color:var(--cp-accent)!important}
+input,select,textarea,.auth-form input,.app-form input,.app-form textarea,.app-form select{border-radius:13px!important}
+input:focus,select:focus,textarea:focus{border-color:var(--cp-accent)!important;box-shadow:0 0 0 3px var(--cp-accent-soft)!important}
+.status,.pill,.tag{border-radius:999px!important}
+.vehicle-experience{border-radius:26px 26px 10px 26px!important;overflow:hidden}
+.vehicle-cover{position:relative;overflow:hidden;border-radius:0!important}
+.vehicle-cover:after{content:"";position:absolute;right:-50px;top:-80px;width:230px;height:230px;border:1px solid color-mix(in srgb,var(--cp-accent) 38%,transparent);border-radius:50%;box-shadow:0 0 0 22px color-mix(in srgb,var(--cp-accent) 4%,transparent);pointer-events:none}
+.vehicle-spec{border-radius:14px 14px 5px 14px!important;background:var(--cp-surface-raised)!important;border-color:var(--cp-border)!important}
+.vehicle-detail-tabs button{border-radius:999px!important;margin:5px}
+.vehicle-detail-tabs{padding:5px;border-radius:999px}
+.vehicle-data-card{background:var(--cp-surface-raised)!important}
+.sectionhead h2,.app-title-row h2{font-size:clamp(22px,3vw,30px);letter-spacing:-.05em}
+.cta{border-radius:26px 26px 8px 26px!important;border-color:var(--cp-border)!important;position:relative;overflow:hidden}
+.cta:after{content:"";position:absolute;right:-30px;top:-75px;width:200px;height:200px;border:1px solid color-mix(in srgb,var(--cp-accent) 35%,transparent);border-radius:50%;pointer-events:none}
+footer{margin-top:30px}
+:focus-visible{outline-color:var(--cp-accent)!important}
+@media(max-width:700px){
+ .hero{text-align:left!important;padding:48px 0 34px!important}
+ .hero:before{width:80vw;right:-38vw;top:0;opacity:.65}
+ .hero:after{right:4%;top:10%;opacity:.35}
+ .hero h1{max-width:95%!important;font-size:clamp(39px,12vw,54px)!important}
+ .hero p{max-width:95%!important}
+ .search{grid-template-columns:minmax(0,1fr) auto!important}
+ .search button{padding:0 18px!important;min-width:76px}
+ .home-actions{grid-template-columns:1fr!important}
+ .home-action{min-height:84px}
+ .catalog-tabs.app-bottom-nav{width:calc(100% - 18px)!important;bottom:calc(8px + env(safe-area-inset-bottom))!important}
+ .catalog-tabs.app-bottom-nav button{min-height:44px}
+}
+@media(prefers-reduced-motion:no-preference){
+ .hero .eyebrow{animation:cp-enter .55s both}
+ .hero h1{animation:cp-enter .7s .06s both}
+ .hero p{animation:cp-enter .7s .12s both}
+ .search{animation:cp-enter .7s .18s both}
+ @keyframes cp-enter{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}
+}
