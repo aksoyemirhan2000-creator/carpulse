@@ -1,61 +1,48 @@
 <!doctype html>
-<html lang="tr">
-<head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="description" content="CARPULSE ücretsiz kullanım ve yakında sunulacak Plus üyeliği.">
-<title>Üyelik Planları | CARPULSE</title>
-<link rel="stylesheet" href="/styles/theme.css">
+<html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="CARPULSE ücretsiz özellikleri ve yakında sunulacak Plus planı.">
+<title>Planlar | CARPULSE</title><link rel="stylesheet" href="/styles/theme.css">
 <style>
-body{margin:0;background:var(--cp-bg);color:var(--cp-text);font-family:var(--cp-font)}
-.pricing-shell{max-width:1040px;margin:auto;padding:36px 18px 90px}
-.pricing-head{text-align:center;max-width:700px;margin:24px auto 34px}
-.pricing-head h1{font-size:clamp(30px,5vw,46px);line-height:1.1;margin:12px 0}
-.pricing-head p,.plan-muted{color:var(--cp-muted)}
-.pricing-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
-.plan{background:var(--cp-surface);border:1px solid var(--cp-border);border-radius:18px;padding:24px;display:flex;flex-direction:column;gap:16px}
-.plan.featured{border-color:var(--cp-accent);box-shadow:0 12px 36px #0000000d}
-.plan h2{margin:0}.plan-price{font-size:30px;font-weight:800}.plan ul{padding-left:20px;margin:0;display:grid;gap:9px}
-.plan .btn{min-height:44px}.plan .plan-muted{font-size:13px;margin:0}
-.notice{margin-top:22px;padding:16px;border:1px solid var(--cp-border);border-radius:12px;color:var(--cp-muted);background:var(--cp-surface)}
-@media(max-width:700px){.pricing-grid{grid-template-columns:1fr}.pricing-shell{padding:22px 14px 60px}}
-</style>
-</head>
-<body>
+.pricing-shell{max-width:1040px;margin:auto;padding:38px 18px 80px}.pricing-head{max-width:760px;margin:24px auto 34px;text-align:center}
+.pricing-head h1{font-size:clamp(32px,5vw,48px);line-height:1.12;margin:10px 0}.pricing-head p{color:var(--cp-muted)}
+.plan-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}.plan{padding:24px;background:var(--cp-surface);border:1px solid var(--cp-border);border-radius:16px;display:flex;flex-direction:column;gap:14px}.plan h2{margin:0}.plan-price{font-size:32px;font-weight:800}.plan-muted{color:var(--cp-muted);font-size:13px}.plan ul{padding-left:20px;margin:0;display:grid;gap:9px}.plan .btn{align-self:flex-start}.plan.plus{border-color:var(--cp-accent)}
+.section{margin-top:42px}.section h2{margin-bottom:8px}.comparison{width:100%;border-collapse:collapse;background:var(--cp-surface);border:1px solid var(--cp-border);border-radius:14px;overflow:hidden}.comparison th,.comparison td{padding:13px 14px;text-align:left;border-bottom:1px solid var(--cp-border)}.comparison th{background:var(--cp-surface-raised)}.comparison td:nth-child(2),.comparison td:nth-child(3){font-weight:650}
+.waitlist{display:grid;gap:12px;max-width:620px;padding:20px;background:var(--cp-surface);border:1px solid var(--cp-border);border-radius:14px}.waitlist label{display:grid;gap:6px}.waitlist .consent{display:flex;align-items:flex-start;gap:10px;font-size:13px;color:var(--cp-muted)}.waitlist .consent input{min-height:auto;margin-top:4px}.waitlist-status{min-height:22px;color:var(--cp-muted)}
+.faq details{padding:15px 0;border-bottom:1px solid var(--cp-border)}.faq summary{cursor:pointer;font-weight:700}.faq p{color:var(--cp-muted);margin:10px 0 0}
+@media(max-width:700px){.pricing-shell{padding:24px 14px 70px}.plan-grid{grid-template-columns:1fr}.plan{padding:19px}.comparison{font-size:13px}.comparison th,.comparison td{padding:10px 8px}}
+</style></head><body>
+<header id="top"><div class="wrap nav"><a class="brand" href="/">CAR<span>PULSE</span></a><nav class="links" aria-label="Ana menü"><a href="/">Ana sayfa</a><a href="/#vehicles">Araç ara</a><a href="/#community">Topluluk</a><a href="/planlar.html" aria-current="page">Planlar</a></nav><div class="actions"><button class="cp-theme-toggle" type="button" data-cp-theme-toggle aria-label="Tema değiştir">Tema</button><a class="btn" href="/hesabim.html">Hesabım</a></div></div></header>
 <main class="pricing-shell">
-<a href="/">← CARPULSE</a>
-<header class="pricing-head">
- <p class="plan-muted">CARPULSE ÜYELİK</p>
- <h1>Aracın hakkında daha fazlasını öğren.</h1>
- <p>Temel araç keşfi ve topluluk özellikleri ücretsiz kalır. İleri seviye araçlar için Plus üyeliği hazırlanıyor.</p>
-</header>
-<section class="pricing-grid" aria-label="Üyelik planları">
- <article class="plan">
-  <div><p class="plan-muted">HERKES İÇİN</p><h2>Ücretsiz</h2></div>
-  <div class="plan-price">₺0 <span class="plan-muted">/ sürekli</span></div>
-  <ul>
-   <li>Araç marka, model ve motor kataloğu</li>
-   <li>Kaynaklı teknik araç profilleri</li>
-   <li>Topluluk bildirimlerini inceleme</li>
-   <li>Kişisel garaj ve temel hesap özellikleri</li>
-   <li>Üye olmadan iki adet yerel belirti ön değerlendirmesi</li>
-  </ul>
-  <a class="btn primary" href="/#vehicles">Ücretsiz keşfet</a>
- </article>
- <article class="plan featured">
-  <div><p class="plan-muted">GELİŞTİRİLİYOR</p><h2>CARPULSE Plus</h2></div>
-  <div class="plan-price">Yakında <span class="plan-muted">/ fiyat açıklanacak</span></div>
-  <ul>
-   <li>Daha geniş AI analiz kotası ve detaylı raporlar</li>
-   <li>Gelişmiş araç karşılaştırmaları</li>
-   <li>Bakım ve sahiplik maliyeti araçları</li>
-   <li>Gelişmiş garaj ve hatırlatıcı özellikleri</li>
-   <li>Reklamsız kullanım hedefi</li>
-  </ul>
-  <button class="btn" type="button" disabled aria-disabled="true">Ödeme henüz açılmadı</button>
-  <p class="plan-muted">Plus özellikleri ve fiyatlandırma kesinleştiğinde duyurulacak. Şu anda ödeme veya kart bilgisi alınmıyor.</p>
- </article>
+<div class="pricing-head"><p class="plan-muted">CARPULSE ÜYELİK</p><h1>Temel özellikler ücretsiz.</h1><p>Araç araştırma ve topluluk özellikleri ücretsiz sunulur. Plus planı hazırlanıyor; fiyat ve açılış tarihi henüz açıklanmadı.</p></div>
+<section class="plan-grid" aria-label="Üyelik planları">
+<article class="plan"><div><p class="plan-muted">HERKES İÇİN</p><h2>Ücretsiz</h2></div><div class="plan-price">₺0</div>
+<ul><li>Araç marka, model ve versiyon kataloğu</li><li>Sorun bildirme ve yayımlanmış bildirimlere yorum yapma</li><li>Topluluk gönderilerini inceleme ve etkileşim</li><li>Kişisel garaj ve hesap özellikleri</li><li>AI ön analizi — servis ve kota durumu uygunsa</li></ul>
+<a class="btn primary" href="/#vehicles">Ücretsiz keşfet</a><p class="plan-muted" id="aiPlanStatus" role="status">AI ön analizinin kullanılabilirliği hesap ve sunucu ayarlarına göre kontrol edilir.</p></article>
+<article class="plan plus"><div><p class="plan-muted">GELİŞTİRİLİYOR</p><h2>CARPULSE Plus</h2></div><div class="plan-price">Yakında</div>
+<ul><li>Daha geniş AI analiz imkânları</li><li>Gelişmiş araç karşılaştırmaları</li><li>Bakım ve sahiplik maliyeti hesaplayıcıları</li><li>Gelişmiş garaj ve hatırlatıcı özellikleri</li><li>Reklamsız kullanım hedefi</li></ul><p class="plan-muted">Ödeme, abonelik veya kart bilgisi alınmıyor.</p></article>
 </section>
-<div class="notice"><strong>Şeffaflık:</strong> CARPULSE şu anda ücretsiz kullanılabilir. Abonelik tahsilatı, otomatik yenileme veya ücretli özellik kilidi aktif değildir. Ödeme altyapısı, fiyatlar ve abonelik koşulları netleşmeden kullanıcıdan ödeme alınmayacaktır.</div>
+<section class="section"><h2>Üyelikten bağımsız deneme</h2><article class="plan"><h3>Üye olmadan iki ön değerlendirme</h3><p>Giriş yapmadan sunulan iki deneme, cihazda çalışan kural tabanlı ön değerlendirmedir. AI servisine gönderim yapılmaz. Tarayıcı verileri temizlenirse yerel sayaç sıfırlanabilir.</p><a class="btn" href="/#guestTriage">Denemeyi başlat</a></article></section>
+<section class="section"><h2>Ücretsiz / Plus karşılaştırması</h2><div style="overflow-x:auto"><table class="comparison"><thead><tr><th>Özellik</th><th>Ücretsiz</th><th>Plus</th></tr></thead><tbody>
+<tr><td>Araç kataloğu ve arama</td><td>Var</td><td>Var</td></tr>
+<tr><td>Sorun bildirme</td><td>Var</td><td>Var</td></tr>
+<tr><td>Yorum ve topluluk etkileşimi</td><td>Var</td><td>Var</td></tr>
+<tr><td>Kişisel garaj</td><td>Var</td><td>Var</td></tr>
+<tr><td>AI ön analizi</td><td>Yakında / servis durumuna bağlı</td><td>Yakında</td></tr>
+<tr><td>Gelişmiş araç karşılaştırmaları</td><td>Yok</td><td>Yakında</td></tr>
+<tr><td>Maliyet hesaplayıcıları</td><td>Yok</td><td>Yakında</td></tr>
+<tr><td>Gelişmiş AI raporları</td><td>Yok</td><td>Yakında</td></tr>
+</tbody></table></div><p class="plan-muted">“Yakında” olarak işaretlenen özellikler henüz satışa veya kullanıma açılmamıştır. Özelliklerin kapsamı değişebilir.</p></section>
+<section class="section"><h2>Plus çıkınca haber ver</h2><p class="plan-muted">E-posta adresini yalnızca Plus duyurusu için kaydedebilirsin. Bu kayıt için ayrı ve açık rıza gerekir. Ödeme veya kart bilgisi istenmez.</p>
+<form class="waitlist" id="plusWaitlist"><label>E-posta adresi<input type="email" name="email" autocomplete="email" maxlength="254" required></label><label class="consent"><input type="checkbox" name="consent" required><span>Plus üyeliğinin duyurulması amacıyla e-posta adresimin bu listeye kaydedilmesine açık rıza veriyorum. Bu tercihimi daha sonra geri alabileceğimi biliyorum.</span></label><button class="btn primary" type="submit">Duyurudan haberdar et</button><p class="waitlist-status" id="waitlistStatus" role="status" aria-live="polite"></p></form></section>
+<section class="section faq"><h2>Sık sorulan sorular</h2>
+<details><summary>Ücretsiz özellikler ileride ücretli olacak mı?</summary><p>Bu konuda henüz kesin bir karar açıklanmadı. Ücretsiz özelliklerin gelecekteki ücret politikasını ürün sahibi netleştirmelidir.</p></details>
+<details><summary>Plus ne zaman açılacak?</summary><p>Kesin bir açılış tarihi açıklanmadı. Duyuru listesine kaydolursan Plus duyurusu için e-posta alabilirsin.</p></details>
+<details><summary>CARPULSE'de reklam var mı?</summary><p>Şu anda sayfada reklam gösterimi bulunmuyor. Gelecekteki reklam politikası kesinleşmiş değil.</p></details>
+</section>
 </main>
-<script src="/scripts/theme.js" defer></script>
-</body></html>
+<footer><div class="wrap foot"><span>CARPULSE · Real Drivers. Real Problems.</span><nav><a href="/iletisim.html">İletişim</a> · <a href="/gizlilik.html">Gizlilik</a> · <a href="/kvkk.html">KVKK</a> · <a href="/kullanim-kosullari.html">Kullanım koşulları</a></nav></div></footer>
+<script src="/scripts/theme.js" defer></script><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+(()=>{const f=document.getElementById("plusWaitlist"),s=document.getElementById("waitlistStatus");f.addEventListener("submit",async e=>{e.preventDefault();const b=f.querySelector("button");b.disabled=true;s.textContent="Kaydediliyor…";try{const d=Object.fromEntries(new FormData(f));const r=await fetch("/api/contact",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({action:"plus_waitlist",email:d.email,consent:d.consent==="on"})});const j=await r.json().catch(()=>({}));if(!r.ok)throw new Error(j.error||"Kayıt yapılamadı.");f.reset();s.textContent="Duyuru listesine kaydın alındı.";}catch(err){s.textContent=err.message;}finally{b.disabled=false;}});})();
+(()=>{const el=document.getElementById("aiPlanStatus");try{const client=window.supabase.createClient("https://flzwunfqbxjpovenufsw.supabase.co","sb_publishable_zHd85e86rKD7I2Kj0L9EaQ_6o0PtIpy");client.auth.getSession().then(async({data})=>{if(!data.session){el.textContent="AI ön analizinin durumu giriş yaptığında kontrol edilir.";return;}const {data:status,error}=await client.functions.invoke("ai-status",{method:"GET"});if(error||!status?.available){el.textContent=status?.message||"Şu an kullanılamıyor.";return;}el.textContent="Bugün kalan AI ön analiz hakkın: "+status.remaining+" / "+status.limit+".";}).catch(()=>{el.textContent="Şu an kullanılamıyor.";});}catch{el.textContent="Şu an kullanılamıyor.";}})();
+</script></body></html>
