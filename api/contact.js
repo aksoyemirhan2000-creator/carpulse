@@ -11,7 +11,12 @@ const json = (res, status, body) => {
 
 export default async function handler(req, res) {
   if (req.method !== "POST") return json(res, 405, { error: "Method not allowed" });
-  if (req.headers.origin !== ORIGIN) return json(res, 403, { error: "Origin not allowed" });
+  const requestOrigin = String(req.headers.origin || "");
+  const deploymentOrigin = process.env.VERCEL_URL ? "https://" + process.env.VERCEL_URL : "";
+  const configuredOrigin = process.env.APP_ORIGIN || "";
+  if (![ORIGIN, deploymentOrigin, configuredOrigin].filter(Boolean).includes(requestOrigin)) {
+    return json(res, 403, { error: "Origin not allowed" });
+  }
 
   const url = process.env.SUPABASE_URL;
   const serviceKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
