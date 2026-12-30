@@ -154,6 +154,9 @@ body{padding-bottom:calc(100px + env(safe-area-inset-bottom))}
  .catalog-tabs.app-bottom-nav button{font-size:10px;padding:10px 2px!important;flex-direction:column;gap:3px}
  header .links{display:none}
 }
+
+.report-tabs{display:flex;gap:8px;overflow-x:auto;padding:12px 0;border-bottom:1px solid var(--cp-border);margin:12px 0 18px}.report-tabs button{flex:0 0 auto;min-height:42px;padding:9px 13px;border:1px solid var(--cp-border);border-radius:10px;background:var(--cp-surface-raised);color:var(--cp-text);font-weight:650;cursor:pointer}.report-tabs button[aria-selected="true"]{background:var(--cp-accent-soft);border-color:var(--cp-accent);color:var(--cp-accent)}.report-pane{padding:6px 0 14px}.report-pane[hidden]{display:none!important}
+@media(max-width:700px){#vehicleReportSelector{grid-template-columns:1fr!important}.report-tabs{margin-inline:-4px;padding-inline:4px}.report-tabs button{font-size:12px}}
 </style>
   <link rel="stylesheet" href="/styles/theme.css">
   <link rel="stylesheet" href="/theme.css">
@@ -234,7 +237,7 @@ body{padding-bottom:calc(100px + env(safe-area-inset-bottom))}
   </section>
 
 
-  <section class="community-app" id="communityApp">
+  <section class="community-app" id="communityApp" hidden>
     <div class="app-title-row"><div><h2>CARPULSE topluluk merkezi</h2><p>Profilini yönet, aracını seç, sorun ve çözüm deneyimlerini paylaş.</p></div><div class="app-title-actions"><a class="btn" id="adminShortcut" href="/yonetim.html" hidden>Yönetim paneli</a><span class="status">Canlı topluluk</span></div></div>
 <section class="app-card" id="moderationPanel" hidden style="margin:0 0 24px"><div class="app-title-row"><div><h3>Moderasyon kuyruğu</h3><p class="app-muted">Yalnızca sunucu tarafında moderator/admin rolü olan hesaplar erişebilir. Her işlem denetim kaydına yazılır.</p></div><button class="btn" type="button" id="refreshModeration">Kuyruğu yenile</button></div><div id="moderationStatus" class="app-status" role="status" aria-live="polite"></div><div id="moderationQueue" class="comment-line">Moderasyon kuyruğu yükleniyor…</div></section>
 
@@ -252,12 +255,14 @@ body{padding-bottom:calc(100px + env(safe-area-inset-bottom))}
       </div>
       <div class="app-card">
         <h3>CARPULSE AI · Üye ön analizi</h3>
-        <p class="app-muted">Üye girişiyle belirtilerini AI servisine göndererek olası nedenleri ve güvenli kontrolleri incele. Bu özellik için sunucu tarafında geçerli AI anahtarı ve kullanım kotası gerekir.</p>
+        <p class="app-muted">AI ön analizinin kullanılabilirliği ve kalan günlük hakkın sunucu tarafından kontrol edilir.</p>
         <form class="app-form" id="aiForm">
           <label>Analiz edilecek araç<select id="aiVehicle"><option value="">Araç seçilmedi</option></select></label>
           <label>Kilometre<input id="aiMileage" type="number" min="0" max="2000000" placeholder="Örn. 85000"></label>
           <label>Belirtiler<textarea id="aiSymptoms" minlength="10" maxlength="5000" required placeholder="Ses, titreşim, uyarı lambası, ne zaman ortaya çıktığı..."></textarea></label>
           <label>Hangi koşulda oluyor?<input id="aiConditions" maxlength="1000" placeholder="Soğuk motor, hızlanma, rölanti vb."></label>
+          <p id="aiProviderDisclosure" class="app-muted" hidden>Gönderdiğin belirti metni ve forma eklediğin araç, kilometre ve koşul bilgileri AI ön analizi için OpenAI API'ye aktarılır.</p>
+          <label id="aiProviderAckWrap" class="app-muted" hidden><input id="aiProviderAck" type="checkbox"> OpenAI API'ye aktarım yapılacağı konusunda bilgilendirildim.</label>
           <button class="btn primary" type="submit">Ön analiz yap</button><div class="app-status" id="aiStatus" role="status"></div><p id="aiLoginHint" class="app-muted" hidden>Bu tarayıcıda ücretsiz ön değerlendirme hakkın bitti. Hesap açmadan yaptığın değerlendirmeler yalnızca cihazında işlenir.</p>
         </form>
         <div id="aiResult" class="comment-line" aria-live="polite"></div>
@@ -326,6 +331,27 @@ body{padding-bottom:calc(100px + env(safe-area-inset-bottom))}
 
   <section class="cta"><div><h2 data-i="ctaTitle">Senin aracında neler yaşandı?</h2><p data-i="ctaText">Deneyimini paylaş. Başka sürücülerin daha bilinçli karar vermesine yardımcı ol.</p></div><button class="btn primary" id="share2" data-i="share">Deneyimini paylaş</button></section>
 
+<section class="app-card" id="vehicle-report" style="margin:36px 0">
+ <div class="app-title-row"><div><h2>Araç raporu</h2><p>Marka, model ve yılı bir kez seç; güvenlik, geri çağırma, TSB ve kaynak kayıtlarını sekmelerden incele.</p></div><span class="status">Kaynaklı veriler</span></div>
+ <form id="vehicleReportSelector" class="app-form" style="grid-template-columns:repeat(3,minmax(0,1fr));align-items:end">
+  <label>Marka<input id="reportQueryMake" required maxlength="50" placeholder="Örn. Toyota"></label>
+  <label>Model<input id="reportQueryModel" required maxlength="60" placeholder="Örn. Corolla"></label>
+  <label>Model yılı<input id="reportQueryYear" type="number" min="1980" max="2027" required placeholder="Örn. 2022"></label>
+ </form>
+ <div class="report-tabs" role="tablist" aria-label="Araç raporu bölümleri">
+  <button type="button" role="tab" aria-selected="true" data-report-tab="nhtsa">Şikâyet / geri çağırma</button>
+  <button type="button" role="tab" aria-selected="false" data-report-tab="safety">Güvenlik</button>
+  <button type="button" role="tab" aria-selected="false" data-report-tab="tsb">Teknik bülten</button>
+  <button type="button" role="tab" aria-selected="false" data-report-tab="community">Topluluk analizi</button>
+  <button type="button" role="tab" aria-selected="false" data-report-tab="library">Kütüphane</button>
+ </div>
+ <section class="report-pane" id="report-panel-nhtsa" role="tabpanel"><p class="app-muted">NHTSA şikâyet ve geri çağırma kayıtları ABD pazarına aittir; kullanıcı şikâyeti doğrulanmış arıza oranı değildir.</p><button type="button" class="btn primary" data-report-run="nhtsa">NHTSA kayıtlarını getir</button><div id="nhtsaStatus" class="app-status" role="status"></div><div id="nhtsaResults"></div><a class="textlink" href="https://www.nhtsa.gov/nhtsa-datasets-and-apis" target="_blank" rel="noopener">NHTSA resmî veri kaynağı ↗</a></section>
+ <section class="report-pane" id="report-panel-safety" role="tabpanel" hidden><p class="app-muted">NHTSA NCAP puanları ABD test verisidir. Avrupa değerlendirmeleri için Euro NCAP kayıtları ayrıca kontrol edilmelidir.</p><button type="button" class="btn primary" data-report-run="safety">Güvenlik puanlarını getir</button><div id="safetyStatus" class="app-status" role="status"></div><div id="safetyResults"></div><a class="textlink" href="https://www.euroncap.com/en/ratings-rewards/latest-safety-ratings/" target="_blank" rel="noopener">Euro NCAP resmî güvenlik sonuçları ↗</a></section>
+ <section class="report-pane" id="report-panel-tsb" role="tabpanel" hidden><p class="app-muted">NHTSA teknik bülten özetleri ABD pazarına aittir ve her bülten arıza kanıtı değildir.</p><button type="button" class="btn primary" data-report-run="tsb">Teknik bültenleri getir</button><div id="tsbStatus" class="app-status" role="status"></div><div id="tsbResults"></div><a class="textlink" href="https://data.transportation.gov/d/hczg-qbhf" target="_blank" rel="noopener">NHTSA TSB veri kümesi ↗</a></section>
+ <section class="report-pane" id="report-panel-community" role="tabpanel" hidden><p class="app-muted">Yalnızca yayımlanmış CARPULSE bildirimleri özetlenir. Bildirim sayısı arıza oranı değildir.</p><button type="button" class="btn primary" data-report-run="community">Topluluk analizini getir</button><div id="reliabilityStatus" class="app-status" role="status"></div><div id="reliabilityResults"></div></section>
+ <section class="report-pane" id="report-panel-library" role="tabpanel" hidden><p class="app-muted">Kaynak ve doğrulama seviyesiyle kayıtları incele.</p><button type="button" class="btn primary" data-report-run="library">Kütüphanede ara</button><div id="evidenceStatus" class="app-status" role="status"></div><div id="evidenceResults"></div></section>
+ <p class="app-muted">Veri kaynakları ve doğrulama yaklaşımı: <a class="textlink" href="/veri-nasil-calisir.html">Veri nasıl çalışır?</a></p>
+</section>
 <section class="app-card" id="safety-ratings" style="margin:42px 0">
  <div class="app-title-row"><div><h2>Çarpışma testi ve güvenlik puanları</h2><p>NHTSA NCAP · Test edilmiş araç varyantları</p></div><span class="status">Resmî test</span></div>
  <form id="safetyForm" class="app-form" style="grid-template-columns:repeat(3,minmax(0,1fr));align-items:end">
@@ -475,7 +501,8 @@ document.querySelectorAll(".tag").forEach(t=>t.addEventListener("click",()=>{doc
  let currentUser=null, brands=[], models=[], variants=[], selectedVariant=null;
  const client=window.carpulseSupabase;
  if(!client)return;
- function authGate(){const privatePanel=$("communityApp");if(privatePanel)privatePanel.hidden=!currentUser;const meta=currentUser?.app_metadata||{};const roles=Array.isArray(meta.roles)?meta.roles:[];const canModerate=meta.role==="admin"||meta.role==="moderator"||roles.includes("admin")||roles.includes("moderator");const moderationPanel=$("moderationPanel");if(moderationPanel)moderationPanel.hidden=!canModerate;const adminShortcut=$("adminShortcut");if(adminShortcut)adminShortcut.hidden=!canModerate;if(canModerate)loadModerationQueue();const accountTab=$("tab-garage");if(accountTab)accountTab.textContent=currentUser?"👤 Hesabım & garajım":"👤 Giriş yap / Kayıt ol";const shortcut=$("accountShortcut");if(shortcut){shortcut.textContent=currentUser?"Hesabım":"Giriş yap / Kayıt ol";shortcut.href=currentUser?"/hesabim.html":"/#account";}document.querySelectorAll("#communityApp input,#communityApp textarea,#communityApp select,#communityApp button").forEach(el=>{if(el.closest("#vehicleForm")||el.closest("#aiForm")){el.disabled=false;return;}el.disabled=!currentUser && el.id!=="refreshReports";});const hint=$("aiLoginHint");if(hint)hint.hidden=!!currentUser;if(!currentUser){status("feedStatus","Paylaşım yapmak ve profilini düzenlemek için önce giriş yap.");status("aiStatus","Belirtilerini yazabilirsin; analizi başlatmak için giriş gerekiyor.");}}
+ function refreshAiAvailability(){const disclosure=$("aiProviderDisclosure"),ack=$("aiProviderAckWrap");if(disclosure)disclosure.hidden=!currentUser;if(ack)ack.hidden=!currentUser;if(!currentUser){status("aiStatus","AI ön analizi için giriş yap.");return;}client.functions.invoke("ai-status",{method:"GET"}).then(({data,error})=>{if(error||!data?.available){status("aiStatus",data?.message||"Şu an kullanılamıyor.",true);return;}status("aiStatus","Bugün kalan AI ön analiz hakkın: "+data.remaining+" / "+data.limit+".");}).catch(()=>status("aiStatus","Şu an kullanılamıyor.",true));}
+ function authGate(){const privatePanel=$("communityApp");if(privatePanel)privatePanel.hidden=!currentUser;refreshAiAvailability();const meta=currentUser?.app_metadata||{};const roles=Array.isArray(meta.roles)?meta.roles:[];const canModerate=meta.role==="admin"||meta.role==="moderator"||roles.includes("admin")||roles.includes("moderator");const moderationPanel=$("moderationPanel");if(moderationPanel)moderationPanel.hidden=!canModerate;const adminShortcut=$("adminShortcut");if(adminShortcut)adminShortcut.hidden=!canModerate;if(canModerate)loadModerationQueue();const accountTab=$("tab-garage");if(accountTab)accountTab.textContent=currentUser?"👤 Hesabım & garajım":"👤 Giriş yap / Kayıt ol";const shortcut=$("accountShortcut");if(shortcut){shortcut.textContent=currentUser?"Hesabım":"Giriş yap / Kayıt ol";shortcut.href=currentUser?"/hesabim.html":"/#account";}document.querySelectorAll("#communityApp input,#communityApp textarea,#communityApp select,#communityApp button").forEach(el=>{if(el.closest("#vehicleForm")||el.closest("#aiForm")){el.disabled=false;return;}el.disabled=!currentUser && el.id!=="refreshReports";});const hint=$("aiLoginHint");if(hint)hint.hidden=!!currentUser;if(!currentUser){status("feedStatus","Paylaşım yapmak ve profilini düzenlemek için önce giriş yap.");status("aiStatus","Belirtilerini yazabilirsin; analizi başlatmak için giriş gerekiyor.");}}
  async function loadCatalog(){
   try{
    const {data,error}=await client.from("brands").select("id,name").order("name");
@@ -787,6 +814,7 @@ document.querySelectorAll(".tag").forEach(t=>t.addEventListener("click",()=>{doc
   const button=$("aiForm").querySelector('button[type="submit"]');button.disabled=true;$("aiResult").textContent="";
   try{
    let x;
+   if(currentUser && !$("aiProviderAck")?.checked){status("aiStatus","Göndermeden önce OpenAI aktarım bilgilendirmesini onayla.",true);return;}
    if(!currentUser){
     const key="carpulse_guest_triage_v1";let used=0;try{used=Number(localStorage.getItem(key)||0)}catch{}
     if(used>=2){status("aiStatus","Ücretsiz 2 deneme kullanıldı. Daha sonra üye girişiyle devam edebilirsin.",true);return;}
@@ -794,7 +822,9 @@ document.querySelectorAll(".tag").forEach(t=>t.addEventListener("click",()=>{doc
     status("aiStatus","Belirtiler cihazında değerlendiriliyor...");x=localVehicleTriage(symptoms,$("aiConditions").value.trim());
     status("aiStatus","Ücretsiz ön değerlendirme tamamlandı · "+(used+1)+"/2 deneme kullanıldı.");
    }else{
-    status("aiStatus","AI servisi yanıtlıyor...");
+    const {data:quota,error:quotaError}=await client.functions.invoke("ai-status",{method:"GET"});
+    if(quotaError||!quota?.available){status("aiStatus",quota?.message||"Şu an kullanılamıyor.",true);return;}
+    status("aiStatus","AI servisi yanıtlıyor… · Kalan günlük hak: "+quota.remaining);
     const {data,error}=await client.functions.invoke("diagnose",{body:{symptoms,vehicle_variant_id:$("aiVehicle").value||null,mileage_km:$("aiMileage").value?Number($("aiMileage").value):null,conditions:$("aiConditions").value.trim()}});
     if(error)throw error;if(data?.error)throw new Error(data.error);x=data.result||{};
     status("aiStatus","AI ön analizi tamamlandı.");
@@ -1420,4 +1450,35 @@ o.insertAdjacentHTML("beforeend",'<p class="app-muted">'+esc(d.note)+' <a class=
 (()=>{const params=new URLSearchParams(location.search);const vehicle=params.get("vehicle");if(vehicle){const input=document.getElementById("query");const form=document.getElementById("searchForm");if(input&&form){input.value=vehicle;form.requestSubmit();}}})();
 </script>
   <script src="/theme.js" defer></script>
-</body></html>
+<script>
+(()=> {
+ const $=id=>document.getElementById(id);
+ const selector=$("vehicleReportSelector");if(!selector)return;
+ const sections=["safety-ratings","official-data","reliability-analysis","issue-library"];
+ const map={nhtsa:["nhtsaStatus","nhtsaResults"],safety:["safetyStatus","safetyResults"],tsb:["tsbStatus","tsbResults"],community:["reliabilityStatus","reliabilityResults"],library:["evidenceStatus","evidenceResults"]};
+ for(const [key,ids] of Object.entries(map)){const panel=$("report-panel-"+key);for(const id of ids){const node=$(id);if(node&&panel)panel.appendChild(node);}}
+ sections.forEach(id=>{const node=$(id);if(node)node.hidden=true;});
+ document.querySelectorAll("[data-report-tab]").forEach(tab=>tab.addEventListener("click",()=>{document.querySelectorAll("[data-report-tab]").forEach(x=>x.setAttribute("aria-selected",String(x===tab)));document.querySelectorAll(".report-pane").forEach(x=>x.hidden=x.id!=="report-panel-"+tab.dataset.reportTab);}));
+ function set(id,value){const el=$(id);if(!el)return;el.disabled=false;el.value=value;el.dispatchEvent(new Event("input",{bubbles:true}));el.dispatchEvent(new Event("change",{bubbles:true}));}
+ async function run(type){
+  const make=$("reportQueryMake").value.trim(),model=$("reportQueryModel").value.trim(),year=$("reportQueryYear").value;
+  if(!make||!model||!year){$("reportQueryMake").focus();return;}
+  if(type==="nhtsa"){set("nhtsaMake",make);set("nhtsaModel",model);set("nhtsaYear",year);$("nhtsaForm").requestSubmit();}
+  if(type==="safety"){set("safetyMake",make);set("safetyModel",model);set("safetyYear",year);$("safetyForm").requestSubmit();}
+  if(type==="tsb"){set("tsbMake",make);set("tsbModel",model);set("tsbYear",year);$("tsbForm").requestSubmit();}
+  if(type==="library"){set("evidenceMake",make);set("evidenceModel",model);set("evidenceYear",year);$("evidenceForm").requestSubmit();}
+  if(type==="community"){
+   const b=$("reliabilityMake"),m=$("reliabilityModel");
+   const option=[...b.options].find(o=>o.textContent.trim().toLowerCase()===make.toLowerCase());
+   if(!option){$("reliabilityStatus").textContent="Bu marka topluluk analizinin katalog listesinde bulunamadı.";return;}
+   b.value=option.value;b.dispatchEvent(new Event("change",{bubbles:true}));
+   await new Promise(resolve=>setTimeout(resolve,250));
+   const modelOption=[...m.options].find(o=>o.textContent.trim().toLowerCase()===model.toLowerCase());
+   if(!modelOption){$("reliabilityStatus").textContent="Bu model için topluluk analizinde eşleşme bulunamadı.";return;}
+   m.value=modelOption.value;set("reliabilityYear",year);$("reliabilityForm").requestSubmit();
+  }
+ }
+ document.querySelectorAll("[data-report-run]").forEach(button=>button.addEventListener("click",()=>run(button.dataset.reportRun)));
+ document.querySelectorAll("[data-report-tab]").forEach(tab=>{if(tab.dataset.reportTab==="nhtsa")tab.click();});
+})();
+</script></body></html>
