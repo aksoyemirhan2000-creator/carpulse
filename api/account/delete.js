@@ -4,7 +4,10 @@ function csrf(req){const c=String(req.headers.cookie||"").split(";").map(x=>x.tr
 async function body(req){if(req.body&&typeof req.body==="object")return req.body;return await new Promise((resolve,reject)=>{let s="";req.on("data",x=>s+=x);req.on("end",()=>{try{resolve(JSON.parse(s||"{}"));}catch{reject(new Error("Invalid JSON"));}});req.on("error",reject);});}
 export default async function handler(req,res){
  if(req.method!=="POST")return send(res,405,{error:"Method not allowed"});
- if(req.headers.origin!==ORIGIN)return send(res,403,{error:"Origin not allowed"});
+ const requestOrigin=String(req.headers.origin||"");
+ const deploymentOrigin=process.env.VERCEL_URL?"https://"+process.env.VERCEL_URL:"";
+ const configuredOrigin=process.env.APP_ORIGIN||"";
+ if(![ORIGIN,deploymentOrigin,configuredOrigin].filter(Boolean).includes(requestOrigin))return send(res,403,{error:"Origin not allowed"});
  if(!csrf(req))return send(res,403,{error:"CSRF validation failed"});
  const base=process.env.SUPABASE_URL,key=process.env.SUPABASE_ANON_KEY,service=process.env.SUPABASE_SERVICE_ROLE_KEY;
  if(!base||!key||!service)return send(res,503,{error:"Account deletion is not configured."});
