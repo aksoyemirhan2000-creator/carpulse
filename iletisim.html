@@ -1,1 +1,29 @@
-<!doctype html><html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="CARPULSE iletişim ve içerik başvuruları"><title>İletişim | CARPULSE</title><link rel="stylesheet" href="/styles/theme.css"></head><body><main class="wrap" style="max-width:850px;padding-block:48px"><a href="/">← CARPULSE</a><h1>İletişim</h1><p>İçerik düzeltme, kaynak kaldırma, güvenlik bildirimi ve kişisel veri talepleriniz için bu sayfa üzerinden başvuru kanalı sağlanacaktır.</p><p><strong>VARSAYIM:</strong> Henüz doğrulanmış bir destek e-posta adresi tanımlı olmadığı için burada adres yayımlanmamıştır. Vercel ortamına güvenli bir iletişim adresi eklendiğinde sayfaya bağlanmalıdır.</p><h2>Acil güvenlik bildirimi</h2><p>Bir güvenlik açığı veya kişisel veri ifşası fark ettiyseniz ekran görüntülerinde kişisel verileri maskeleyin ve herkese açık paylaşım yapmayın.</p><p>Bu sayfa, iletişim adresi ve başvuru takip süreci tanımlanmadan önce taslaktır.</p></main></body></html>
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="CARPULSE iletişim, düzeltme, kaynak kaldırma ve kişisel veri başvuruları.">
+<title>İletişim ve Başvuru | CARPULSE</title><link rel="stylesheet" href="/styles/theme.css">
+<style>
+.contact-shell{max-width:850px;margin:auto;padding:38px 18px 80px}.contact-shell h1{margin:18px 0 8px}.contact-intro,.contact-note{color:var(--cp-muted);line-height:1.65}
+.contact-form{display:grid;gap:14px;margin-top:24px;padding:22px;border:1px solid var(--cp-border);border-radius:var(--cp-radius-lg);background:var(--cp-surface)}
+.contact-form label{display:grid;gap:6px;font-weight:650}.contact-form input,.contact-form select,.contact-form textarea{width:100%;padding:12px;border:1px solid var(--cp-border);border-radius:10px;background:var(--cp-surface-raised);color:var(--cp-text);font:inherit}
+.contact-form textarea{min-height:160px;resize:vertical}.contact-form button{justify-self:start}.contact-status{min-height:24px;color:var(--cp-muted)}
+.hp-field{position:absolute!important;left:-10000px!important;width:1px!important;height:1px!important;overflow:hidden!important}
+</style></head>
+<body>
+<header class="cp-header"><div class="cp-container cp-nav"><a class="cp-brand" href="/">CARPULSE</a><nav aria-label="Ana menü"><a href="/">Ana sayfa</a> <a href="/planlar.html">Planlar</a> <a href="/hesabim.html">Hesabım</a></nav><button class="cp-theme-toggle" type="button" data-cp-theme-toggle aria-label="Tema değiştir">Tema</button></div></header>
+<main class="contact-shell"><a href="/">← Ana sayfa</a><h1>İletişim ve başvuru</h1><p class="contact-intro">İçerik düzeltme, kaynak kaldırma, güvenlik bildirimi ve kişisel veri taleplerinizi bu formdan iletebilirsiniz.</p>
+<form id="contactForm" class="contact-form">
+<label>Adınız<input name="name" autocomplete="name" maxlength="100" required></label>
+<label>E-posta adresiniz<input name="email" type="email" autocomplete="email" maxlength="254" required></label>
+<label>Konu<select name="topic" required><option value="">Konu seçin</option><option value="correction">Düzeltme</option><option value="source_removal">Kaynak kaldırma</option><option value="security">Güvenlik</option><option value="personal_data">Kişisel veri</option></select></label>
+<label>Mesajınız<textarea name="message" minlength="10" maxlength="5000" required></textarea></label>
+<label class="hp-field" aria-hidden="true">Web sitesi<input name="website" tabindex="-1" autocomplete="off"></label>
+<p class="contact-note">Aydınlatma notu: Bu formdaki ad, e-posta, konu ve mesaj bilgileri başvurunuzu almak ve değerlendirmek amacıyla işlenir. Başvuruların içeriği yalnızca yetkili CARPULSE proje yöneticilerinin erişebildiği özel alanda saklanır; diğer kullanıcılar bu mesajları göremez. Veri sorumlusu, hukuki sebep, saklama süresi ve aktarım bilgileri hukukçu incelemesi tamamlanmadan kesinleştirilmiş sayılmaz.</p>
+<button class="btn primary" type="submit">Başvuruyu gönder</button><p id="contactStatus" class="contact-status" role="status" aria-live="polite"></p>
+</form></main>
+<footer class="cp-footer"><div class="cp-container"><nav aria-label="Alt menü"><a href="/iletisim.html">İletişim</a> · <a href="/gizlilik.html">Gizlilik</a> · <a href="/kvkk.html">KVKK</a> · <a href="/kullanim-kosullari.html">Kullanım koşulları</a></nav></div></footer>
+<script src="/scripts/theme.js" defer></script><script>
+(()=>{const form=document.getElementById("contactForm"),status=document.getElementById("contactStatus");form.addEventListener("submit",async e=>{e.preventDefault();const button=form.querySelector("button[type=submit]");button.disabled=true;status.textContent="Başvuru gönderiliyor…";const data=Object.fromEntries(new FormData(form));try{const r=await fetch("/api/contact",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({action:"contact",name:data.name,email:data.email,topic:data.topic,message:data.message,website:data.website})});const d=await r.json().catch(()=>({}));if(!r.ok)throw new Error(d.error||"Başvuru gönderilemedi.");form.reset();status.textContent="Başvurunuz alındı. Teşekkürler.";}catch(err){status.textContent=err.message||"Başvuru gönderilemedi.";}finally{button.disabled=false;}});})();
+</script></body></html>
