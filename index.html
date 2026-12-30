@@ -202,7 +202,28 @@ body{padding-bottom:calc(100px + env(safe-area-inset-bottom))}
     </div>
     <section id="vehicleExperience" class="vehicle-experience" aria-live="polite"><div id="vehicleExperienceHeader"></div><div class="vehicle-detail-tabs" role="tablist" aria-label="Araç detayları"><button type="button" role="tab" aria-controls="vehiclePane-overview" aria-selected="true" class="active" data-vehicle-tab="overview">Özet</button><button type="button" role="tab" aria-controls="vehiclePane-safety" aria-selected="false" data-vehicle-tab="safety">Güvenlik</button><button type="button" role="tab" aria-controls="vehiclePane-external" aria-selected="false" data-vehicle-tab="external">Geri çağırma</button><button type="button" role="tab" aria-controls="vehiclePane-reports" aria-selected="false" data-vehicle-tab="reports">Deneyim</button></div><div id="vehiclePane-overview" class="vehicle-detail-pane active"></div><div id="vehiclePane-reports" class="vehicle-detail-pane"></div><div id="vehiclePane-evidence" class="vehicle-detail-pane"></div><div id="vehiclePane-safety" class="vehicle-detail-pane"></div><div id="vehiclePane-external" class="vehicle-detail-pane"></div></section>
   </section>
-  <div class="two">
+  <section class="app-card" id="vehicle-report" style="margin:36px 0">
+ <div class="app-title-row"><div><h2>Araç raporu</h2><p>Marka, model ve yılı bir kez seç; güvenlik, geri çağırma, TSB ve kaynak kayıtlarını sekmelerden incele.</p></div><span class="status">Kaynaklı veriler</span></div>
+ <form id="vehicleReportSelector" class="app-form" style="grid-template-columns:repeat(3,minmax(0,1fr));align-items:end">
+  <label>Marka<input id="reportQueryMake" required maxlength="50" placeholder="Örn. Toyota"></label>
+  <label>Model<input id="reportQueryModel" required maxlength="60" placeholder="Örn. Corolla"></label>
+  <label>Model yılı<input id="reportQueryYear" type="number" min="1980" max="2027" required placeholder="Örn. 2022"></label>
+ </form>
+ <div class="report-tabs" role="tablist" aria-label="Araç raporu bölümleri">
+  <button type="button" role="tab" aria-selected="true" data-report-tab="nhtsa">Şikâyet / geri çağırma</button>
+  <button type="button" role="tab" aria-selected="false" data-report-tab="safety">Güvenlik</button>
+  <button type="button" role="tab" aria-selected="false" data-report-tab="tsb">Teknik bülten</button>
+  <button type="button" role="tab" aria-selected="false" data-report-tab="community">Topluluk analizi</button>
+  <button type="button" role="tab" aria-selected="false" data-report-tab="library">Kütüphane</button>
+ </div>
+ <section class="report-pane" id="report-panel-nhtsa" role="tabpanel"><p class="app-muted">NHTSA şikâyet ve geri çağırma kayıtları ABD pazarına aittir; kullanıcı şikâyeti doğrulanmış arıza oranı değildir.</p><button type="button" class="btn primary" data-report-run="nhtsa">NHTSA kayıtlarını getir</button><div id="nhtsaStatus" class="app-status" role="status"></div><div id="nhtsaResults"></div><a class="textlink" href="https://www.nhtsa.gov/nhtsa-datasets-and-apis" target="_blank" rel="noopener">NHTSA resmî veri kaynağı ↗</a></section>
+ <section class="report-pane" id="report-panel-safety" role="tabpanel" hidden><p class="app-muted">NHTSA NCAP puanları ABD test verisidir. Avrupa değerlendirmeleri için Euro NCAP kayıtları ayrıca kontrol edilmelidir.</p><button type="button" class="btn primary" data-report-run="safety">Güvenlik puanlarını getir</button><div id="safetyStatus" class="app-status" role="status"></div><div id="safetyResults"></div><a class="textlink" href="https://www.euroncap.com/en/ratings-rewards/latest-safety-ratings/" target="_blank" rel="noopener">Euro NCAP resmî güvenlik sonuçları ↗</a></section>
+ <section class="report-pane" id="report-panel-tsb" role="tabpanel" hidden><p class="app-muted">NHTSA teknik bülten özetleri ABD pazarına aittir ve her bülten arıza kanıtı değildir.</p><button type="button" class="btn primary" data-report-run="tsb">Teknik bültenleri getir</button><div id="tsbStatus" class="app-status" role="status"></div><div id="tsbResults"></div><a class="textlink" href="https://data.transportation.gov/d/hczg-qbhf" target="_blank" rel="noopener">NHTSA TSB veri kümesi ↗</a></section>
+ <section class="report-pane" id="report-panel-community" role="tabpanel" hidden><p class="app-muted">Yalnızca yayımlanmış CARPULSE bildirimleri özetlenir. Bildirim sayısı arıza oranı değildir.</p><button type="button" class="btn primary" data-report-run="community">Topluluk analizini getir</button><div id="reliabilityStatus" class="app-status" role="status"></div><div id="reliabilityResults"></div></section>
+ <section class="report-pane" id="report-panel-library" role="tabpanel" hidden><p class="app-muted">Kaynak ve doğrulama seviyesiyle kayıtları incele.</p><button type="button" class="btn primary" data-report-run="library">Kütüphanede ara</button><div id="evidenceStatus" class="app-status" role="status"></div><div id="evidenceResults"></div></section>
+ <p class="app-muted">Veri kaynakları ve doğrulama yaklaşımı: <a class="textlink" href="/veri-nasil-calisir.html">Veri nasıl çalışır?</a></p>
+</section>
+<div class="two">
     <section id="issues"><div class="sectionhead"><div><h2>Arıza verileri</h2><p>Yalnızca kaynak gösterilebilen gerçek kayıtlar yayımlanır.</p></div></div>
       <div class="app-card"><p class="app-muted">Henüz yayımlanmış CARPULSE topluluk bildirimi veya Türkiye pazarı için doğrulanmış arıza istatistiği bulunmuyor. Veri oluştuğunda kaynak ve doğrulama seviyesiyle gösterilecek.</p><a class="textlink" href="#reliability-analysis">Veri yöntemini incele →</a></div>
     </section>
@@ -331,33 +352,12 @@ body{padding-bottom:calc(100px + env(safe-area-inset-bottom))}
 
   <section class="cta"><div><h2 data-i="ctaTitle">Senin aracında neler yaşandı?</h2><p data-i="ctaText">Deneyimini paylaş. Başka sürücülerin daha bilinçli karar vermesine yardımcı ol.</p></div><button class="btn primary" id="share2" data-i="share">Deneyimini paylaş</button></section>
 
-<section class="app-card" id="vehicle-report" style="margin:36px 0">
- <div class="app-title-row"><div><h2>Araç raporu</h2><p>Marka, model ve yılı bir kez seç; güvenlik, geri çağırma, TSB ve kaynak kayıtlarını sekmelerden incele.</p></div><span class="status">Kaynaklı veriler</span></div>
- <form id="vehicleReportSelector" class="app-form" style="grid-template-columns:repeat(3,minmax(0,1fr));align-items:end">
-  <label>Marka<input id="reportQueryMake" required maxlength="50" placeholder="Örn. Toyota"></label>
-  <label>Model<input id="reportQueryModel" required maxlength="60" placeholder="Örn. Corolla"></label>
-  <label>Model yılı<input id="reportQueryYear" type="number" min="1980" max="2027" required placeholder="Örn. 2022"></label>
- </form>
- <div class="report-tabs" role="tablist" aria-label="Araç raporu bölümleri">
-  <button type="button" role="tab" aria-selected="true" data-report-tab="nhtsa">Şikâyet / geri çağırma</button>
-  <button type="button" role="tab" aria-selected="false" data-report-tab="safety">Güvenlik</button>
-  <button type="button" role="tab" aria-selected="false" data-report-tab="tsb">Teknik bülten</button>
-  <button type="button" role="tab" aria-selected="false" data-report-tab="community">Topluluk analizi</button>
-  <button type="button" role="tab" aria-selected="false" data-report-tab="library">Kütüphane</button>
- </div>
- <section class="report-pane" id="report-panel-nhtsa" role="tabpanel"><p class="app-muted">NHTSA şikâyet ve geri çağırma kayıtları ABD pazarına aittir; kullanıcı şikâyeti doğrulanmış arıza oranı değildir.</p><button type="button" class="btn primary" data-report-run="nhtsa">NHTSA kayıtlarını getir</button><div id="nhtsaStatus" class="app-status" role="status"></div><div id="nhtsaResults"></div><a class="textlink" href="https://www.nhtsa.gov/nhtsa-datasets-and-apis" target="_blank" rel="noopener">NHTSA resmî veri kaynağı ↗</a></section>
- <section class="report-pane" id="report-panel-safety" role="tabpanel" hidden><p class="app-muted">NHTSA NCAP puanları ABD test verisidir. Avrupa değerlendirmeleri için Euro NCAP kayıtları ayrıca kontrol edilmelidir.</p><button type="button" class="btn primary" data-report-run="safety">Güvenlik puanlarını getir</button><div id="safetyStatus" class="app-status" role="status"></div><div id="safetyResults"></div><a class="textlink" href="https://www.euroncap.com/en/ratings-rewards/latest-safety-ratings/" target="_blank" rel="noopener">Euro NCAP resmî güvenlik sonuçları ↗</a></section>
- <section class="report-pane" id="report-panel-tsb" role="tabpanel" hidden><p class="app-muted">NHTSA teknik bülten özetleri ABD pazarına aittir ve her bülten arıza kanıtı değildir.</p><button type="button" class="btn primary" data-report-run="tsb">Teknik bültenleri getir</button><div id="tsbStatus" class="app-status" role="status"></div><div id="tsbResults"></div><a class="textlink" href="https://data.transportation.gov/d/hczg-qbhf" target="_blank" rel="noopener">NHTSA TSB veri kümesi ↗</a></section>
- <section class="report-pane" id="report-panel-community" role="tabpanel" hidden><p class="app-muted">Yalnızca yayımlanmış CARPULSE bildirimleri özetlenir. Bildirim sayısı arıza oranı değildir.</p><button type="button" class="btn primary" data-report-run="community">Topluluk analizini getir</button><div id="reliabilityStatus" class="app-status" role="status"></div><div id="reliabilityResults"></div></section>
- <section class="report-pane" id="report-panel-library" role="tabpanel" hidden><p class="app-muted">Kaynak ve doğrulama seviyesiyle kayıtları incele.</p><button type="button" class="btn primary" data-report-run="library">Kütüphanede ara</button><div id="evidenceStatus" class="app-status" role="status"></div><div id="evidenceResults"></div></section>
- <p class="app-muted">Veri kaynakları ve doğrulama yaklaşımı: <a class="textlink" href="/veri-nasil-calisir.html">Veri nasıl çalışır?</a></p>
-</section>
 <section class="app-card" id="safety-ratings" style="margin:42px 0">
  <div class="app-title-row"><div><h2>Çarpışma testi ve güvenlik puanları</h2><p>NHTSA NCAP · Test edilmiş araç varyantları</p></div><span class="status">Resmî test</span></div>
  <form id="safetyForm" class="app-form" style="grid-template-columns:repeat(3,minmax(0,1fr));align-items:end">
  <label>Marka<input id="safetyMake" name="safetyMake" list="safetyMakeOptions" autocomplete="off" required placeholder="Örn. Toyota veya TOYOTA"><datalist id="safetyMakeOptions"></datalist></label><label>Model<input id="safetyModel" name="safetyModel" list="safetyModelOptions" autocomplete="off" required placeholder="Önce marka yaz" disabled><datalist id="safetyModelOptions"></datalist></label><label>Model yılı<input id="safetyYear" type="number" min="2011" max="2027" value="2022" required></label><button class="btn primary" type="submit">Güvenlik puanlarını getir</button></form>
- <p id="safetyStatus" class="app-status" aria-live="polite">Test edilmiş varyantları arayın. <a class="textlink" href="/veri-nasil-calisir.html">Veri nasıl çalışır?</a></p><div id="safetyResults"></div>
- <p class="app-muted">ABD test verisi · Türkiye/Euro NCAP sonucu değildir. <a class="textlink" href="/veri-nasil-calisir.html">Veri yöntemini gör</a> · <a class="textlink" href="https://www.nhtsa.gov/ratings" target="_blank" rel="noopener">NHTSA kaynağı ↗</a></p>
+ <p id="safetyStatus" class="app-status" aria-live="polite">Test edilmiş varyantları arayın. </p><div id="safetyResults"></div>
+ <p class="app-muted">ABD test verisi · Türkiye/Euro NCAP sonucu değildir.  · <a class="textlink" href="https://www.nhtsa.gov/ratings" target="_blank" rel="noopener">NHTSA kaynağı ↗</a></p>
 </section>
 <section class="app-card" id="official-data" style="margin:42px 0">
  <div class="app-title-row"><div><h2>Resmî arıza ve geri çağırma kayıtları</h2><p>ABD NHTSA açık verisinden canlı sorgu · Kaynak bağlantısı her zaman görünür</p></div><span class="status">Açık veri</span></div>
@@ -367,9 +367,9 @@ body{padding-bottom:calc(100px + env(safe-area-inset-bottom))}
   <label>Model yılı<input id="nhtsaYear" required type="number" min="1980" max="2027" value="2021"></label>
   <button class="btn primary" type="submit">Resmî kayıtları getir</button>
  </form>
- <p id="nhtsaStatus" class="app-status" aria-live="polite">Marka ve modeli Türkçe veya İngilizce yazın. <a class="textlink" href="/veri-nasil-calisir.html">Veri nasıl çalışır?</a></p>
+ <p id="nhtsaStatus" class="app-status" aria-live="polite">Marka ve modeli Türkçe veya İngilizce yazın. </p>
  <div id="nhtsaResults"></div>
- <p class="app-muted">NHTSA kayıtları ABD pazarına aittir; şikâyetler kullanıcı beyanıdır. <a class="textlink" href="/veri-nasil-calisir.html">Veri nasıl çalışır?</a></p>
+ <p class="app-muted">NHTSA kayıtları ABD pazarına aittir; şikâyetler kullanıcı beyanıdır. </p>
  <p><a class="textlink" href="https://www.nhtsa.gov/nhtsa-datasets-and-apis" target="_blank" rel="noopener">NHTSA veri metodolojisi ve API dokümantasyonu ↗</a></p>
 <div class="app-card" style="margin-top:18px"><h3>Türkiye ve Avrupa için resmî kaynaklar</h3><p class="app-muted">Bu kaynaklar henüz CARPULSE veritabanına aktarılmıyor; kapsamı resmî kaynaktan kontrol etmek için bağlantı olarak sunuluyor.</p><ul><li><a class="textlink" href="https://www.sanayi.gov.tr/assets/pdf/piyasa-denetimi/OtomotivGonulluGeriCagirma2026.pdf" target="_blank" rel="noopener">Sanayi ve Teknoloji Bakanlığı · 2026 otomotiv gönüllü geri çağırma listesi (PDF) ↗</a> — ilan edilen model ve adet kayıtları; VIN bazında araç etkilenme doğrulaması yerine geçmez. <a class="textlink" href="https://www.turkiye.gov.tr/sanayi-otomotiv-gonullu-geri-cagirma-4581" target="_blank" rel="noopener">e-Devlet araç geri çağırma sorgusu ↗</a> — kimlik doğrulaması gerektirir.</li><li><a class="textlink" href="https://www.euroncap.com/" target="_blank" rel="noopener">Euro NCAP · Avrupa araç güvenlik testleri ↗</a> — varyant ve protokol yılına göre değerlendirilmelidir.</li><li><a class="textlink" href="https://www.odmd.org.tr/web_2837_1/popup_sales.aspx" target="_blank" rel="noopener">ODMD · Otomobil ve hafif ticari pazar raporları ↗</a> — satış verisi, arıza/güvenilirlik verisi değildir.</li><li><a class="textlink" href="https://data.tuik.gov.tr/" target="_blank" rel="noopener">TÜİK · Motorlu kara taşıtları istatistikleri ↗</a> — tescil ve araç parkı verileri.</li></ul><p class="app-muted">Bağlantıların bulunması, kayıtların CARPULSE tarafından doğrulandığı anlamına gelmez.</p></div>
 </section>
@@ -383,9 +383,9 @@ body{padding-bottom:calc(100px + env(safe-area-inset-bottom))}
   <label>Model yılı<input id="reliabilityYear" type="number" min="1900" max="2100" placeholder="İsteğe bağlı"></label>
   <button class="btn primary" type="submit">Bildirim analizini çalıştır</button>
  </form>
- <p id="reliabilityStatus" class="app-status" aria-live="polite">Yayımlanmış topluluk bildirimleri özetlenir; sahte puan üretilmez. <a class="textlink" href="/veri-nasil-calisir.html">Veri nasıl çalışır?</a></p>
+ <p id="reliabilityStatus" class="app-status" aria-live="polite">Yayımlanmış topluluk bildirimleri özetlenir; sahte puan üretilmez. </p>
  <div id="reliabilityResults"></div>
- <p class="app-muted">Bildirim sayıları arıza oranı değildir. <a class="textlink" href="/veri-nasil-calisir.html">Veri nasıl çalışır?</a></p>
+ <p class="app-muted">Bildirim sayıları arıza oranı değildir. </p>
 </section>
 <section class="app-card" id="issue-library" style="margin:42px 0">
  <div class="app-title-row"><div><h2>Kronik arıza ve teknik bülten kütüphanesi</h2><p>Kaynağı izlenebilir kayıtlar · Şikâyet, teknik bülten, resmî inceleme ve geri çağırma ayrı sınıflandırılır</p></div><span class="status">Kanıt odaklı</span></div>
@@ -395,7 +395,7 @@ body{padding-bottom:calc(100px + env(safe-area-inset-bottom))}
   <label>Model yılı<input id="evidenceYear" type="number" min="1900" max="2100" placeholder="Örn. 2020"></label>
   <button class="btn primary" type="submit">Kütüphanede ara</button>
  </form>
- <p id="evidenceStatus" class="app-status" aria-live="polite">Kaynak ve doğrulama seviyesi gösterilir. <a class="textlink" href="/veri-nasil-calisir.html">Veri nasıl çalışır?</a></p>
+ <p id="evidenceStatus" class="app-status" aria-live="polite">Kaynak ve doğrulama seviyesi gösterilir. </p>
  <div id="evidenceResults"></div>
  <div class="app-grid" style="margin-top:20px">
   <article class="report-card"><h3>Üretici teknik bültenleri (TSB)</h3><p>NHTSA'nın yayımladığı teknik servis bülteni özetleri. Tüm üretici bültenlerini kapsamayabilir ve her bülten arıza kanıtı değildir.</p><a class="textlink" href="https://data.transportation.gov/d/hczg-qbhf" target="_blank" rel="noopener">Resmî TSB veri kümesi ↗</a></article>
@@ -410,9 +410,9 @@ body{padding-bottom:calc(100px + env(safe-area-inset-bottom))}
  <label>Model yılı<input id="tsbYear" required type="number" min="1960" max="2100" value="2020"></label>
  <button class="btn primary" type="submit">Teknik bültenleri ara</button>
 </form>
-<p id="tsbStatus" class="app-status" aria-live="polite">ABD NHTSA teknik bülten özetlerinde arama yapılır. <a class="textlink" href="/veri-nasil-calisir.html">Veri nasıl çalışır?</a></p>
+<p id="tsbStatus" class="app-status" aria-live="polite">ABD NHTSA teknik bülten özetlerinde arama yapılır. </p>
 <div id="tsbResults"></div>
- <p class="app-muted">Teknik kayıtların pazarı ve kapsamı değişebilir. <a class="textlink" href="/veri-nasil-calisir.html">Veri nasıl çalışır?</a></p>
+ <p class="app-muted">Teknik kayıtların pazarı ve kapsamı değişebilir. </p>
 </section>
 </main>
 <nav class="catalog-tabs app-bottom-nav" aria-label="Ana gezinme">
@@ -1472,7 +1472,7 @@ o.insertAdjacentHTML("beforeend",'<p class="app-muted">'+esc(d.note)+' <a class=
    const option=[...b.options].find(o=>o.textContent.trim().toLowerCase()===make.toLowerCase());
    if(!option){$("reliabilityStatus").textContent="Bu marka topluluk analizinin katalog listesinde bulunamadı.";return;}
    b.value=option.value;b.dispatchEvent(new Event("change",{bubbles:true}));
-   await new Promise(resolve=>setTimeout(resolve,250));
+   await new Promise(resolve=>{let tries=0;const timer=setInterval(()=>{tries++;if(!m.disabled||tries>=40){clearInterval(timer);resolve();}},100);});
    const modelOption=[...m.options].find(o=>o.textContent.trim().toLowerCase()===model.toLowerCase());
    if(!modelOption){$("reliabilityStatus").textContent="Bu model için topluluk analizinde eşleşme bulunamadı.";return;}
    m.value=modelOption.value;set("reliabilityYear",year);$("reliabilityForm").requestSubmit();
