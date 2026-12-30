@@ -67,16 +67,16 @@ Hesap dışa aktarma ve silme uçları erişim kontrolü, kötüye kullanım kor
 
 ## 8. Canlı Supabase denetimi — 30.12.2026
 
-Bu bölüm Supabase projesinde yapılan salt-okunur denetim ve iki dar kapsamlı güvenlik düzeltmesinin sonucudur.
+Bu bölüm Supabase projesinde yapılan salt-okunur denetim ve üç dar kapsamlı güvenlik düzeltmesinin sonucudur.
 
 - [x] Proje durumu `ACTIVE_HEALTHY` olarak doğrulandı.
 - [x] Public şemasındaki 22 tabloda RLS etkin olduğu doğrulandı.
 - [x] Supabase güvenlik/performance/health kontrollerinde kritik bulgu bulunmadı.
 - [x] `external_forum_touch_updated_at()` ve `external_forum_validate_catalog_match()` trigger fonksiyonlarının değiştirilebilir search_path uyarısı giderildi; iki fonksiyon için `search_path = ''` ayarı uygulandı.
 - [x] `carpulse_notify_comment()`, `carpulse_notify_follow()`, `carpulse_notify_reaction()` ve `carpulse_notify_solution()` SECURITY DEFINER trigger fonksiyonlarında da search_path boşaltıldı; tüm tablo referansları zaten şema nitelikliydi.
-- [x] Düzeltmeler `20261230112219_harden_external_forum_function_search_path` ve `20261230112249_harden_notification_security_definer_search_path` migration kayıtlarıyla veritabanına uygulandı ve repository migration dosyaları eklendi.
+- [x] Düzeltmeler `20261230112219_harden_external_forum_function_search_path`, `20261230112249_harden_notification_security_definer_search_path` ve `20261230112310_revoke_direct_moderation_actions_ddl_privileges` migration kayıtlarıyla veritabanına uygulandı ve repository migration dosyaları eklendi.
+- [x] `moderation_actions` tablosundan anon, authenticated ve service_role için gereksiz TRUNCATE, REFERENCES ve TRIGGER yetkileri kaldırıldı; bu rollerin yedi tablo ayrıcalığı için yapılan kontrolünde tamamı false döndü.
 - [ ] Supabase Auth'ta leaked-password protection kapalı bulundu. Dashboard'da Auth → Settings / Password Security bölümünden etkinleştirilmeli; bu kontrol yönetim API'si üzerinden güvenli biçimde değiştirilemedi.
-- [ ] `moderation_actions` tablosunda RLS etkin ve kullanıcı politikası yok. Bu, servis rolüyle yönetim amaçlı tasarlanmış olabilir; service_role dışındaki rollerin tabloya doğrudan erişemediği ayrıca doğrulanmalı.
 - [ ] Gerçek kullanıcı oturumlarıyla negatif RLS/IDOR testleri, Edge Function kötüye kullanım testleri, yedekten geri yükleme ve canlı başlık taraması henüz tamamlanmadı.
 
 **Kapsam notu:** Linter'ın "unused index" ve "unindexed foreign key" bulguları, yeni/boş tablolarda kullanım ölçümü sınırlı olduğundan bu aşamada otomatik olarak değiştirilmedi. Index silmek veya eklemek sorgu profili ve üretim trafiği görülmeden yapılmamalıdır.
