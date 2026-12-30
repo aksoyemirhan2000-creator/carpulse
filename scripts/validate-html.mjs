@@ -103,8 +103,8 @@ const planHtml = fs.readFileSync(new URL("../planlar.html", import.meta.url), "u
 const contactHtml = fs.readFileSync(new URL("../iletisim.html", import.meta.url), "utf8");
 for (const [file, source] of [["planlar.html", planHtml], ["iletisim.html", contactHtml]]) {
   let index = 0;
-  for (const match of source.matchAll(/<script\\b([^>]*)>([\\s\\S]*?)<\\/script>/gi)) {
-    if (/\\bsrc\\s*=/.test(match[1]) || !match[2].trim()) continue;
+  for (const match of source.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script>/gi)) {
+    if (/\bsrc\s*=/.test(match[1]) || !match[2].trim()) continue;
     index++;
     try { new Function(match[2]); } catch (error) { errors.push(file + " inline script " + index + ": " + error.message); }
   }
