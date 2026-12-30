@@ -1,7 +1,10 @@
 const json=(res,status,body)=>{res.statusCode=status;res.setHeader("Content-Type","application/json; charset=utf-8");res.setHeader("Cache-Control","no-store");res.end(JSON.stringify(body));};
 export default async function handler(req,res){
  if(req.method!=="GET")return json(res,405,{error:"Method not allowed"});
- if(req.headers.origin&&req.headers.origin!=="https://carpulse-mu.vercel.app")return json(res,403,{error:"Origin not allowed"});
+ const origin=String(req.headers.origin||"");
+ const deployment=process.env.VERCEL_URL?"https://"+process.env.VERCEL_URL:"";
+ const configured=process.env.APP_ORIGIN||"";
+ if(origin&&![ "https://carpulse-mu.vercel.app",deployment,configured].filter(Boolean).includes(origin))return json(res,403,{error:"Origin not allowed"});
  const url=process.env.SUPABASE_URL,key=process.env.SUPABASE_ANON_KEY,token=String(req.headers.authorization||"").replace(/^Bearer\s+/i,"");
  if(!url||!key)return json(res,503,{error:"Export service is not configured."});
  if(!token)return json(res,401,{error:"Authentication required"});
