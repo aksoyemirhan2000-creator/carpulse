@@ -64,3 +64,18 @@ Hesap dışa aktarma ve silme uçları erişim kontrolü, kötüye kullanım kor
 - [ ] Her teknik kayıtta kaynak, tarih, ülke/pazar ve doğrulama seviyesi görünüyor.
 - [ ] Yedekten geri yükleme testi belgelendi.
 - [ ] Güvenlik olayı ve telif kaldırma tatbikatı yapıldı.
+
+## 8. Canlı Supabase denetimi — 30.12.2026
+
+Bu bölüm Supabase projesinde yapılan salt-okunur denetim ve bir dar kapsamlı güvenlik düzeltmesinin sonucudur.
+
+- [x] Proje durumu `ACTIVE_HEALTHY` olarak doğrulandı.
+- [x] Public şemasındaki 22 tabloda RLS etkin olduğu doğrulandı.
+- [x] Supabase güvenlik/performance/health kontrollerinde kritik bulgu bulunmadı.
+- [x] `external_forum_touch_updated_at()` ve `external_forum_validate_catalog_match()` trigger fonksiyonlarının değiştirilebilir search_path uyarısı giderildi; iki fonksiyon için `search_path = ''` ayarı uygulandı.
+- [x] Düzeltme `20261230112219_harden_external_forum_function_search_path` migration kaydıyla veritabanına uygulandı ve repository migration dosyası eklendi.
+- [ ] Supabase Auth'ta leaked-password protection kapalı bulundu. Dashboard'da Auth → Settings / Password Security bölümünden etkinleştirilmeli; bu kontrol yönetim API'si üzerinden güvenli biçimde değiştirilemedi.
+- [ ] `moderation_actions` tablosunda RLS etkin ve kullanıcı politikası yok. Bu, servis rolüyle yönetim amaçlı tasarlanmış olabilir; service_role dışındaki rollerin tabloya doğrudan erişemediği ayrıca doğrulanmalı.
+- [ ] Gerçek kullanıcı oturumlarıyla negatif RLS/IDOR testleri, Edge Function kötüye kullanım testleri, yedekten geri yükleme ve canlı başlık taraması henüz tamamlanmadı.
+
+**Kapsam notu:** Linter'ın "unused index" ve "unindexed foreign key" bulguları, yeni/boş tablolarda kullanım ölçümü sınırlı olduğundan bu aşamada otomatik olarak değiştirilmedi. Index silmek veya eklemek sorgu profili ve üretim trafiği görülmeden yapılmamalıdır.
