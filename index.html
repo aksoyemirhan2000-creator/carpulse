@@ -1458,6 +1458,25 @@ o.insertAdjacentHTML("beforeend",'<p class="app-muted">'+esc(d.note)+' <a class=
  const map={nhtsa:{source:"#official-data",ids:["nhtsaStatus","nhtsaResults"]},safety:{source:"#safety-ratings",ids:["safetyStatus","safetyResults"]},tsb:{source:"#issue-library",ids:["tsbStatus","tsbResults"]},community:{source:"#reliability-analysis",ids:["reliabilityStatus","reliabilityResults"]},library:{source:"#issue-library",ids:["evidenceStatus","evidenceResults"]}};
  for(const [key,item] of Object.entries(map)){const panel=$("report-panel-"+key);for(const id of item.ids){const node=document.querySelector(item.source+" #"+id);const mount=document.querySelector('[data-report-mount="'+id+'"]');if(node&&mount)mount.appendChild(node);}}
  sections.forEach(id=>{const node=$(id);if(node)node.hidden=true;});
+ const db=window.carpulseSupabase,b=$("reliabilityMake"),m=$("reliabilityModel");
+ if(db&&b&&m){
+  b.disabled=true;
+  db.from("brands").select("name").order("name").then(({data,error})=>{
+   b.innerHTML='<option value="">Marka seçin</option>';
+   if(error){$("reliabilityStatus").textContent="Marka kataloğu yüklenemedi.";return;}
+   (data||[]).forEach(row=>{const option=document.createElement("option");option.value=row.name;option.textContent=row.name;b.appendChild(option);});
+   b.disabled=false;
+  });
+  b.addEventListener("change",async()=>{
+   m.disabled=true;m.innerHTML='<option value="">Modeller yükleniyor…</option>';
+   const selected=b.value;
+   const {data,error}=await db.from("vehicle_models").select("name,brands!inner(name)").order("name");
+   m.innerHTML='<option value="">Model seçin</option>';
+   if(error){$("reliabilityStatus").textContent="Model kataloğu yüklenemedi.";return;}
+   (data||[]).filter(row=>String(row.brands?.name||"").toLowerCase()===selected.toLowerCase()).forEach(row=>{const option=document.createElement("option");option.value=row.name;option.textContent=row.name;m.appendChild(option);});
+   m.disabled=m.options.length<=1;
+  });
+ }
  document.querySelectorAll("[data-report-tab]").forEach(tab=>tab.addEventListener("click",()=>{document.querySelectorAll("[data-report-tab]").forEach(x=>x.setAttribute("aria-selected",String(x===tab)));document.querySelectorAll(".report-pane").forEach(x=>x.hidden=x.id!=="report-panel-"+tab.dataset.reportTab);}));
  function set(id,value){const el=$(id);if(!el)return;el.disabled=false;el.value=value;el.dispatchEvent(new Event("input",{bubbles:true}));el.dispatchEvent(new Event("change",{bubbles:true}));}
  async function run(type){
