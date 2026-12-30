@@ -51,6 +51,22 @@ Deno.serve(async (req) => {
     auth: { persistSession: false, autoRefreshToken: false },
   });
 
+  // The daily limit is deliberately configuration-driven; no quota is invented in code.
+  const dailyLimit = Number(Deno.env.get("AI_DAILY_LIMIT") ?? 0);
+  if (!Number.isInteger(dailyLimit) || dailyLimit < 1) {
+    return json({ error: "AI analysis is currently unavailable." }, 503);
+  }
+  const dayStart = new Date();
+  dayStart.setUTCHours(0, 0, 0, 0);
+  const { count: usedToday, error: quotaError } = await admin.from("ai_diagnoses")
+    .select("id", { count: "exact", head: true })
+    .eq("user_id", user.id)
+    .gte("created_at", dayStart.toISOString());
+  if (quotaError) return json({ error: "AI analysis is currently unavailable." }, 503);
+  if ((usedToday ?? 0) >= dailyLimit) {
+    return json({ error: "Today's AI analysis limit has been reached." }, 429);
+  }
+
   const { data: record, error: insertError } = await supabase.from("ai_diagnoses").insert({
     user_id: user.id,
     vehicle_variant_id: body.vehicle_variant_id || null,
