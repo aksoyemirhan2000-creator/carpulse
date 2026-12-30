@@ -99,6 +99,37 @@ if (!fs.readFileSync(new URL("../sitemap.xml", import.meta.url), "utf8").include
 if (!pricingHtml.includes("CARPULSE Plus") || !pricingHtml.includes("Ödeme henüz açılmadı") || !pricingHtml.includes("kart bilgisi alınmıyor")) errors.push("Membership page must clearly disclose that paid checkout is not active.");
 if (!html.includes('"/hesabim.html"') || !html.includes('id="adminShortcut"')) errors.push("Main navigation must expose the account and role-gated management destinations.");
 
+const planHtml = fs.readFileSync(new URL("../planlar.html", import.meta.url), "utf8");
+const contactHtml = fs.readFileSync(new URL("../iletisim.html", import.meta.url), "utf8");
+for (const [file, source] of [["planlar.html", planHtml], ["iletisim.html", contactHtml]]) {
+  let index = 0;
+  for (const match of source.matchAll(/<script\\b([^>]*)>([\\s\\S]*?)<\\/script>/gi)) {
+    if (/\\bsrc\\s*=/.test(match[1]) || !match[2].trim()) continue;
+    index++;
+    try { new Function(match[2]); } catch (error) { errors.push(file + " inline script " + index + ": " + error.message); }
+  }
+}
+for (const forbidden of ["VARSAYIM", "Vercel ortamı", "taslaktır"]) {
+  if (contactHtml.includes(forbidden)) errors.push("Contact page still contains placeholder wording: " + forbidden);
+}
+for (const required of ['name="name"', 'name="email"', 'name="topic"', 'name="message"', "contact-submit"]) {
+  if (!contactHtml.includes(required)) errors.push("Contact form is missing " + required);
+}
+for (const required of ["GELİŞMİŞ ÖZELLİKLER", "Maliyet hesaplayıcıları", "₺0", "Üyelikten bağımsız deneme", "plusWaitlist", "Açık rıza", "Ödeme henüz açılmadı"]) {
+  if (!planHtml.includes(required)) errors.push("Membership page is missing " + required);
+}
+if (!html.includes('id="vehicle-report"') || !html.includes('data-report-tab="nhtsa"') || !html.includes('data-report-tab="tsb"')) errors.push("Unified vehicle report tabs are incomplete.");
+if (!html.includes('id="aiProviderDisclosure"') || !html.includes('functions.invoke("ai-status"') || !html.includes('functions.invoke("diagnose"')) errors.push("AI transfer disclosure or quota check is missing.");
+if (!html.includes('id="communityApp" hidden')) errors.push("Member-only workspace must be hidden before authentication.");
+for (const file of ["gizlilik.html", "kvkk.html"]) {
+  const source = fs.readFileSync(new URL("../" + file, import.meta.url), "utf8");
+  if (!source.includes("hukukçu incelemesi") || !source.includes("nihai")) errors.push(file + " must clearly remain a non-final legal working notice.");
+}
+for (const file of ["docs/PRIVACY_OWNER_QUESTIONS_TR.md", "docs/POPULAR_MODELS_SOURCE_REVIEW_PENDING_APPROVAL.md", "docs/ADMIN_PRIVATE_SUBMISSIONS_SQL.md", "supabase/functions/contact-submit/index.ts", "supabase/functions/account-delete/index.ts", "supabase/functions/ai-status/index.ts"]) {
+  if (!fs.existsSync(new URL("../" + file, import.meta.url))) errors.push("Missing new compliance/feature artifact: " + file);
+}
+if (!fs.readFileSync(new URL("./account.js", import.meta.url), "utf8").includes('functions.invoke("account-delete"')) errors.push("Account deletion must use the authenticated Edge Function.");
+
 if (errors.length) {
   console.error(errors.join("\n"));
   process.exit(1);
