@@ -1,15 +1,20 @@
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 
-const cors = {
-  "Access-Control-Allow-Origin": Deno.env.get("APP_ORIGIN") ?? "https://carpulse-mu.vercel.app",
+const allowedOrigin = (origin: string) =>
+  origin === (Deno.env.get("APP_ORIGIN") ?? "https://carpulse-mu.vercel.app")
+  || /^https:\/\/carpulse-git-[a-z0-9-]+\.vercel\.app$/i.test(origin);
+const corsFor = (origin: string) => ({
+  "Access-Control-Allow-Origin": allowedOrigin(origin) ? origin : (Deno.env.get("APP_ORIGIN") ?? "https://carpulse-mu.vercel.app"),
   "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
   "Access-Control-Allow-Methods": "POST, OPTIONS",
-};
+  "Vary": "Origin",
+});
 
 Deno.serve(async (req) => {
+  const cors = corsFor(req.headers.get("Origin") ?? "");
   if (req.method === "OPTIONS") return new Response("ok", { headers: cors });
   const json = (body: unknown, status = 200) => new Response(JSON.stringify(body), {
-    status, headers: { ...cors, "Content-Type": "application/json" },
+    status, headers: { ...cors, "Content-Type": "application/json", "Cache-Control": "no-store" },
   });
   if (req.method !== "POST") return json({ error: "Method not allowed" }, 405);
 
